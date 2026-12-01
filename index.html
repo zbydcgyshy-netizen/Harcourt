@@ -282,6 +282,19 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 .issue-form{display:grid;gap:8px;margin-top:8px}.issue-form .visit-task{display:flex}
 @media(max-width:760px){.app-mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.app-mobile-nav button{font-size:11px;white-space:nowrap}.app-mobile-nav small{font-size:9px}.issue-dialog{margin:auto auto 6px}}
 </style>
+<style>
+.issue-photo-section{border-top:1px solid var(--line);margin-top:9px;padding-top:9px}
+.issue-photo-section h3{margin:0}.issue-photo-section p{font-size:12px}
+.issue-photo-section .issue-actions{margin-top:5px}
+.issue-photo-save{min-height:44px;font-size:12px}
+.issue-photo-pending{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.issue-photo-pending:empty{display:none}
+.issue-photo-choice{display:grid;position:relative;width:68px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.issue-photo-choice img{display:block;width:66px;height:54px;object-fit:cover}
+.issue-photo-choice button{border:0;background:var(--card);color:var(--muted);font-size:11px;min-height:34px;padding:2px 0}
+.issue-photo-choice button:disabled{opacity:.55}
+.issue-form .issue-photo-section{border-top:0;margin-top:0;padding-top:0}
+</style>
 </head>
 <body>
 <header>
@@ -386,7 +399,16 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
           <label>状态 / Status<select id="issueStatusSelect"><option value="open">待处理 / Open</option><option value="working">处理中 / In progress</option><option value="resolved">已解决 / Resolved</option></select></label>
         </div>
       </section>
-      <section class="issue-panel"><h3>现场情况 / What happened</h3><p id="issueDescription"></p><p class="issue-solution" id="issueResolution" hidden></p><div id="issuePhotos" class="diary-thumbs"></div></section>
+      <section class="issue-panel">
+        <h3>现场情况 / What happened</h3><p id="issueDescription"></p><p class="issue-solution" id="issueResolution" hidden></p>
+        <div class="issue-photo-section">
+          <h3>现场照片 / Site photos</h3><div id="issuePhotos" class="diary-thumbs"></div>
+          <div class="issue-actions"><button class="diary-action" id="issueCameraBtn" type="button">拍照 / Camera</button><button class="diary-action" id="issueLibraryBtn" type="button">从相册选 / Photo library</button></div>
+          <div id="issuePendingPhotos" class="issue-photo-pending"></div>
+          <p id="issuePhotoNotice" role="status" class="issue-notice"></p>
+          <button class="btn pri issue-photo-save" id="issueUploadRetry" type="button" hidden>保存照片 / Save photos</button>
+        </div>
+      </section>
       <section class="issue-panel">
         <h3>讨论 / Discussion</h3>
         <button id="issueOlder" class="diary-action" type="button" hidden>较早的讨论 / Older replies</button>
@@ -395,7 +417,6 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
           <textarea id="issueReplyText" rows="1" maxlength="1200" required aria-label="回复 / Reply" placeholder="写回复或处理进展…"></textarea>
           <button class="btn pri issue-reply-btn" type="submit" id="issueSend">回复 <small>Reply</small></button>
         </form>
-        <div class="issue-actions"><button class="diary-action" id="issueCameraBtn" type="button">拍照 / Camera</button><button class="diary-action" id="issueLibraryBtn" type="button">添加照片 / Add photos</button><button class="diary-action" id="issueUploadRetry" type="button" hidden>重试上传 / Retry photos</button></div>
       </section>
     </div>
     <p id="issueDetailNotice" role="status" class="issue-notice"></p>
@@ -410,7 +431,12 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
     <label>现场情况 / Description<textarea id="issueNewDescription" maxlength="3000" rows="3" required></textarea></label>
     <label>负责人 / Assigned to<select id="issueNewAssigned"></select></label>
     <label class="visit-task"><input id="issueNewPriority" type="checkbox"><span>优先处理 / Priority</span></label>
-    <label>照片 / Photos<input id="issueNewPhotos" type="file" accept="image/*" multiple></label>
+    <section class="issue-photo-section" aria-labelledby="issueNewPhotosHeading">
+      <h3 id="issueNewPhotosHeading">现场照片 / Site photos</h3>
+      <div class="issue-actions"><button class="diary-action" id="issueNewCameraBtn" type="button">拍照 / Camera</button><button class="diary-action" id="issueNewLibraryBtn" type="button">从相册选 / Photo library</button></div>
+      <div id="issueNewPendingPhotos" class="issue-photo-pending"></div><p class="issue-notice" id="issueNewPhotoCount" role="status"></p>
+      <input id="issueNewCamera" type="file" accept="image/*" capture="environment" hidden><input id="issueNewPhotos" type="file" accept="image/*" multiple hidden>
+    </section>
     <p class="issue-notice" id="issueEditorNotice" role="status"></p>
     <button id="issueCreateSubmit" class="btn pri" type="submit">保存问题 / Save issue</button>
   </form>
@@ -1307,6 +1333,7 @@ document.querySelectorAll("[data-diary-photo]").forEach(function(button){button.
 var issueFilter="open",issueRows=[],issuePeople=[],issueTotals={},issueCurrent=null,issueId=null;
 var issueListRequest=0,issueDetailRequest=0,issueBusy=false,issueCreateId=null,issueReplyPending=null;
 var issuePage=0,issueCommentPage=0,issueUploads=[],issuePhotoLinks=new Map(),issueThumbObserver=null,issuePhotoTarget=null;
+var issueNewPhotoDraft=[];
 var issueStatusLabels={open:"待处理 / Open",working:"处理中 / In progress",resolved:"已解决 / Resolved"};
 
 function showHarcourtPage(page){
@@ -1384,6 +1411,7 @@ function showIssuesOverview(){
 function openIssueDetail(id){
   if(issueBusy)return;
   issueId=id;issueCurrent=null;issueReplyPending=null;$("#issueReplyText").value="";
+  issueNotice("#issuePhotoNotice","");
   $("#issueOverview").hidden=true;$("#issueDetail").hidden=false;$("#issueDetailContent").hidden=true;
   window.scrollTo(0,0);loadIssueDetail(false);
 }
@@ -1457,25 +1485,26 @@ function renderIssueDetail(){
   syncIssueControls();
 }
 function syncIssueControls(){
-  ["#issueAssigned","#issueStatusSelect","#issueReplyText","#issueSend","#issueCameraBtn","#issueLibraryBtn","#issueOlder","#issueBack","#issueCloseEditor","#issueCreateSubmit","#issueCloseResolve","#issueResolveSave"].forEach(function(s){$(s).disabled=issueBusy});
-  $("#issueUploadRetry").hidden=issueBusy||!issueUploads.some(function(item){return item.issue===issueId});
+  ["#issueAssigned","#issueStatusSelect","#issueReplyText","#issueSend","#issueCameraBtn","#issueLibraryBtn","#issueNewCameraBtn","#issueNewLibraryBtn","#issueOlder","#issueBack","#issueCloseEditor","#issueCreateSubmit","#issueCloseResolve","#issueResolveSave"].forEach(function(s){$(s).disabled=issueBusy});
+  renderIssuePhotoStaging();
 }
 function issueSaving(value){issueBusy=value;if(value)++issueDetailRequest;syncIssueControls()}
 async function createIssue(e){
   e.preventDefault();if(issueBusy)return;
-  var title=$("#issueNewTitle").value.trim(),description=$("#issueNewDescription").value.trim(),files=Array.from($("#issueNewPhotos").files||[]);
+  var title=$("#issueNewTitle").value.trim(),description=$("#issueNewDescription").value.trim(),created=false;
   if(!title||!description){issueNotice("#issueEditorNotice","请输入问题和现场说明 / Enter a title and description",true);return}
   issueSaving(true);issueNotice("#issueEditorNotice","正在保存问题 / Saving issue…");
   try{
     var r=await api("issues_create",{id:issueCreateId,title:title,area:$("#issueNewArea").value.trim(),description:description,assigned_to:$("#issueNewAssigned").value,priority:$("#issueNewPriority").checked});
     $("#issueEditor").close();issueReplyPending=null;$("#issueReplyText").value="";
     issueFilter="open";issueId=r.issue.id;issueCurrent={issue:r.issue,comments:[],photos:[],more:false};issueCommentPage=0;
+    issueNewPhotoDraft.forEach(function(item){item.issue=issueId;issueUploads.push(item)});
+    issueNewPhotoDraft=[];created=true;issueNotice("#issuePhotoNotice","");
     $("#issueOverview").hidden=true;$("#issueDetail").hidden=false;window.scrollTo(0,0);renderIssueDetail();
     issueNotice("#issueDetailNotice","问题已保存 / Issue saved");
-    queueIssuePhotos(files);
   }catch(e){issueNotice("#issueEditorNotice",issueMessage(e),true)}
   finally{issueSaving(false)}
-  if(issueId&&issueUploads.some(function(item){return item.issue===issueId}))uploadIssuePhotos();
+  if(created)uploadIssuePhotos();
 }
 async function updateIssue(status,assigned,resolution,resolveDialog){
   if(issueBusy||!issueCurrent)return;
@@ -1506,8 +1535,37 @@ async function replyToIssue(e){
   }catch(e){issueNotice("#issueDetailNotice",issueMessage(e),true)}
   finally{issueSaving(false)}
 }
-function queueIssuePhotos(files){
-  files.forEach(function(file){issueUploads.push({id:crypto.randomUUID(),issue:issueId,file:file})});
+function addIssuePhotoFiles(files,collection,issue){
+  files.forEach(function(file){collection.push({id:crypto.randomUUID(),issue:issue,file:file,preview:URL.createObjectURL(file)})});
+}
+function removeIssuePhoto(collection,item){
+  var index=collection.indexOf(item);
+  if(index<0)return;
+  URL.revokeObjectURL(item.preview);collection.splice(index,1);
+}
+function resetIssueNewPhotos(){
+  while(issueNewPhotoDraft.length)removeIssuePhoto(issueNewPhotoDraft,issueNewPhotoDraft[0]);
+  renderIssuePhotoStaging();
+}
+function renderIssuePhotoChoices(selector,items,collection){
+  var box=$(selector);box.replaceChildren();
+  items.forEach(function(item,index){
+    var tile=el("div","issue-photo-choice"),img=el("img"),remove=el("button",null,"移除 / Remove");
+    img.src=item.preview;img.alt="已选照片 / Selected photo "+(index+1);
+    remove.type="button";remove.disabled=issueBusy;remove.setAttribute("aria-label","移除照片 / Remove photo "+(index+1));
+    remove.onclick=function(){removeIssuePhoto(collection,item);renderIssuePhotoStaging()};
+    tile.append(img,remove);box.appendChild(tile);
+  });
+}
+function renderIssuePhotoStaging(){
+  var current=issueUploads.filter(function(item){return item.issue===issueId});
+  renderIssuePhotoChoices("#issuePendingPhotos",current,issueUploads);
+  renderIssuePhotoChoices("#issueNewPendingPhotos",issueNewPhotoDraft,issueNewPhotoDraft);
+  $("#issueNewPhotoCount").textContent=issueNewPhotoDraft.length?"已选 "+issueNewPhotoDraft.length+" 张，随问题一起保存 / "+issueNewPhotoDraft.length+" selected":"";
+  $("#issueCameraBtn").textContent=current.length?"继续拍照 / Take another":"拍照 / Camera";
+  $("#issueNewCameraBtn").textContent=issueNewPhotoDraft.length?"继续拍照 / Take another":"拍照 / Camera";
+  var save=$("#issueUploadRetry");save.disabled=issueBusy;save.hidden=!current.length;
+  save.textContent=(current.some(function(item){return item.failed})?"重试上传 / Retry photos":"保存照片 / Save photos")+" · "+current.length;
 }
 async function uploadIssuePhotos(){
   if(issueBusy||!issueCurrent)return;
@@ -1515,7 +1573,7 @@ async function uploadIssuePhotos(){
   if(!items.length)return;
   issueSaving(true);var saved=0,failed=0,lastError="";
   for(var item of items){
-    issueNotice("#issueDetailNotice","正在上传照片 / Uploading "+(saved+failed+1)+" / "+items.length);
+    issueNotice("#issuePhotoNotice","正在上传照片 / Uploading "+(saved+failed+1)+" / "+items.length);
     try{
       var args={issue:item.issue,id:item.id};
       if(!item.uploaded){
@@ -1527,14 +1585,14 @@ async function uploadIssuePhotos(){
       }
       var committed=await api("issues_photo_commit",args);
       if(!issueCurrent.photos.some(function(photo){return photo.id===item.id}))issueCurrent.photos.push(committed.photo);
-      issueUploads.splice(issueUploads.indexOf(item),1);saved++;
+      removeIssuePhoto(issueUploads,item);saved++;
     }catch(e){
-      lastError=issueMessage(e);failed++;
-      if(!item.blob)issueUploads.splice(issueUploads.indexOf(item),1);
+      lastError=issueMessage(e);failed++;item.failed=true;
+      if(!item.blob)removeIssuePhoto(issueUploads,item);
     }
   }
   issueSaving(false);renderIssuePhotos();
-  issueNotice("#issueDetailNotice","已上传 / Uploaded: "+saved+(failed?" · "+failed+" failed · "+lastError:""),!!failed);
+  issueNotice("#issuePhotoNotice","已上传 / Uploaded: "+saved+(failed?" · "+failed+" failed · "+lastError:""),!!failed);
 }
 $("#issuesOpen").onclick=$("#mobileIssues").onclick=openIssues;
 $("#issueBack").onclick=showIssuesOverview;
@@ -1544,11 +1602,12 @@ $("#issueOlder").onclick=function(){loadIssueDetail(true)};
 $("#issueDetailRetry").onclick=function(){loadIssueDetail(false)};
 document.querySelectorAll("[data-issue-filter]").forEach(function(b){b.onclick=function(){issueFilter=b.dataset.issueFilter;loadIssues(false)}});
 $("#issueNew").onclick=function(){
-  $("#issueCreate").reset();issueCreateId=crypto.randomUUID();issueSelectOptions("#issueNewAssigned","");
+  $("#issueCreate").reset();resetIssueNewPhotos();issueCreateId=crypto.randomUUID();issueSelectOptions("#issueNewAssigned","");
   issueNotice("#issueEditorNotice","");$("#issueEditor").showModal();
 };
-$("#issueCloseEditor").onclick=function(){$("#issueEditor").close()};
-$("#issueEditor").oncancel=$("#issueResolveDialog").oncancel=function(e){if(issueBusy)e.preventDefault()};
+$("#issueCloseEditor").onclick=function(){resetIssueNewPhotos();$("#issueEditor").close()};
+$("#issueEditor").oncancel=function(e){if(issueBusy)e.preventDefault();else resetIssueNewPhotos()};
+$("#issueResolveDialog").oncancel=function(e){if(issueBusy)e.preventDefault()};
 $("#issueCreate").onsubmit=createIssue;
 $("#issueReply").onsubmit=replyToIssue;
 $("#issueAssigned").onchange=function(){
@@ -1569,9 +1628,17 @@ $("#issueResolveForm").onsubmit=function(e){
 };
 $("#issueCameraBtn").onclick=function(){issuePhotoTarget=issueId;$("#issueCamera").click()};
 $("#issueLibraryBtn").onclick=function(){issuePhotoTarget=issueId;$("#issueLibrary").click()};
+$("#issueNewCameraBtn").onclick=function(){$("#issueNewCamera").click()};
+$("#issueNewLibraryBtn").onclick=function(){$("#issueNewPhotos").click()};
 $("#issueUploadRetry").onclick=uploadIssuePhotos;
 ["#issueCamera","#issueLibrary"].forEach(function(selector){$(selector).onchange=function(){
-  if(issueCurrent&&!issueBusy&&issuePhotoTarget===issueId){queueIssuePhotos(Array.from(this.files||[]));uploadIssuePhotos()}
+  if(issueCurrent&&!issueBusy&&issuePhotoTarget===issueId){
+    addIssuePhotoFiles(Array.from(this.files||[]),issueUploads,issueId);issueNotice("#issuePhotoNotice","");renderIssuePhotoStaging();
+  }
+  this.value="";
+}});
+["#issueNewCamera","#issueNewPhotos"].forEach(function(selector){$(selector).onchange=function(){
+  if(!issueBusy&&$("#issueEditor").open){addIssuePhotoFiles(Array.from(this.files||[]),issueNewPhotoDraft,null);renderIssuePhotoStaging()}
   this.value="";
 }});
 
