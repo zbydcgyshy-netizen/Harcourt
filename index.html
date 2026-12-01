@@ -257,6 +257,31 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 }
 @media(min-width:761px){.diary-entry:hover{background:#365e55}}
 </style>
+<style id="harcourt-issues-design">
+#issueBoard[hidden],#issueBoard [hidden],.issue-dialog [hidden]{display:none!important}
+#issueBoard{max-width:840px;margin:0 auto;padding-bottom:14px}
+.issue-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--app-selected);border:1px solid var(--line);border-radius:10px;padding:4px;margin:10px 0}
+.issue-tabs button{border:0;background:none;border-radius:7px;min-height:44px;padding:4px;color:var(--muted);font-size:12px;font-weight:700}
+.issue-tabs button[aria-pressed=true]{background:var(--card);color:var(--app-link);box-shadow:0 1px 3px #17382a24}.issue-tabs small,.issue-reply-btn small{display:block;font-size:10px}
+.issue-list{display:grid;gap:8px}.issue-card,.issue-panel{background:var(--card);border:1px solid var(--line);border-radius:11px}
+.issue-card{width:100%;min-height:76px;padding:10px;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.issue-card strong{display:block;font-size:15px;margin:3px 0;overflow-wrap:anywhere}.issue-card p{font-size:13px;color:var(--muted);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.issue-card footer{display:flex;justify-content:space-between;flex-wrap:wrap;column-gap:8px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px;color:var(--muted);font-size:11px}
+.issue-line{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.issue-pill{padding:3px 6px;border-radius:6px;background:var(--app-selected);color:var(--app-link);font-weight:700;font-size:11px;white-space:nowrap}.issue-pill.open{background:var(--app-amber-bg);color:var(--app-amber)}.issue-pill.priority{background:#f9eae6;color:#963a2e}
+.issue-muted,.issue-notice{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.issue-notice{margin:8px 0}.issue-notice:empty{display:none}.issue-notice.is-error{color:var(--red)}
+.issue-back{min-height:44px;background:none;border:0;color:var(--app-link);font-weight:700}.issue-panel{padding:11px;margin-bottom:9px}.issue-panel h2{color:var(--ink);display:block;font-size:20px;margin:5px 0;overflow-wrap:anywhere}.issue-panel h3{font-size:15px;margin:0 0 5px}.issue-panel p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.issue-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+.issue-controls label,.issue-form label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.issue-controls select,.issue-form select,.issue-form input:not([type=checkbox]),.issue-form textarea,.issue-composer textarea{min-height:44px;width:100%;min-width:0;padding:6px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.issue-form input[type=file]{font-size:12px}.issue-form textarea,.issue-composer textarea{resize:vertical}.issue-solution{margin-top:8px;border-left:3px solid var(--app-link);padding:7px;background:var(--app-selected);border-radius:5px}
+.issue-comment{padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:27px minmax(0,1fr);gap:7px}.issue-comment .avatar{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--app-selected);color:var(--app-link);font-size:12px;font-weight:700}
+.issue-comment .byline{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;font-size:12px}.issue-comment .byline small{color:var(--muted);font-size:11px}
+.issue-composer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end;margin-top:9px}.issue-reply-btn{min-height:44px;padding:4px 10px;font-size:12px}.issue-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.issue-dialog{width:min(500px,calc(100% - 18px));max-height:calc(100dvh - 18px);margin:auto;padding:13px 13px calc(13px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:15px;color:var(--ink);background:var(--card)}.issue-dialog::backdrop{background:#112e2982}
+.issue-form{display:grid;gap:8px;margin-top:8px}.issue-form .visit-task{display:flex}
+@media(max-width:760px){.app-mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.app-mobile-nav button{font-size:11px;white-space:nowrap}.app-mobile-nav small{font-size:9px}.issue-dialog{margin:auto auto 6px}}
+</style>
 </head>
 <body>
 <header>
@@ -269,7 +294,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <main id="siteBoard">
   <section class="app-hero" aria-labelledby="appScheduleTitle">
     <div><p id="appToday"></p><h2 id="appScheduleTitle">工地排班 / Schedule</h2><p id="appVisitCount"></p></div>
-    <div class="app-hero-actions"><button class="btn pri schedule-add" id="scheduleVisit" type="button" disabled>＋ 安排进场 <small>Schedule visit</small></button><button class="diary-entry" id="diaryOpen" type="button" disabled>工地日志 <small>Site Diary</small></button></div>
+    <div class="app-hero-actions"><button class="btn pri schedule-add" id="scheduleVisit" type="button" disabled>＋ 安排进场 <small>Schedule visit</small></button><button class="diary-entry" id="diaryOpen" type="button" disabled>工地日志 <small>Site Diary</small></button><button class="diary-entry" id="issuesOpen" type="button" disabled>现场问题 <small>Issues</small></button></div>
   </section>
   <div class="app-board">
     <section class="app-calendar-column" aria-label="排班 / Schedule">
@@ -335,14 +360,78 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
     <button class="btn pri primary" id="diarySaveTrade" type="button">保存工种记录 / Save trade entry</button>
   </div>
 </dialog>
-<dialog id="diaryPhotoDialog" aria-labelledby="diaryPhotoTitle"><header class="diary-sheet-head"><h2 id="diaryPhotoTitle">日志照片 / Diary photo</h2><button type="button" class="diary-close" id="diaryPhotoClose" aria-label="关闭 / Close">×</button></header><img id="diaryBigPhoto" alt="日志照片 / Diary photo"></dialog>
+<dialog id="diaryPhotoDialog" aria-labelledby="diaryPhotoTitle"><header class="diary-sheet-head"><h2 id="diaryPhotoTitle">现场照片 / Site photo</h2><button type="button" class="diary-close" id="diaryPhotoClose" aria-label="关闭 / Close">×</button></header><img id="diaryBigPhoto" alt="现场照片 / Site photo"></dialog>
 <input id="diaryCamera" type="file" accept="image/*" capture="environment" hidden><input id="diaryLibrary" type="file" accept="image/*" multiple hidden>
+<main id="issueBoard" hidden>
+  <section id="issueOverview" aria-labelledby="issueHeading">
+    <div class="app-hero"><div><h2 id="issueHeading">现场问题 / Issues</h2><p id="issueSummary"></p></div><button class="btn pri schedule-add" id="issueNew" type="button">＋ 新增问题 <small>New issue</small></button></div>
+    <div class="issue-tabs" aria-label="按状态筛选 / Filter by status">
+      <button data-issue-filter="open" type="button" aria-pressed="true">待处理 <b></b><small>Open</small></button>
+      <button data-issue-filter="working" type="button" aria-pressed="false">处理中 <b></b><small>In progress</small></button>
+      <button data-issue-filter="resolved" type="button" aria-pressed="false">已解决 <b></b><small>Resolved</small></button>
+    </div>
+    <div id="issueList" class="issue-list"></div>
+    <p id="issueListNotice" role="status" class="issue-notice"></p>
+    <button id="issueMore" class="diary-action" type="button" hidden>更多问题 / More issues</button>
+    <button id="issueListRetry" class="diary-action" type="button" hidden>重试 / Retry</button>
+  </section>
+  <section id="issueDetail" aria-labelledby="issueTitle" hidden>
+    <button class="issue-back" id="issueBack" type="button">‹ 返回现场问题 / All issues</button>
+    <div id="issueDetailContent" hidden>
+      <section class="issue-panel">
+        <div class="issue-line"><span id="issueCode"></span><span id="issueStatusBadge" class="issue-pill"></span><span id="issuePriority" class="issue-pill priority" hidden>优先处理 / Priority</span></div>
+        <h2 id="issueTitle"></h2><p id="issueArea" class="issue-muted"></p>
+        <div class="issue-controls">
+          <label>负责人 / Assigned to<select id="issueAssigned"></select></label>
+          <label>状态 / Status<select id="issueStatusSelect"><option value="open">待处理 / Open</option><option value="working">处理中 / In progress</option><option value="resolved">已解决 / Resolved</option></select></label>
+        </div>
+      </section>
+      <section class="issue-panel"><h3>现场情况 / What happened</h3><p id="issueDescription"></p><p class="issue-solution" id="issueResolution" hidden></p><div id="issuePhotos" class="diary-thumbs"></div></section>
+      <section class="issue-panel">
+        <h3>讨论 / Discussion</h3>
+        <button id="issueOlder" class="diary-action" type="button" hidden>较早的讨论 / Older replies</button>
+        <div id="issueComments"></div>
+        <form id="issueReply" class="issue-composer">
+          <textarea id="issueReplyText" rows="1" maxlength="1200" required aria-label="回复 / Reply" placeholder="写回复或处理进展…"></textarea>
+          <button class="btn pri issue-reply-btn" type="submit" id="issueSend">回复 <small>Reply</small></button>
+        </form>
+        <div class="issue-actions"><button class="diary-action" id="issueCameraBtn" type="button">拍照 / Camera</button><button class="diary-action" id="issueLibraryBtn" type="button">添加照片 / Add photos</button><button class="diary-action" id="issueUploadRetry" type="button" hidden>重试上传 / Retry photos</button></div>
+      </section>
+    </div>
+    <p id="issueDetailNotice" role="status" class="issue-notice"></p>
+    <button id="issueDetailRetry" class="diary-action" type="button" hidden>加载最新版本 / Reload issue</button>
+  </section>
+</main>
+<dialog id="issueEditor" class="issue-dialog" aria-labelledby="issueEditorTitle">
+  <header class="diary-sheet-head"><h2 id="issueEditorTitle">新增问题 / New issue</h2><button class="diary-close" id="issueCloseEditor" type="button" aria-label="关闭 / Close">×</button></header>
+  <form class="issue-form" id="issueCreate">
+    <label>问题标题 / Issue title<input id="issueNewTitle" maxlength="100" required></label>
+    <label>位置或工种 / Location or trade<input id="issueNewArea" maxlength="100"></label>
+    <label>现场情况 / Description<textarea id="issueNewDescription" maxlength="3000" rows="3" required></textarea></label>
+    <label>负责人 / Assigned to<select id="issueNewAssigned"></select></label>
+    <label class="visit-task"><input id="issueNewPriority" type="checkbox"><span>优先处理 / Priority</span></label>
+    <label>照片 / Photos<input id="issueNewPhotos" type="file" accept="image/*" multiple></label>
+    <p class="issue-notice" id="issueEditorNotice" role="status"></p>
+    <button id="issueCreateSubmit" class="btn pri" type="submit">保存问题 / Save issue</button>
+  </form>
+</dialog>
+<dialog id="issueResolveDialog" class="issue-dialog" aria-labelledby="issueResolveHeading">
+  <header class="diary-sheet-head"><h2 id="issueResolveHeading">解决结果 / Resolution</h2><button class="diary-close" id="issueCloseResolve" type="button" aria-label="取消 / Cancel">×</button></header>
+  <form class="issue-form" id="issueResolveForm">
+    <label>怎么解决的 / What was done<textarea id="issueResolutionText" rows="3" maxlength="1200" required></textarea></label>
+    <p class="issue-notice" id="issueResolveNotice" role="status"></p>
+    <button class="btn pri" id="issueResolveSave" type="submit">确认解决 / Mark resolved</button>
+  </form>
+</dialog>
+<input id="issueCamera" type="file" accept="image/*" capture="environment" hidden>
+<input id="issueLibrary" type="file" accept="image/*" multiple hidden>
 <p class="foot"><button class="icon" id="exportData">导出记录 / Export records</button></p>
 <nav class="app-mobile-nav" aria-label="工地导航 / Site navigation">
   <button type="button" id="mobileSchedule" aria-pressed="true">排班 <small>Schedule</small></button>
   <button type="button" id="mobileDiary" aria-pressed="false" disabled>工地日志 <small>Site Diary</small></button>
   <button type="button" id="mobileTrades">工种 <small>Trades</small></button>
   <button type="button" id="mobileUpdates">更新 <small>Updates <span id="mobileEventCount"></span></small></button>
+  <button type="button" id="mobileIssues" aria-pressed="false" disabled>现场问题 <small>Issues</small></button>
 </nav>
 
 <!-- visit sheet -->
@@ -503,8 +592,8 @@ $("#notifyBtn").onclick=function(){openSheet("#notifySheet");updatePush()};
 $("#eventsBtn").onclick=async function(){await refresh(false);drawEvents();openSheet("#eventsSheet")};
 $("#mobileUpdates").onclick=$("#eventsBtn").onclick;
 $("#mobileSchedule").onclick=function(){showDiary(false)};
-$("#mobileTrades").onclick=function(){if(diaryVisible())showDiary(false);$("#tradesBoard").scrollIntoView({block:"start"})};
-$("#refreshBtn").onclick=async function(){await drain();await refresh(true)};
+$("#mobileTrades").onclick=function(){if(!$("#siteBoard").hidden||showHarcourtPage("schedule"))$("#tradesBoard").scrollIntoView({block:"start"})};
+$("#refreshBtn").onclick=async function(){await drain();await refresh(true);if(!$("#issueBoard").hidden){if($("#issueDetail").hidden)await loadIssues(false);else await loadIssueDetail(false)}};
 function updatePush(){
  var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  $("#pushHelp").textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone?"iPhone：Safari 分享 → 添加到主屏幕，然后从桌面图标打开并开启通知。 / Add to Home Screen in Safari, open the installed app, then enable notifications.":"点下方开启并允许通知。 / Enable below and allow notifications.";
@@ -563,7 +652,7 @@ function render(){
   document.querySelectorAll("#zoom button").forEach(function(b){var active=b.dataset.z===zoom;b.classList.toggle("on",active);b.setAttribute("aria-pressed",String(active))});
   $("#monthBtn").setAttribute("aria-pressed",String(zoom==="month"));
   $("#scheduleVisit").disabled=false;
-  $("#mobileDiary").disabled=$("#diaryOpen").disabled=!approved;
+  $("#mobileIssues").disabled=$("#issuesOpen").disabled=$("#mobileDiary").disabled=$("#diaryOpen").disabled=!approved;
   $("#appToday").textContent=calendarDateLabel(parse(todayIso));
   var todayCount=visitsOn(todayIso).length;
   $("#appVisitCount").textContent="今天 "+todayCount+" 项进场 · "+todayCount+" today";
@@ -914,7 +1003,7 @@ async function checkAccess(){
  try{var r=await api("status");approved=!!r.approved&&!r.rejected;isOwner=!!r.isOwner;
  $("#manageBtn").hidden=!isOwner;$("#approvalGate").hidden=approved;$("#login").hidden=true;
  if(!approved){$("#approvalStatus").textContent=r.rejected?"申请被拒绝，请联系 Frank / Declined — contact Frank":"等待 Frank 批准 / Waiting for Frank";return}
- if(S)$("#mobileDiary").disabled=$("#diaryOpen").disabled=false;
+ if(S)$("#mobileIssues").disabled=$("#issuesOpen").disabled=$("#mobileDiary").disabled=$("#diaryOpen").disabled=false;
  localStorage.setItem("hc-device",auth.token);await drain();await refresh(false);
  }catch(e){if(e.status===401){auth=null;localStorage.removeItem("hc-auth");$("#approvalGate").hidden=true;$("#login").hidden=false}}finally{accessBusy=false}
 }
@@ -958,16 +1047,11 @@ function diaryNotice(text,error,trade){
   var box=$(trade?"#diaryTradeStatus":"#diaryStatus");
   box.textContent=text;box.classList.toggle("diary-error",!!error);
 }
-function showDiary(show){
-  $("#siteBoard").hidden=show;$("#diaryBoard").hidden=!show;$("#exportData").parentElement.hidden=show;
-  $("#mobileDiary").setAttribute("aria-pressed",String(show));
-  $("#mobileSchedule").setAttribute("aria-pressed",String(!show));
-  window.scrollTo(0,0);
-}
+function showDiary(show){return showHarcourtPage(show?"diary":"schedule")}
 function openDiary(){
   if(!approved||!S){toast("请先登录并同步排班 / Sign in and sync the schedule");return}
   if(diaryVisible())return;
-  showDiary(true);loadDiaryDay(zoom==="day"?iso(cur):siteToday());
+  if(showDiary(true))loadDiaryDay(zoom==="day"?iso(cur):siteToday());
 }
 function syncDiaryControls(){
   var disabled=diaryBusy||diaryLoading;
@@ -1217,6 +1301,278 @@ document.querySelectorAll("[data-diary-photo]").forEach(function(button){button.
   if(!files.length||!scope||scope.day!==diaryDate)return;
   files.forEach(function(file){diaryUploads.push({day:scope.day,trade:scope.trade,file:file,id:crypto.randomUUID()})});
   uploadDiaryPhotos(scope.trade,true);
+}});
+
+/* Shared issue board. The approved Harcourt session supplies each author name. */
+var issueFilter="open",issueRows=[],issuePeople=[],issueTotals={},issueCurrent=null,issueId=null;
+var issueListRequest=0,issueDetailRequest=0,issueBusy=false,issueCreateId=null,issueReplyPending=null;
+var issuePage=0,issueCommentPage=0,issueUploads=[],issuePhotoLinks=new Map(),issueThumbObserver=null,issuePhotoTarget=null;
+var issueStatusLabels={open:"待处理 / Open",working:"处理中 / In progress",resolved:"已解决 / Resolved"};
+
+function showHarcourtPage(page){
+  if(issueBusy&&page!=="issues"){toast("请等当前问题保存完成 / Wait for this issue to finish saving");return false}
+  $("#siteBoard").hidden=page!=="schedule";
+  $("#diaryBoard").hidden=page!=="diary";
+  $("#issueBoard").hidden=page!=="issues";
+  $("#exportData").parentElement.hidden=page!=="schedule";
+  [["Schedule","schedule"],["Diary","diary"],["Issues","issues"]].forEach(function(item){
+    $("#mobile"+item[0]).setAttribute("aria-pressed",String(page===item[1]));
+  });
+  window.scrollTo(0,0);return true;
+}
+function openIssues(){
+  if(!approved||!S){toast("请先登录并同步 / Sign in and sync first");return}
+  if(!showHarcourtPage("issues"))return;
+  if($("#issueDetail").hidden)loadIssues(false);else loadIssueDetail(false);
+}
+function issueCode(issue){return "H-"+String(issue.number).padStart(3,"0")}
+function issueNotice(selector,text,error){
+  var box=$(selector);box.textContent=text;box.classList.toggle("is-error",!!error);
+}
+function issueMessage(error){return error.message||"操作失败 / Request failed"}
+function issueSelectOptions(selector,value){
+  var select=$(selector),names=issuePeople.slice();
+  if(value&&!names.includes(value))names.push(value);
+  select.replaceChildren();
+  var unassigned=el("option",null,"未分配 / Unassigned");unassigned.value="";
+  select.appendChild(unassigned);
+  names.forEach(function(name){var option=el("option",null,name);option.value=name;select.appendChild(option)});
+  select.value=value||"";
+}
+function renderIssues(){
+  $("#issueSummary").textContent=(Number(issueTotals.open||0)+Number(issueTotals.working||0))+" 个问题待跟进 / to follow up";
+  document.querySelectorAll("[data-issue-filter]").forEach(function(b){
+    b.setAttribute("aria-pressed",String(b.dataset.issueFilter===issueFilter));
+    b.querySelector("b").textContent=issueTotals[b.dataset.issueFilter]??"";
+  });
+  var box=$("#issueList");box.replaceChildren();
+  if(!issueRows.length)box.appendChild(el("p","issue-notice","此状态暂无问题 / No issues in this status"));
+  issueRows.forEach(function(issue){
+    var b=el("button","issue-card"),body=el("span"),top=el("span","issue-line"),footer=el("footer");
+    b.type="button";top.appendChild(el("span",null,issueCode(issue)));
+    if(issue.priority)top.appendChild(el("span","issue-pill priority","优先处理 / Priority"));
+    var comments=issue.harcourt_issue_comments?.[0]?.count||0;
+    body.append(top,el("strong",null,issue.title),el("p",null,issue.description));
+    footer.append(el("span",null,issue.area||"现场 / Site"),el("span",null,(issue.assigned_to||"未分配 / Unassigned")+" · "+comments+" 条讨论"));
+    body.appendChild(footer);b.append(body,el("span","diary-chevron","›"));
+    b.onclick=function(){openIssueDetail(issue.id)};box.appendChild(b);
+  });
+}
+async function loadIssues(more){
+  if(issueBusy)return;
+  var request=++issueListRequest,from=more?issuePage:0,status=issueFilter;
+  if(!more)$("#issueList").replaceChildren();
+  $("#issueMore").hidden=true;$("#issueListRetry").hidden=true;$("#issueNew").disabled=true;
+  issueNotice("#issueListNotice","正在加载问题 / Loading issues…");
+  try{
+    var r=await api("issues_list",{status:status,offset:from});
+    if(request!==issueListRequest)return;
+    issueRows=more?Array.from(new Map(issueRows.concat(r.issues).map(function(i){return [i.id,i]})).values()):r.issues;
+    issueTotals=r.totals;issuePeople=r.people;issuePage=from+r.issues.length;
+    $("#issueMore").hidden=!r.more;renderIssues();issueNotice("#issueListNotice","");
+  }catch(e){
+    if(request!==issueListRequest)return;
+    issueNotice("#issueListNotice",issueMessage(e),true);$("#issueListRetry").hidden=false;
+  }finally{if(request===issueListRequest)$("#issueNew").disabled=false}
+}
+function showIssuesOverview(){
+  if(issueBusy)return;
+  ++issueDetailRequest;issueId=null;issueCurrent=null;issueReplyPending=null;
+  $("#issueReplyText").value="";$("#issueDetail").hidden=true;$("#issueOverview").hidden=false;
+  window.scrollTo(0,0);loadIssues(false);
+}
+function openIssueDetail(id){
+  if(issueBusy)return;
+  issueId=id;issueCurrent=null;issueReplyPending=null;$("#issueReplyText").value="";
+  $("#issueOverview").hidden=true;$("#issueDetail").hidden=false;$("#issueDetailContent").hidden=true;
+  window.scrollTo(0,0);loadIssueDetail(false);
+}
+async function loadIssueDetail(older){
+  if(!issueId||issueBusy)return;
+  var request=++issueDetailRequest,id=issueId,from=older?issueCommentPage:0;
+  $("#issueDetailRetry").hidden=true;$("#issueOlder").disabled=true;
+  issueNotice("#issueDetailNotice","正在加载讨论 / Loading discussion…");
+  try{
+    var r=await api("issues_read",{issue:id,offset:from});
+    if(request!==issueDetailRequest||id!==issueId)return;
+    issueCommentPage=from+r.comments.length;
+    if(older&&issueCurrent)r.comments=Array.from(new Map(r.comments.concat(issueCurrent.comments).map(function(c){return [c.id,c]})).values());
+    issueCurrent=r;renderIssueDetail();issueNotice("#issueDetailNotice","");
+  }catch(e){
+    if(request!==issueDetailRequest)return;
+    issueNotice("#issueDetailNotice",issueMessage(e),true);$("#issueDetailRetry").hidden=false;
+  }finally{if(request===issueDetailRequest)$("#issueOlder").disabled=false}
+}
+function issuePhotoLink(issue,id){
+  var cached=issuePhotoLinks.get(id);
+  if(cached&&cached.expires>Date.now())return cached.promise;
+  var promise=api("issues_photo_url",{issue:issue,id:id}).then(function(r){return r.url}).catch(function(e){issuePhotoLinks.delete(id);throw e});
+  issuePhotoLinks.set(id,{expires:Date.now()+540000,promise:promise});return promise;
+}
+function issueThumb(button){
+  if(!button.isConnected)return;
+  issuePhotoLink(button.dataset.issue,button.dataset.photoId).then(function(url){
+    if(!button.isConnected)return;
+    var image=el("img");image.alt="";image.loading="lazy";image.src=url;button.replaceChildren(image);
+  }).catch(function(){});
+}
+if("IntersectionObserver" in window)issueThumbObserver=new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){if(entry.isIntersecting){issueThumbObserver.unobserve(entry.target);issueThumb(entry.target)}});
+});
+function renderIssuePhotos(){
+  var box=$("#issuePhotos"),id=issueCurrent.issue.id;
+  if(issueThumbObserver)Array.from(box.children).forEach(function(b){issueThumbObserver.unobserve(b)});
+  box.replaceChildren();
+  issueCurrent.photos.forEach(function(photo,i){
+    var button=el("button","diary-thumb","照片 / Photo");button.type="button";button.dataset.issue=id;button.dataset.photoId=photo.id;
+    button.setAttribute("aria-label","查看照片 / View photo "+(i+1));
+    button.onclick=async function(){
+      try{var url=await issuePhotoLink(id,photo.id);$("#diaryBigPhoto").src=url;$("#diaryPhotoDialog").showModal()}
+      catch(e){toast(issueMessage(e))}
+    };
+    box.appendChild(button);
+    if(issueThumbObserver)issueThumbObserver.observe(button);else issueThumb(button);
+  });
+}
+function renderIssueDetail(){
+  if(!issueCurrent)return;
+  var issue=issueCurrent.issue,badge=$("#issueStatusBadge");
+  $("#issueDetailContent").hidden=false;$("#issueCode").textContent=issueCode(issue);
+  badge.textContent=issueStatusLabels[issue.status];badge.className="issue-pill "+issue.status;
+  $("#issuePriority").hidden=!issue.priority;$("#issueTitle").textContent=issue.title;$("#issueArea").textContent=issue.area||"现场 / Site";
+  issueSelectOptions("#issueAssigned",issue.assigned_to);$("#issueStatusSelect").value=issue.status;
+  $("#issueDescription").textContent=issue.description;
+  $("#issueResolution").hidden=issue.status!=="resolved"||!issue.resolution;
+  $("#issueResolution").textContent="解决结果 / Resolution · "+(issue.resolution||"");
+  $("#issueOlder").hidden=!issueCurrent.more;
+  renderIssuePhotos();
+  var comments=$("#issueComments");comments.replaceChildren();
+  if(!issueCurrent.comments.length)comments.appendChild(el("p","issue-muted","暂无回复 / No replies yet"));
+  issueCurrent.comments.forEach(function(c){
+    var row=el("article","issue-comment"),text=el("div"),line=el("div","byline"),initial=Array.from(c.author||"?")[0];
+    var when=new Date(c.created_at).toLocaleString("en-AU",{timeZone:"Australia/Melbourne",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    line.append(el("b",null,c.author),el("small",null,when));text.append(line,el("p",null,c.body));
+    row.append(el("span","avatar",initial),text);comments.appendChild(row);
+  });
+  syncIssueControls();
+}
+function syncIssueControls(){
+  ["#issueAssigned","#issueStatusSelect","#issueReplyText","#issueSend","#issueCameraBtn","#issueLibraryBtn","#issueOlder","#issueBack","#issueCloseEditor","#issueCreateSubmit","#issueCloseResolve","#issueResolveSave"].forEach(function(s){$(s).disabled=issueBusy});
+  $("#issueUploadRetry").hidden=issueBusy||!issueUploads.some(function(item){return item.issue===issueId});
+}
+function issueSaving(value){issueBusy=value;if(value)++issueDetailRequest;syncIssueControls()}
+async function createIssue(e){
+  e.preventDefault();if(issueBusy)return;
+  var title=$("#issueNewTitle").value.trim(),description=$("#issueNewDescription").value.trim(),files=Array.from($("#issueNewPhotos").files||[]);
+  if(!title||!description){issueNotice("#issueEditorNotice","请输入问题和现场说明 / Enter a title and description",true);return}
+  issueSaving(true);issueNotice("#issueEditorNotice","正在保存问题 / Saving issue…");
+  try{
+    var r=await api("issues_create",{id:issueCreateId,title:title,area:$("#issueNewArea").value.trim(),description:description,assigned_to:$("#issueNewAssigned").value,priority:$("#issueNewPriority").checked});
+    $("#issueEditor").close();issueReplyPending=null;$("#issueReplyText").value="";
+    issueFilter="open";issueId=r.issue.id;issueCurrent={issue:r.issue,comments:[],photos:[],more:false};issueCommentPage=0;
+    $("#issueOverview").hidden=true;$("#issueDetail").hidden=false;window.scrollTo(0,0);renderIssueDetail();
+    issueNotice("#issueDetailNotice","问题已保存 / Issue saved");
+    queueIssuePhotos(files);
+  }catch(e){issueNotice("#issueEditorNotice",issueMessage(e),true)}
+  finally{issueSaving(false)}
+  if(issueId&&issueUploads.some(function(item){return item.issue===issueId}))uploadIssuePhotos();
+}
+async function updateIssue(status,assigned,resolution,resolveDialog){
+  if(issueBusy||!issueCurrent)return;
+  issueSaving(true);$("#issueDetailRetry").hidden=true;
+  var notice=resolveDialog?"#issueResolveNotice":"#issueDetailNotice";
+  issueNotice(notice,"正在保存 / Saving…");
+  try{
+    var issue=issueCurrent.issue,r=await api("issues_update",{issue:issue.id,version:issue.version,status:status,assigned_to:assigned,resolution:resolution});
+    issueCurrent.issue=r.issue;
+    if(resolveDialog)$("#issueResolveDialog").close();
+    renderIssueDetail();issueNotice("#issueDetailNotice","已更新 / Updated");
+  }catch(e){
+    renderIssueDetail();
+    if(e.status===409){if(resolveDialog)$("#issueResolveDialog").close();$("#issueDetailRetry").hidden=false;notice="#issueDetailNotice"}
+    issueNotice(notice,issueMessage(e),true);
+  }finally{issueSaving(false)}
+}
+async function replyToIssue(e){
+  e.preventDefault();if(issueBusy||!issueCurrent)return;
+  var body=$("#issueReplyText").value.trim();
+  if(!body)return;
+  if(!issueReplyPending||issueReplyPending.body!==body)issueReplyPending={id:crypto.randomUUID(),body:body};
+  issueSaving(true);issueNotice("#issueDetailNotice","正在发送回复 / Sending reply…");
+  try{
+    var r=await api("issues_comment",{issue:issueId,id:issueReplyPending.id,body:body});
+    if(!issueCurrent.comments.some(function(c){return c.id===r.comment.id})){issueCurrent.comments.push(r.comment);issueCommentPage++}
+    $("#issueReplyText").value="";issueReplyPending=null;renderIssueDetail();issueNotice("#issueDetailNotice","回复已保存 / Reply saved");
+  }catch(e){issueNotice("#issueDetailNotice",issueMessage(e),true)}
+  finally{issueSaving(false)}
+}
+function queueIssuePhotos(files){
+  files.forEach(function(file){issueUploads.push({id:crypto.randomUUID(),issue:issueId,file:file})});
+}
+async function uploadIssuePhotos(){
+  if(issueBusy||!issueCurrent)return;
+  var items=issueUploads.filter(function(item){return item.issue===issueId});
+  if(!items.length)return;
+  issueSaving(true);var saved=0,failed=0,lastError="";
+  for(var item of items){
+    issueNotice("#issueDetailNotice","正在上传照片 / Uploading "+(saved+failed+1)+" / "+items.length);
+    try{
+      var args={issue:item.issue,id:item.id};
+      if(!item.uploaded){
+        var blob=item.blob||(item.blob=await shrink(item.file));
+        var prep=await api("issues_photo_prepare",args);
+        var r=await fetch(prep.uploadUrl,{method:"PUT",headers:{"Content-Type":"image/jpeg"},body:blob,signal:AbortSignal.timeout(45000)});
+        if(!r.ok&&r.status!==409)throw Error("照片上传失败 / Photo upload failed");
+        item.uploaded=true;
+      }
+      var committed=await api("issues_photo_commit",args);
+      if(!issueCurrent.photos.some(function(photo){return photo.id===item.id}))issueCurrent.photos.push(committed.photo);
+      issueUploads.splice(issueUploads.indexOf(item),1);saved++;
+    }catch(e){
+      lastError=issueMessage(e);failed++;
+      if(!item.blob)issueUploads.splice(issueUploads.indexOf(item),1);
+    }
+  }
+  issueSaving(false);renderIssuePhotos();
+  issueNotice("#issueDetailNotice","已上传 / Uploaded: "+saved+(failed?" · "+failed+" failed · "+lastError:""),!!failed);
+}
+$("#issuesOpen").onclick=$("#mobileIssues").onclick=openIssues;
+$("#issueBack").onclick=showIssuesOverview;
+$("#issueMore").onclick=function(){loadIssues(true)};
+$("#issueListRetry").onclick=function(){loadIssues(false)};
+$("#issueOlder").onclick=function(){loadIssueDetail(true)};
+$("#issueDetailRetry").onclick=function(){loadIssueDetail(false)};
+document.querySelectorAll("[data-issue-filter]").forEach(function(b){b.onclick=function(){issueFilter=b.dataset.issueFilter;loadIssues(false)}});
+$("#issueNew").onclick=function(){
+  $("#issueCreate").reset();issueCreateId=crypto.randomUUID();issueSelectOptions("#issueNewAssigned","");
+  issueNotice("#issueEditorNotice","");$("#issueEditor").showModal();
+};
+$("#issueCloseEditor").onclick=function(){$("#issueEditor").close()};
+$("#issueEditor").oncancel=$("#issueResolveDialog").oncancel=function(e){if(issueBusy)e.preventDefault()};
+$("#issueCreate").onsubmit=createIssue;
+$("#issueReply").onsubmit=replyToIssue;
+$("#issueAssigned").onchange=function(){
+  var issue=issueCurrent.issue;updateIssue(issue.status,this.value,issue.resolution,false);
+};
+$("#issueStatusSelect").onchange=function(){
+  var issue=issueCurrent.issue,value=this.value;
+  if(value==="resolved"&&issue.status!=="resolved"){
+    this.value=issue.status;$("#issueResolutionText").value=issue.resolution;issueNotice("#issueResolveNotice","");$("#issueResolveDialog").showModal();return;
+  }
+  updateIssue(value,issue.assigned_to,issue.resolution,false);
+};
+$("#issueCloseResolve").onclick=function(){$("#issueResolveDialog").close()};
+$("#issueResolveForm").onsubmit=function(e){
+  e.preventDefault();var resolution=$("#issueResolutionText").value.trim();
+  if(!resolution){issueNotice("#issueResolveNotice","请输入处理结果 / Enter the resolution",true);return}
+  updateIssue("resolved",issueCurrent.issue.assigned_to,resolution,true);
+};
+$("#issueCameraBtn").onclick=function(){issuePhotoTarget=issueId;$("#issueCamera").click()};
+$("#issueLibraryBtn").onclick=function(){issuePhotoTarget=issueId;$("#issueLibrary").click()};
+$("#issueUploadRetry").onclick=uploadIssuePhotos;
+["#issueCamera","#issueLibrary"].forEach(function(selector){$(selector).onchange=function(){
+  if(issueCurrent&&!issueBusy&&issuePhotoTarget===issueId){queueIssuePhotos(Array.from(this.files||[]));uploadIssuePhotos()}
+  this.value="";
 }});
 
 /* boot */
