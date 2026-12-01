@@ -229,6 +229,34 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
  .app-mobile-nav{position:fixed;z-index:10;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px 7px calc(3px + env(safe-area-inset-bottom));background:var(--app-footer);border-top:1px solid var(--line)}.app-mobile-nav button{min-height:51px;border:0;background:none;border-radius:8px;color:var(--app-link);font-size:12px;font-weight:700;line-height:1.3}.app-mobile-nav button:active{background:var(--app-selected)}.app-mobile-nav small{display:block;color:var(--muted);font-size:10px;font-weight:600}
 }
 </style>
+<style id="harcourt-diary-design">
+#diaryBoard[hidden],#diaryBoard [hidden],#diaryTradeDialog [hidden]{display:none!important}
+#diaryBoard{max-width:840px;margin:0 auto;padding-bottom:14px}
+.app-hero-actions{display:flex;gap:7px;align-items:stretch}
+.diary-entry{background:#284a44;color:#fff;border:1px solid #72938a;border-radius:9px;padding:6px 11px;white-space:nowrap;min-height:44px;font-weight:700}
+.diary-entry small,.diary-action small{display:block;font-size:10px;font-weight:600}
+.diary-toolbar,.diary-section,.diary-trade{border:1px solid var(--line);background:var(--card);border-radius:12px}
+.diary-toolbar{margin:11px 0 8px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;justify-items:center;padding:4px;gap:4px}
+.diary-toolbar input{min-height:44px;max-width:100%;border:0;border-radius:6px;padding:4px 7px;background:var(--bg);color:var(--ink);font:inherit;text-align:center}
+.diary-toolbar button{border:0;background:none;color:var(--app-link);min-width:44px;min-height:44px;font-size:22px}
+.diary-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--app-selected);border:1px solid var(--line);border-radius:11px;padding:7px 0;margin-bottom:11px;text-align:center}
+.diary-totals>div+div{border-left:1px solid var(--line)}.diary-totals b{display:block;color:var(--app-link);font-size:19px;line-height:1.25}.diary-totals small{color:var(--muted);font-size:11px}.diary-totals .absent b{color:var(--red)}.diary-totals .pending b{color:var(--app-amber)}
+.diary-section{padding:10px 11px;margin-top:10px}.diary-section h2,.diary-subhead{font-size:15px;color:var(--ink);margin:0 0 6px}
+.diary-list{display:grid;gap:7px}.diary-trade{width:100%;min-height:67px;text-align:left;padding:9px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:7px}.diary-trade b{display:block;font-size:15px;overflow-wrap:anywhere}.diary-trade b i{display:inline-block;width:7px;height:7px;vertical-align:3px;border-radius:50%;margin-right:6px}.diary-trade small,.diary-trade em{display:block;color:var(--muted);font-size:12px;font-style:normal}.diary-trade em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.diary-chevron{font-size:20px;color:var(--muted)}
+.diary-pill{padding:3px 6px;border-radius:6px;background:var(--app-selected);color:var(--app-link);font-size:11px;font-weight:700;white-space:nowrap}.diary-pill.absent{background:#f9eae6;color:#963a2e}.diary-pill.pending{background:var(--app-amber-bg);color:var(--app-amber)}
+.diary-photo-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}.diary-photo-heading h2{margin-bottom:0}.diary-photo-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.diary-action{color:var(--app-link);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-height:44px;font-size:12px;font-weight:700;white-space:nowrap}.diary-action:disabled,.diary-entry:disabled{opacity:.56;cursor:default}.diary-state{margin:8px 2px;color:var(--muted);font-size:12px}.diary-error{color:var(--red)}
+.diary-thumbs{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}.diary-thumbs:empty{display:none}.diary-thumb{width:65px;height:55px;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--muted);font-size:11px}.diary-thumb img{width:100%;height:100%;object-fit:cover}
+#diaryTradeDialog,#diaryPhotoDialog{border:1px solid var(--line);border-radius:16px;color:var(--ink);background:var(--card);width:min(500px,calc(100% - 18px));max-height:calc(100dvh - 18px);margin:auto;padding:13px 13px calc(13px + env(safe-area-inset-bottom));overscroll-behavior:contain}#diaryTradeDialog::backdrop,#diaryPhotoDialog::backdrop{background:#112e2982}
+.diary-sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}.diary-sheet-head h2{font-size:20px;margin:0;color:var(--ink)}.diary-sheet-head p{color:var(--muted);font-size:12px;white-space:pre-line}.diary-close{border:0;border-radius:8px;background:var(--bg);color:var(--ink);min-width:44px;min-height:44px;font-size:21px}
+.diary-fields{display:grid;gap:8px;margin-top:8px}.diary-fields section{border-top:1px solid var(--line);padding-top:7px}.diary-fields h3,.diary-fields label[for]{font-size:13px;font-weight:700}.diary-attendance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px}.diary-attendance button{min-height:44px;white-space:normal;padding:4px 2px}.diary-attendance button[aria-pressed=true]{background:var(--app-selected);border-color:var(--app-link)}.diary-attendance button.absent[aria-pressed=true]{color:#963a2e;background:#f9eae6;border-color:#e4c6bb}.diary-attendance button.pending[aria-pressed=true]{color:var(--app-amber);background:var(--app-amber-bg);border-color:#dcc794}
+.diary-fields textarea{display:block;width:100%;min-height:58px;resize:vertical;margin-top:4px;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}.diary-fields .visit-task{min-height:34px}.diary-fields .diary-state{margin:0}.diary-fields .primary{width:100%;min-height:44px}
+#diaryPhotoDialog img{display:block;max-width:100%;max-height:70dvh;margin:8px auto 0;object-fit:contain}
+@media(max-width:760px){
+  .app-mobile-nav{grid-template-columns:repeat(4,minmax(0,1fr))}.app-mobile-nav button[aria-pressed=true]{background:var(--app-selected)}.app-hero-actions .diary-entry{display:none}
+  #diaryTradeDialog,#diaryPhotoDialog{margin:auto auto 6px}
+}
+@media(min-width:761px){.diary-entry:hover{background:#365e55}}
+</style>
 </head>
 <body>
 <header>
@@ -241,7 +269,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <main id="siteBoard">
   <section class="app-hero" aria-labelledby="appScheduleTitle">
     <div><p id="appToday"></p><h2 id="appScheduleTitle">工地排班 / Schedule</h2><p id="appVisitCount"></p></div>
-    <button class="btn pri schedule-add" id="scheduleVisit" type="button" disabled>＋ 安排进场 <small>Schedule visit</small></button>
+    <div class="app-hero-actions"><button class="btn pri schedule-add" id="scheduleVisit" type="button" disabled>＋ 安排进场 <small>Schedule visit</small></button><button class="diary-entry" id="diaryOpen" type="button" disabled>工地日志 <small>Site Diary</small></button></div>
   </section>
   <div class="app-board">
     <section class="app-calendar-column" aria-label="排班 / Schedule">
@@ -263,9 +291,56 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
     </aside>
   </div>
 </main>
+<main id="diaryBoard" hidden>
+  <section class="app-hero" aria-labelledby="diaryTitle">
+    <div><button class="diary-entry" id="diaryBack" type="button">‹ 排班 / Schedule</button><h2 id="diaryTitle">工地日志 / Site Diary</h2><p id="diaryImport"></p></div>
+    <button class="btn pri schedule-add" id="diarySave" type="button" disabled>保存日志 <small>Save diary</small></button>
+  </section>
+  <div class="diary-toolbar">
+    <button id="diaryPrev" type="button" aria-label="前一天 / Previous day">‹</button><input type="date" id="diaryDay" required aria-label="日志日期 / Diary date"><button id="diaryNext" type="button" aria-label="后一天 / Next day">›</button>
+  </div>
+  <div class="diary-totals" aria-label="到场汇总 / Attendance totals">
+    <div><b id="diaryPresent">0</b><small>已到场 / On site</small></div><div class="absent"><b id="diaryAbsent">0</b><small>未到场 / No show</small></div><div class="pending"><b id="diaryPending">0</b><small>待确认 / Pending</small></div>
+  </div>
+  <h2 class="diary-subhead">工种记录 / Trades</h2>
+  <div id="diaryTrades" class="diary-list"></div>
+  <section class="diary-section" aria-labelledby="diarySitePhotoTitle">
+    <div class="diary-photo-heading"><div><h2 id="diarySitePhotoTitle">整体现场照片 / Site photos</h2><p class="empty" id="diarySitePhotoCount"></p></div>
+    <div class="diary-photo-actions"><button class="diary-action" data-diary-photo="site-camera" type="button">拍照 <small>Camera</small></button><button class="diary-action" data-diary-photo="site-library" type="button">相册 <small>Library</small></button></div></div>
+    <div id="diarySitePhotos" class="diary-thumbs"></div>
+  </section>
+  <p id="diaryStatus" class="diary-state" role="status" aria-live="polite"></p>
+  <button id="diaryReload" class="diary-action" type="button" hidden>重试加载 / Retry</button>
+  <button id="diaryRetryPhotos" class="diary-action" type="button" hidden>重试上传 / Retry photos</button>
+</main>
+<dialog id="diaryTradeDialog" aria-labelledby="diaryTradeTitle">
+  <header class="diary-sheet-head"><div><h2 id="diaryTradeTitle"></h2><p id="diaryTradeTime"></p></div><button id="diaryCloseTrade" class="diary-close" type="button" aria-label="关闭 / Close">×</button></header>
+  <div class="diary-fields">
+    <section><h3>到场状态 / Attendance</h3><div class="diary-attendance">
+      <button class="diary-action" type="button" data-diary-attendance="present" aria-pressed="false">已到场 <small>On site</small></button>
+      <button class="diary-action absent" type="button" data-diary-attendance="absent" aria-pressed="false">未到场 <small>No show</small></button>
+      <button class="diary-action pending" type="button" data-diary-attendance="pending" aria-pressed="false">待确认 <small>Pending</small></button>
+    </div></section>
+    <section><h3>计划工作 / Planned tasks</h3><div id="diaryTasks"></div></section>
+    <section><label for="diaryNote">实际做了什么 / Work done</label><textarea id="diaryNote" maxlength="4000" rows="2" placeholder="记录完成的工作、未完成的原因 / Work done or reasons work is outstanding"></textarea></section>
+    <section>
+      <div class="diary-photo-heading"><div><h3>工种照片 / Trade photos</h3><p class="empty" id="diaryTradePhotoCount"></p></div>
+        <div class="diary-photo-actions"><button class="diary-action" data-diary-photo="trade-camera" type="button">拍照 <small>Camera</small></button><button class="diary-action" data-diary-photo="trade-library" type="button">相册 <small>Library</small></button></div>
+      </div>
+      <div id="diaryTradePhotos" class="diary-thumbs"></div>
+    </section>
+    <p id="diaryTradeStatus" class="diary-state" role="status" aria-live="polite"></p>
+    <button id="diaryTradeLatest" class="diary-action" type="button" hidden>用云端版本替换草稿 / Load latest and discard draft</button>
+    <button id="diaryTradeRetryPhotos" class="diary-action" type="button" hidden>重试上传 / Retry photos</button>
+    <button class="btn pri primary" id="diarySaveTrade" type="button">保存工种记录 / Save trade entry</button>
+  </div>
+</dialog>
+<dialog id="diaryPhotoDialog" aria-labelledby="diaryPhotoTitle"><header class="diary-sheet-head"><h2 id="diaryPhotoTitle">日志照片 / Diary photo</h2><button type="button" class="diary-close" id="diaryPhotoClose" aria-label="关闭 / Close">×</button></header><img id="diaryBigPhoto" alt="日志照片 / Diary photo"></dialog>
+<input id="diaryCamera" type="file" accept="image/*" capture="environment" hidden><input id="diaryLibrary" type="file" accept="image/*" multiple hidden>
 <p class="foot"><button class="icon" id="exportData">导出记录 / Export records</button></p>
 <nav class="app-mobile-nav" aria-label="工地导航 / Site navigation">
-  <button type="button" id="mobileSchedule">排班 <small>Schedule</small></button>
+  <button type="button" id="mobileSchedule" aria-pressed="true">排班 <small>Schedule</small></button>
+  <button type="button" id="mobileDiary" aria-pressed="false" disabled>工地日志 <small>Site Diary</small></button>
   <button type="button" id="mobileTrades">工种 <small>Trades</small></button>
   <button type="button" id="mobileUpdates">更新 <small>Updates <span id="mobileEventCount"></span></small></button>
 </nav>
@@ -427,8 +502,8 @@ $("#loginForm").onsubmit=async function(e){e.preventDefault();$("#loginError").t
 $("#notifyBtn").onclick=function(){openSheet("#notifySheet");updatePush()};
 $("#eventsBtn").onclick=async function(){await refresh(false);drawEvents();openSheet("#eventsSheet")};
 $("#mobileUpdates").onclick=$("#eventsBtn").onclick;
-$("#mobileSchedule").onclick=function(){window.scrollTo(0,0)};
-$("#mobileTrades").onclick=function(){$("#tradesBoard").scrollIntoView({block:"start"})};
+$("#mobileSchedule").onclick=function(){showDiary(false)};
+$("#mobileTrades").onclick=function(){if(diaryVisible())showDiary(false);$("#tradesBoard").scrollIntoView({block:"start"})};
 $("#refreshBtn").onclick=async function(){await drain();await refresh(true)};
 function updatePush(){
  var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
@@ -488,6 +563,7 @@ function render(){
   document.querySelectorAll("#zoom button").forEach(function(b){var active=b.dataset.z===zoom;b.classList.toggle("on",active);b.setAttribute("aria-pressed",String(active))});
   $("#monthBtn").setAttribute("aria-pressed",String(zoom==="month"));
   $("#scheduleVisit").disabled=false;
+  $("#mobileDiary").disabled=$("#diaryOpen").disabled=!approved;
   $("#appToday").textContent=calendarDateLabel(parse(todayIso));
   var todayCount=visitsOn(todayIso).length;
   $("#appVisitCount").textContent="今天 "+todayCount+" 项进场 · "+todayCount+" today";
@@ -495,6 +571,7 @@ function render(){
   renderPendingVisits();
   if(zoom==="week")renderWeek(cal);else if(zoom==="month")renderMonth(cal);else renderDay(cal);
   renderContractors();
+  if(diaryVisible()&&diaryData&&!diaryBusy&&!$("#diaryTradeDialog").open)renderDiary();
 }
 function renderPendingVisits(){
   var box=$("#pendingVisits"),currentDay=parse(todayIso),end=iso(addDays(monday(currentDay),6));
@@ -837,6 +914,7 @@ async function checkAccess(){
  try{var r=await api("status");approved=!!r.approved&&!r.rejected;isOwner=!!r.isOwner;
  $("#manageBtn").hidden=!isOwner;$("#approvalGate").hidden=approved;$("#login").hidden=true;
  if(!approved){$("#approvalStatus").textContent=r.rejected?"申请被拒绝，请联系 Frank / Declined — contact Frank":"等待 Frank 批准 / Waiting for Frank";return}
+ if(S)$("#mobileDiary").disabled=$("#diaryOpen").disabled=false;
  localStorage.setItem("hc-device",auth.token);await drain();await refresh(false);
  }catch(e){if(e.status===401){auth=null;localStorage.removeItem("hc-auth");$("#approvalGate").hidden=true;$("#login").hidden=false}}finally{accessBusy=false}
 }
@@ -869,6 +947,277 @@ async function loadAdmin(){
 $("#manageBtn").onclick=function(){openSheet("#adminSheet");adminSnapshot="";loadAdmin()};
 $("#checkApproval").onclick=checkAccess;
 $("#cancelDevice").onclick=async function(){try{await api("logout")}catch(e){}localStorage.removeItem("hc-auth");localStorage.removeItem("hc-cache");location.reload()};
+
+/* Date-scoped site diary. Work notes and completion checks are independent of the planning board. */
+var diaryDate="",diaryData=null,diaryLoading=false,diaryBusy=false,diaryRequest=0;
+var diaryTrade=null,diaryAttendance="pending",diaryPhotoScope=null,diaryUploads=[];
+var diaryPhotoUrls=new Map(),diaryPhotoObserver=null;
+var diaryStatusNames={present:"已到场 / On site",absent:"未到场 / No show",pending:"待确认 / Pending"};
+function diaryVisible(){return !$("#diaryBoard").hidden}
+function diaryNotice(text,error,trade){
+  var box=$(trade?"#diaryTradeStatus":"#diaryStatus");
+  box.textContent=text;box.classList.toggle("diary-error",!!error);
+}
+function showDiary(show){
+  $("#siteBoard").hidden=show;$("#diaryBoard").hidden=!show;$("#exportData").parentElement.hidden=show;
+  $("#mobileDiary").setAttribute("aria-pressed",String(show));
+  $("#mobileSchedule").setAttribute("aria-pressed",String(!show));
+  window.scrollTo(0,0);
+}
+function openDiary(){
+  if(!approved||!S){toast("请先登录并同步排班 / Sign in and sync the schedule");return}
+  if(diaryVisible())return;
+  showDiary(true);loadDiaryDay(zoom==="day"?iso(cur):siteToday());
+}
+function syncDiaryControls(){
+  var disabled=diaryBusy||diaryLoading;
+  $("#diarySave").disabled=disabled||!diaryData;
+  $("#diaryPrev").disabled=$("#diaryNext").disabled=$("#diaryDay").disabled=diaryBusy;
+  $("#diaryReload").disabled=disabled;
+  $("#diarySaveTrade").disabled=$("#diaryCloseTrade").disabled=diaryBusy;
+  $("#diaryTradeLatest").disabled=diaryBusy;
+  $("#diaryNote").disabled=diaryBusy;
+  document.querySelectorAll("[data-diary-attendance],#diaryTasks input").forEach(function(control){control.disabled=diaryBusy});
+  document.querySelectorAll("[data-diary-photo]").forEach(function(b){b.disabled=disabled||!diaryData});
+  var related=diaryUploads.filter(function(upload){return upload.day===diaryDate});
+  $("#diaryRetryPhotos").hidden=!related.length||diaryBusy;
+  $("#diaryTradeRetryPhotos").hidden=!diaryTrade||diaryBusy||!related.some(function(upload){return upload.trade===diaryTrade.id});
+}
+async function loadDiaryDay(day){
+  if(diaryBusy||!day)return;
+  var request=++diaryRequest;
+  diaryDate=day;diaryData=null;diaryLoading=true;$("#diaryDay").value=day;
+  $("#diaryReload").hidden=true;renderDiary();syncDiaryControls();
+  diaryNotice("正在加载日志 / Loading diary…");
+  try{
+    var data=await api("diary_read",{day:day});
+    if(request!==diaryRequest)return;
+    diaryData=data;renderDiary();
+  }catch(e){
+    if(request!==diaryRequest)return;
+    diaryNotice("日志加载失败 / Could not load diary: "+e.message,true);$("#diaryReload").hidden=false;
+  }finally{
+    if(request===diaryRequest){diaryLoading=false;syncDiaryControls()}
+  }
+}
+function diaryTradeRows(){
+  if(!diaryData)return [];
+  var rows=new Map();
+  diaryData.trades.forEach(function(stored){
+    rows.set(stored.trade_id,{id:stored.trade_id,plan:stored.plan,attendance:stored.attendance,done:stored.done,note:stored.note,version:stored.version});
+  });
+  // A saved past day uses its recorded snapshot, including trades deleted from the planner later.
+  if(!(diaryData.saved&&diaryData.saved.saved_at&&diaryDate<siteToday())){
+    var current=new Map();
+    visitsOn(diaryDate).forEach(function(v){
+      var c=C(v.cid),row=current.get(c.id);
+      if(!row){row={name:c.name,color:c.color,visits:[],tasks:new Map()};current.set(c.id,row)}
+      row.visits.push({id:v.id,start:v.start||"",end:v.end||"",note:v.note||""});
+      var linked=v.jobIds||[];
+      c.jobs.forEach(function(job){if(linked.includes(job.id))row.tasks.set(job.id,job.text)});
+    });
+    current.forEach(function(plan,id){
+      var older=rows.get(id);
+      var snapshot={name:plan.name,color:plan.color,visits:plan.visits,tasks:Array.from(plan.tasks,function(pair){return {id:pair[0],text:pair[1]}})};
+      if(older){
+        var taskMap=new Map(older.plan.tasks.map(function(task){return [task.id,task]}));
+        snapshot.tasks.forEach(function(task){taskMap.set(task.id,task)});
+        older.plan={name:snapshot.name,color:snapshot.color,visits:snapshot.visits,tasks:Array.from(taskMap.values())};
+      }else rows.set(id,{id:id,plan:snapshot,attendance:"pending",done:[],note:"",version:0});
+    });
+  }
+  return Array.from(rows.values()).sort(function(a,b){
+    var aTime=a.plan.visits[0]&&a.plan.visits[0].start||"99",bTime=b.plan.visits[0]&&b.plan.visits[0].start||"99";
+    return aTime.localeCompare(bTime)||a.plan.name.localeCompare(b.plan.name);
+  });
+}
+function diaryVisitLines(plan){return plan.visits.map(function(v){return tlabel(v)+(v.note?" · "+v.note:"")})}
+function diaryPhotos(trade){return diaryData?diaryData.photos.filter(function(photo){return photo.trade_id===trade}):[]}
+function diaryPhotoUrl(id){
+  var entry=diaryPhotoUrls.get(id);
+  if(entry&&entry.expires>Date.now())return entry.promise;
+  var promise=api("diary_photo_url",{id:id}).then(function(response){return response.url}).catch(function(e){diaryPhotoUrls.delete(id);throw e});
+  diaryPhotoUrls.set(id,{expires:Date.now()+540000,promise:promise});return promise;
+}
+function loadDiaryThumbnail(button){
+  if(!button.isConnected)return;
+  diaryPhotoUrl(button.dataset.photoId).then(function(url){
+    if(!button.isConnected)return;
+    var image=el("img");image.alt="";image.src=url;image.loading="lazy";button.replaceChildren(image);
+  }).catch(function(){});
+}
+function drawDiaryPhotos(selector,photos){
+  var box=$(selector);
+  if(diaryPhotoObserver)Array.from(box.children).forEach(function(button){diaryPhotoObserver.unobserve(button)});
+  box.replaceChildren();
+  photos.forEach(function(photo,i){
+    var button=el("button","diary-thumb","照片 / Photo");button.type="button";button.dataset.photoId=photo.id;
+    button.setAttribute("aria-label","查看照片 / View photo "+(i+1));
+    button.onclick=async function(){
+      try{var url=await diaryPhotoUrl(photo.id);$("#diaryBigPhoto").src=url;$("#diaryPhotoDialog").showModal()}
+      catch(e){toast(e.message)}
+    };
+    box.appendChild(button);
+    if(diaryPhotoObserver)diaryPhotoObserver.observe(button);else loadDiaryThumbnail(button);
+  });
+}
+if("IntersectionObserver" in window)diaryPhotoObserver=new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){if(entry.isIntersecting){diaryPhotoObserver.unobserve(entry.target);loadDiaryThumbnail(entry.target)}});
+});
+function drawDiarySaveState(){
+  if(!diaryData)return;
+  var saved=diaryData.saved;
+  if(!saved||!saved.saved_at){diaryNotice("尚未保存当天日志 / Diary not yet saved");return}
+  var savedAt=Date.parse(saved.saved_at);
+  var changes=diaryData.trades.some(function(row){return Date.parse(row.updated_at)>savedAt})||
+    diaryData.photos.some(function(photo){return Date.parse(photo.created_at)>savedAt});
+  if(changes){diaryNotice("有更新，点保存日志 / Updated since last diary save");return}
+  var formatted=new Date(saved.saved_at).toLocaleString("en-AU",{timeZone:"Australia/Melbourne",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  diaryNotice("已保存 / Saved · "+formatted+" · "+(saved.saved_by||""));
+}
+function renderDiary(){
+  var rows=diaryTradeRows(),list=$("#diaryTrades"),photos=diaryPhotos(null);
+  list.replaceChildren();
+  $("#diaryImport").textContent=diaryData?rows.length+" 个工种 / Trades · "+rows.reduce(function(n,row){return n+row.plan.tasks.length},0)+" 项计划 / Tasks":"";
+  [["Present","present"],["Absent","absent"],["Pending","pending"]].forEach(function(pair){
+    $("#diary"+pair[0]).textContent=rows.filter(function(row){return row.attendance===pair[1]}).length;
+  });
+  $("#diarySitePhotoCount").textContent=photos.length+" 张 / Photos";
+  drawDiaryPhotos("#diarySitePhotos",photos);
+  if(diaryData&&!rows.length)list.appendChild(el("p","empty","当天暂无排班 / No trades scheduled for this date"));
+  rows.forEach(function(row){
+    var b=el("button","diary-trade"),info=el("span"),title=el("b"),dot=el("i"),line=diaryVisitLines(row.plan);
+    b.type="button";dot.style.backgroundColor=row.plan.color;title.append(dot,document.createTextNode(row.plan.name));info.appendChild(title);
+    if(line.length)info.appendChild(el("small",null,line[0]+(line.length>1?" · +"+(line.length-1):"")));
+    if(row.note)info.appendChild(el("em",null,row.note));
+    var photoCount=diaryPhotos(row.id).length;
+    if(photoCount)info.appendChild(el("small",null,photoCount+" 张照片 / Photos"));
+    b.append(info,el("span","diary-pill "+row.attendance,diaryStatusNames[row.attendance]),el("span","diary-chevron","›"));
+    b.onclick=function(){openDiaryTrade(row)};list.appendChild(b);
+  });
+  drawDiarySaveState();
+}
+function drawDiaryTradePhotos(){
+  if(!diaryTrade)return;
+  var photos=diaryPhotos(diaryTrade.id);
+  $("#diaryTradePhotoCount").textContent=photos.length+" 张 / Photos";
+  drawDiaryPhotos("#diaryTradePhotos",photos);
+}
+function setDiaryAttendance(value){
+  diaryAttendance=value;
+  document.querySelectorAll("[data-diary-attendance]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.diaryAttendance===value))});
+}
+function openDiaryTrade(row){
+  diaryTrade=row;$("#diaryTradeTitle").textContent=row.plan.name;
+  $("#diaryTradeTime").textContent=diaryVisitLines(row.plan).join("\n");
+  $("#diaryNote").value=row.note;$("#diaryTradeLatest").hidden=true;diaryNotice("",false,true);
+  setDiaryAttendance(row.attendance);
+  var tasks=$("#diaryTasks");tasks.replaceChildren();
+  if(!row.plan.tasks.length)tasks.appendChild(el("p","empty","排班未关联任务 / No linked tasks in the schedule"));
+  row.plan.tasks.forEach(function(task){
+    var label=taskCheckbox(task.text,row.done.includes(task.id));label.firstElementChild.value=task.id;tasks.appendChild(label);
+  });
+  if(!$("#diaryTradeDialog").open)$("#diaryTradeDialog").showModal();
+  drawDiaryTradePhotos();syncDiaryControls();
+}
+async function saveCurrentDiary(){
+  if(!diaryData||diaryBusy||diaryLoading)return;
+  if(diaryUploads.some(function(item){return item.day===diaryDate})){
+    diaryNotice("还有照片未上传，请先重试 / Retry pending photos before saving",true);return;
+  }
+  diaryBusy=true;syncDiaryControls();diaryNotice("正在保存日志 / Saving diary…");
+  try{
+    var plans=diaryTradeRows().map(function(row){return {id:row.id,plan:row.plan,version:row.version}});
+    await api("diary_save_day",{day:diaryDate,plans:plans});
+    diaryData=await api("diary_read",{day:diaryDate});renderDiary();toast("日志已保存 / Diary saved");
+  }catch(e){diaryNotice(e.message,true)}finally{diaryBusy=false;syncDiaryControls()}
+}
+async function saveDiaryTrade(){
+  if(!diaryTrade||diaryBusy)return;
+  var row=diaryTrade,done=Array.from(document.querySelectorAll("#diaryTasks input:checked"),function(cb){return cb.value});
+  diaryBusy=true;syncDiaryControls();diaryNotice("正在保存 / Saving…",false,true);
+  try{
+    var result=await api("diary_save_trade",{day:diaryDate,trade:row.id,plan:row.plan,version:row.version,attendance:diaryAttendance,done:done,note:$("#diaryNote").value.trim()});
+    diaryData.trades=diaryData.trades.filter(function(trade){return trade.trade_id!==row.id});
+    diaryData.trades.push(result.trade);$("#diaryTradeDialog").close();renderDiary();toast("工种记录已保存 / Trade entry saved");
+  }catch(e){
+    diaryNotice(e.message,true,true);$("#diaryTradeLatest").hidden=e.status!==409;
+  }finally{diaryBusy=false;syncDiaryControls()}
+}
+async function reloadDiaryTrade(){
+  if(!diaryTrade||diaryBusy)return;
+  var id=diaryTrade.id;diaryBusy=true;syncDiaryControls();
+  try{
+    diaryData=await api("diary_read",{day:diaryDate});
+    var row=diaryTradeRows().find(function(trade){return trade.id===id});
+    if(row)openDiaryTrade(row);else $("#diaryTradeDialog").close();
+    renderDiary();
+  }catch(e){diaryNotice(e.message,true,true)}
+  finally{diaryBusy=false;syncDiaryControls()}
+}
+async function uploadDiaryPhotos(trade,tradeOnly){
+  if(diaryBusy)return;
+  var items=diaryUploads.filter(function(item){return item.day===diaryDate&&(!tradeOnly||item.trade===trade)});
+  if(!items.length)return;
+  diaryBusy=true;syncDiaryControls();
+  var inTrade=$("#diaryTradeDialog").open,uploaded=0,failed=0,lastError="";
+  for(var item of items){
+    diaryNotice("正在上传照片 / Uploading "+(uploaded+failed+1)+" / "+items.length,false,inTrade);
+    try{
+      var args={day:item.day,trade:item.trade,id:item.id};
+      if(!item.uploaded){
+        var blob=item.blob||(item.blob=await shrink(item.file));
+        var prep=await api("diary_photo_prepare",args);
+        var upload=await fetch(prep.uploadUrl,{method:"PUT",headers:{"Content-Type":"image/jpeg"},body:blob,signal:AbortSignal.timeout(45000)});
+        if(!upload.ok&&upload.status!==409)throw Error("照片上传失败 / Photo upload failed");
+        item.uploaded=true;
+      }
+      var committed=await api("diary_photo_commit",args);
+      if(!diaryData.photos.some(function(photo){return photo.id===committed.photo.id}))diaryData.photos.push(committed.photo);
+      diaryUploads.splice(diaryUploads.indexOf(item),1);uploaded++;
+    }catch(e){
+      // A signed PUT can report a conflict after a previous upload already succeeded.
+      // Keep the file and its ID for a retry. An unsupported image needs a replacement.
+      lastError=e.message;failed++;
+      if(!item.blob)diaryUploads.splice(diaryUploads.indexOf(item),1);
+    }
+  }
+  diaryBusy=false;renderDiary();drawDiaryTradePhotos();syncDiaryControls();
+  if(failed)diaryNotice("已上传 "+uploaded+" 张，"+failed+" 张失败 / "+failed+" failed · "+lastError,true,inTrade);
+  else{if(inTrade)diaryNotice("照片已保存 / Photos saved",false,true);toast("照片已保存 / Photos saved: "+uploaded)}
+}
+$("#diaryOpen").onclick=$("#mobileDiary").onclick=openDiary;
+$("#diaryBack").onclick=function(){showDiary(false)};
+$("#diaryPrev").onclick=function(){loadDiaryDay(iso(addDays(parse(diaryDate),-1)))};
+$("#diaryNext").onclick=function(){loadDiaryDay(iso(addDays(parse(diaryDate),1)))};
+$("#diaryDay").onchange=function(){if(this.value)loadDiaryDay(this.value);else this.value=diaryDate};
+$("#diaryReload").onclick=function(){loadDiaryDay(diaryDate)};
+$("#diarySave").onclick=saveCurrentDiary;
+$("#diarySaveTrade").onclick=saveDiaryTrade;
+$("#diaryTradeLatest").onclick=reloadDiaryTrade;
+$("#diaryCloseTrade").onclick=function(){$("#diaryTradeDialog").close()};
+$("#diaryTradeDialog").oncancel=function(event){if(diaryBusy)event.preventDefault()};
+$("#diaryTradeDialog").onclose=function(){
+  diaryTrade=null;
+  if(diaryUploads.some(function(item){return item.day===diaryDate}))diaryNotice("还有照片未上传，可重试 / Some photos still need uploading",true);
+};
+$("#diaryPhotoClose").onclick=function(){$("#diaryPhotoDialog").close()};
+$("#diaryPhotoDialog").onclose=function(){$("#diaryBigPhoto").removeAttribute("src")};
+$("#diaryRetryPhotos").onclick=function(){uploadDiaryPhotos(null,false)};
+$("#diaryTradeRetryPhotos").onclick=function(){if(diaryTrade)uploadDiaryPhotos(diaryTrade.id,true)};
+document.querySelectorAll("[data-diary-attendance]").forEach(function(button){button.onclick=function(){setDiaryAttendance(button.dataset.diaryAttendance)}});
+document.querySelectorAll("[data-diary-photo]").forEach(function(button){button.onclick=function(){
+  if(!diaryData||diaryBusy)return;
+  var parts=button.dataset.diaryPhoto.split("-");
+  diaryPhotoScope={day:diaryDate,trade:parts[0]==="trade"?diaryTrade.id:null};
+  $(parts[1]==="camera"?"#diaryCamera":"#diaryLibrary").click();
+}});
+["#diaryCamera","#diaryLibrary"].forEach(function(selector){$(selector).onchange=function(){
+  var files=Array.from(this.files||[]),scope=diaryPhotoScope;this.value="";
+  if(!files.length||!scope||scope.day!==diaryDate)return;
+  files.forEach(function(file){diaryUploads.push({day:scope.day,trade:scope.trade,file:file,id:crypto.randomUUID()})});
+  uploadDiaryPhotos(scope.trade,true);
+}});
 
 /* boot */
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});
