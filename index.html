@@ -475,7 +475,7 @@ function photoData(id){return(photoMeta[id]&&photoMeta[id].data)||{room_id:"",st
 function currentRoom(){return curJ&&(curJ.rooms||[]).find(function(r){return r.id===curRoomId})}
 function roomName(job,id){var r=(job.rooms||[]).find(function(r){return r.id===id});return r?r.name:"未分组 / Unassigned"}
 function jobPhotoIds(job,roomId,stage){return job.photos.filter(function(id){var d=photoData(id);return(d.room_id||"")===roomId&&(!stage||(d.stage||"before")===stage)})}
-function flushRoomNote(){if(!curJ)return;var r=currentRoom();if(r){clearTimeout(flushRoomNote.timer);r.note=$("#roomNote").value.slice(0,4000);save()}}
+function flushRoomNote(){if(!curJ||!$("#pSheet").classList.contains("on"))return;var r=currentRoom();if(r){clearTimeout(flushRoomNote.timer);r.note=$("#roomNote").value.slice(0,4000);save()}}
 function openPhotos(j){if(photoBusy){toast("照片处理中 / Upload in progress");return}curJ=j;curJ.rooms=curJ.rooms||[];curRoomId=curJ.rooms[0]?curJ.rooms[0].id:"";photoStage="before";selectedPhotos.clear();$("#pTitle").textContent=j.text;$("#newRoomName").value="";drawRoomSuggestions();drawPhotos();openSheet("#pSheet")}
 function roomOption(select,id,name){var o=el("option",null,name);o.value=id;select.appendChild(o)}
 function drawPhotos(){
