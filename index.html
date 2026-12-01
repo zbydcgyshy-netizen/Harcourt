@@ -295,6 +295,11 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 .issue-photo-choice button:disabled{opacity:.55}
 .issue-form .issue-photo-section{border-top:0;margin-top:0;padding-top:0}
 </style>
+<style>
+.job button.txt{border:0;background:none;text-align:left;padding:4px 0;min-height:44px;color:var(--ink);cursor:pointer}
+.job button.txt:focus-visible{outline:2px solid var(--app-link);outline-offset:2px}
+.job .job-edit{min-height:44px;padding:4px 3px;border:0;background:none;color:var(--app-link);font-size:15px}
+</style>
 </head>
 <body>
 <header>
@@ -393,7 +398,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
     <div id="issueDetailContent" hidden>
       <section class="issue-panel">
         <div class="issue-line"><span id="issueCode"></span><span id="issueStatusBadge" class="issue-pill"></span><span id="issuePriority" class="issue-pill priority" hidden>优先处理 / Priority</span></div>
-        <h2 id="issueTitle"></h2><p id="issueArea" class="issue-muted"></p>
+        <h2 id="issueTitle"></h2><p id="issueArea" class="issue-muted"></p><p id="issueTrade" class="issue-muted" hidden></p>
         <div class="issue-controls">
           <label>负责人 / Assigned to<select id="issueAssigned"></select></label>
           <label>状态 / Status<select id="issueStatusSelect"><option value="open">待处理 / Open</option><option value="working">处理中 / In progress</option><option value="resolved">已解决 / Resolved</option></select></label>
@@ -427,7 +432,8 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
   <header class="diary-sheet-head"><h2 id="issueEditorTitle">新增问题 / New issue</h2><button class="diary-close" id="issueCloseEditor" type="button" aria-label="关闭 / Close">×</button></header>
   <form class="issue-form" id="issueCreate">
     <label>问题标题 / Issue title<input id="issueNewTitle" maxlength="100" required></label>
-    <label>位置或工种 / Location or trade<input id="issueNewArea" maxlength="100"></label>
+    <label>位置 / Location<input id="issueNewArea" maxlength="100" placeholder="例如：二楼走廊 / e.g. upper hallway"></label>
+    <label>工种 / Trade<select id="issueNewTrade"></select></label>
     <label>现场情况 / Description<textarea id="issueNewDescription" maxlength="3000" rows="3" required></textarea></label>
     <label>负责人 / Assigned to<select id="issueNewAssigned"></select></label>
     <label class="visit-task"><input id="issueNewPriority" type="checkbox"><span>优先处理 / Priority</span></label>
@@ -828,10 +834,18 @@ function drawContractor(){var c=curC;$("#cName").textContent=c.name;$("#cDot").s
   var box=$("#jobs"),oldCompleted=box.querySelector("details[open]");box.textContent="";if(!c.jobs.length)box.appendChild(el("p","empty","暂无工作 / No tasks yet"));
   var completed=completedJobs(c.jobs.filter(function(j){return j.done}).length);completed.open=!!oldCompleted&&oldCompleted.dataset.trade===c.id;completed.dataset.trade=c.id;
   c.jobs.forEach(function(j){var r=el("div","job"+(j.done?" done":""));var cb=el("input");cb.type="checkbox";cb.checked=j.done;cb.setAttribute("aria-label",j.text);cb.onchange=function(){j.done=cb.checked;save();drawContractor();render()};
-    var t=el("div","txt",j.text);t.contentEditable="true";t.onblur=function(){var v=t.textContent.trim();if(v&&v!==j.text){j.text=v;save()}else t.textContent=j.text};t.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();t.blur()}};
+    var t=el("button","txt",j.text);t.type="button";t.onclick=function(){openPhotos(j)};
+    var edit=el("button","job-edit","✎");edit.type="button";edit.setAttribute("aria-label","编辑任务名称 / Edit task name");
+    edit.onclick=function(){
+      if(!t.isConnected)return;
+      var field=el("div","txt",j.text);field.contentEditable="true";field.setAttribute("aria-label","任务名称 / Task name");
+      t.replaceWith(field);field.focus();
+      field.onblur=function(){var v=field.textContent.trim();if(v&&v!==j.text){j.text=v;save()}t.textContent=j.text;field.replaceWith(t)};
+      field.onkeydown=function(ev){if(ev.key==="Enter"||ev.key==="Escape"){ev.preventDefault();if(ev.key==="Escape")field.textContent=j.text;field.blur()}};
+    };
     var p=el("button","pbtn","📷 "+(j.photos.length||"＋"));p.onclick=function(){openPhotos(j)};
     var rm=el("button","rm","×");rm.setAttribute("aria-label","申请删除 / Request deletion");rm.onclick=function(){requestDelete(j.id)};
-    r.appendChild(cb);r.appendChild(t);r.appendChild(p);r.appendChild(rm);(j.done?completed:box).appendChild(r)});
+    r.append(cb,t,edit,p,rm);(j.done?completed:box).appendChild(r)});
   if(completed.childElementCount>1)box.appendChild(completed);
 }
 function addJob(){var i=$("#newJob"),v=i.value.trim();if(!v||!curC)return;curC.jobs.push({id:uid(),text:v,done:false,photos:[]});i.value="";save();drawContractor();renderContractors()}
@@ -852,22 +866,34 @@ function urlFor(id){if(urls[id])return Promise.resolve(urls[id]);return pGet(id)
 
 /* Room groups, photo stages and contractor handover packs */
 var photoMeta={},curRoomId="",photoStage="before",selectedPhotos=new Set(),viewIds=[],exportBusy=false,exportEntries=[],exportFile=null,exportObjectUrl="",exportCancelled=false;
+var allPhotoRooms="*",jobPhotoViews=new Map();
 var ROOM_NAMES=["Kitchen / 厨房","Living / 客厅","Void / 挑空","Pantry / 备餐间","Laundry / 洗衣房","Powder Room / 客卫","Cellar / 酒窖","Game / 游戏室","Media / 影音室","Gym / 健身房","Heritage Sitting / 老房起居室","Bed 5 / 卧室5","Bed 6 / 卧室6","Bathroom / 浴室","Bathroom 6 / 浴室6","Bed 2 / 卧室2","Bathroom 2 / 浴室2","Bed 3 / 卧室3","Bathroom 3 / 浴室3","Bed 4 / 卧室4","Bathroom 4 / 浴室4","Master Bed / 主卧","Master ENS / 主卧卫浴","Upper Living / 楼上起居室","Stair / 楼梯"];
 function photoData(id){return(photoMeta[id]&&photoMeta[id].data)||{room_id:"",stage:"before",caption:""}}
 function currentRoom(){return curJ&&(curJ.rooms||[]).find(function(r){return r.id===curRoomId})}
 function roomName(job,id){var r=(job.rooms||[]).find(function(r){return r.id===id});return r?r.name:"未分组 / Unassigned"}
-function jobPhotoIds(job,roomId,stage){return job.photos.filter(function(id){var d=photoData(id);return(d.room_id||"")===roomId&&(!stage||(d.stage||"before")===stage)})}
+function photoRoomId(job,id){var room=photoData(id).room_id;return (job.rooms||[]).some(function(r){return r.id===room})?room:""}
+function jobPhotoIds(job,roomId,stage){return job.photos.filter(function(id){var d=photoData(id);return(roomId===allPhotoRooms||photoRoomId(job,id)===roomId)&&(!stage||(d.stage||"before")===stage)})}
+function openingPhotoView(job){
+  var previous=jobPhotoViews.get(job.id);
+  if(previous&&jobPhotoIds(job,previous.room,previous.stage).length)return previous;
+  var newest=job.photos.slice().sort(function(a,b){
+    return ((photoMeta[b]||{}).updated_at||"").localeCompare((photoMeta[a]||{}).updated_at||"")||b.localeCompare(a);
+  })[0];
+  if(newest)return{room:photoRoomId(job,newest),stage:photoData(newest).stage==="after"?"after":"before"};
+  return previous&&(previous.room===allPhotoRooms||job.rooms.some(function(room){return room.id===previous.room}))?previous:{room:job.rooms[0]?.id||"",stage:"before"};
+}
 function flushRoomNote(){if(!curJ||!$("#pSheet").classList.contains("on"))return;var r=currentRoom();if(r){clearTimeout(flushRoomNote.timer);r.note=$("#roomNote").value.slice(0,4000);save()}}
-function openPhotos(j){if(photoBusy){toast("照片处理中 / Upload in progress");return}curJ=j;photoSelecting=false;$("#addRoomForm").hidden=true;$("#roomMenu").hidden=true;$("#roomMore").setAttribute("aria-expanded","false");$("#showAddRoom").setAttribute("aria-expanded","false");$("#roomNotes").open=false;$("#photoTrade").textContent=curC?curC.name.toUpperCase():"HARCOURT";curJ.rooms=curJ.rooms||[];curRoomId=curJ.rooms[0]?curJ.rooms[0].id:"";photoStage="before";selectedPhotos.clear();$("#pTitle").textContent=j.text;$("#newRoomName").value="";drawRoomSuggestions();drawPhotos();openSheet("#pSheet")}
+function openPhotos(j){if(photoBusy){toast("照片处理中 / Upload in progress");return}curJ=j;photoSelecting=false;$("#addRoomForm").hidden=true;$("#roomMenu").hidden=true;$("#roomMore").setAttribute("aria-expanded","false");$("#showAddRoom").setAttribute("aria-expanded","false");$("#roomNotes").open=false;$("#photoTrade").textContent=curC?curC.name.toUpperCase():"HARCOURT";curJ.rooms=curJ.rooms||[];var view=openingPhotoView(curJ);curRoomId=view.room;photoStage=view.stage;selectedPhotos.clear();$("#pTitle").textContent=j.text;$("#newRoomName").value="";drawRoomSuggestions();drawPhotos();openSheet("#pSheet")}
 function roomOption(select,id,name){var o=el("option",null,name);o.value=id;select.appendChild(o)}
 function drawPhotos(){
  if(!curJ)return;curJ.rooms=curJ.rooms||[];
- if(curRoomId&&!curJ.rooms.some(function(r){return r.id===curRoomId}))curRoomId="";
- var sel=$("#roomSelect");sel.textContent="";roomOption(sel,"","未分组 / Unassigned ("+jobPhotoIds(curJ,"").length+")");
+ if(curRoomId&&curRoomId!==allPhotoRooms&&!curJ.rooms.some(function(r){return r.id===curRoomId}))curRoomId="";
+ jobPhotoViews.set(curJ.id,{room:curRoomId,stage:photoStage});
+ var sel=$("#roomSelect");sel.textContent="";roomOption(sel,allPhotoRooms,"全部房间 / All rooms ("+curJ.photos.length+")");roomOption(sel,"","未分组 / Unassigned ("+jobPhotoIds(curJ,"").length+")");
  curJ.rooms.forEach(function(r){roomOption(sel,r.id,(r.done?"✓ ":"")+r.name+" ("+jobPhotoIds(curJ,r.id).length+")")});ROOM_NAMES.forEach(function(name){if(!curJ.rooms.some(function(r){return r.name.toLowerCase()===name.toLowerCase()}))roomOption(sel,"preset:"+name,name)});sel.value=curRoomId;
  var move=$("#moveRoom");move.textContent="";roomOption(move,"","未分组 / Unassigned");curJ.rooms.forEach(function(r){roomOption(move,r.id,r.name)});
- if(curRoomId)move.value=curRoomId;
- var room=currentRoom();$("#roomDetails").hidden=!room;$("#roomComplete").hidden=!room;$("#roomMore").disabled=!room;$("#roomNotePreview").textContent=room&&room.note?room.note:"添加说明 / Add notes";
+ var room=currentRoom();if(room)move.value=room.id;
+ $("#roomDetails").hidden=!room;$("#roomComplete").hidden=!room;$("#roomMore").disabled=!room;$("#roomNotePreview").textContent=room&&room.note?room.note:"添加说明 / Add notes";
  if(room){if(document.activeElement!==$("#roomNote"))$("#roomNote").value=room.note||"";$("#roomDone").checked=!!room.done;}
  $("#roomHint").textContent=room?"":"选择上方房间，即可拍照或上传 / Select a room to add photos";$("#roomHint").hidden=!!room;
  document.querySelectorAll("[data-photo-stage]").forEach(function(b){var stage=b.dataset.photoStage;b.classList.toggle("on",stage===photoStage);b.setAttribute("aria-pressed",String(stage===photoStage));b.textContent=(stage==="after"?"修复后":"待整改")+" · "+jobPhotoIds(curJ,curRoomId,stage).length;b.appendChild(el("small",null,stage==="after"?"After":"Before"))});
@@ -876,16 +902,16 @@ function drawPhotos(){
  var ids=jobPhotoIds(curJ,curRoomId,photoStage),g=$("#pGrid");g.textContent="";
  $("#pEmpty").textContent=photoStage==="after"?"还没有修复后照片 / No after photos":"还没有待整改照片 / No before photos";$("#pEmpty").style.display=ids.length?"none":"";
  ids.forEach(function(id,i){
-  var card=el("div","photoCard"),imageButton=el("button","photoImage"),im=el("img");im.alt=roomName(curJ,curRoomId)+" · "+(i+1);imageButton.type="button";imageButton.appendChild(im);urlFor(id).then(function(u){im.src=u}).catch(function(){im.alt="照片加载失败 / Could not load photo"});
+  var card=el("div","photoCard"),imageButton=el("button","photoImage"),im=el("img"),location=roomName(curJ,photoRoomId(curJ,id));im.alt=location+" · "+(i+1);imageButton.type="button";imageButton.appendChild(im);urlFor(id).then(function(u){im.src=u}).catch(function(){im.alt="照片加载失败 / Could not load photo"});
   imageButton.onclick=function(){viewIds=ids.slice();openViewer(i)};
   var label=el("label","photoPick"),cb=el("input");cb.type="checkbox";cb.checked=selectedPhotos.has(id);cb.onchange=function(){if(cb.checked)selectedPhotos.add(id);else selectedPhotos.delete(id);drawSelection()};label.appendChild(cb);label.appendChild(el("span",null,String(i+1).padStart(2,"0")+" · "+(photoStage==="after"?"修复后 / After":"待整改 / Before")));
-  var number=el("span","photoNumber",String(i+1).padStart(2,"0"));imageButton.appendChild(number);card.appendChild(imageButton);card.appendChild(label);card.appendChild(el("p","photoRoomCaption",roomName(curJ,curRoomId)));if(photoData(id).caption)card.appendChild(el("p","photoCaption",photoData(id).caption));g.appendChild(card)
+  var number=el("span","photoNumber",String(i+1).padStart(2,"0"));imageButton.appendChild(number);card.appendChild(imageButton);card.appendChild(label);card.appendChild(el("p","photoRoomCaption",location));if(photoData(id).caption)card.appendChild(el("p","photoCaption",photoData(id).caption));g.appendChild(card)
  });
  drawSelection();
 }
 var photoSelecting=false;
 function drawSelection(){$("#pSheet").classList.toggle("selecting",photoSelecting);$("#photoBatchTools").hidden=!photoSelecting;$("#togglePhotoSelect").textContent=photoSelecting?"完成 / Done":"选择 / Select";$("#togglePhotoSelect").setAttribute("aria-pressed",String(photoSelecting));$("#photoSelectionCount").textContent="已选 / Selected: "+selectedPhotos.size;$("#movePhotos").disabled=$("#setBefore").disabled=$("#setAfter").disabled=!selectedPhotos.size;}
-$("#roomSelect").onchange=function(){flushRoomNote();var value=this.value;if(value.indexOf("preset:")===0){var name=value.slice(7),existing=curJ.rooms.find(function(r){return r.name.toLowerCase()===name.toLowerCase()});if(existing)curRoomId=existing.id;else{var room={id:uid(),name:name,note:"",done:false};curJ.rooms.push(room);curRoomId=room.id;save()}}else curRoomId=value;$("#roomNotes").open=false;selectedPhotos.clear();drawPhotos()};
+$("#roomSelect").onchange=function(){flushRoomNote();var value=this.value;if(value.indexOf("preset:")===0){var name=value.slice(7),existing=curJ.rooms.find(function(r){return r.name.toLowerCase()===name.toLowerCase()});if(existing)curRoomId=existing.id;else{var room={id:uid(),name:name,note:"",done:false};curJ.rooms.push(room);curRoomId=room.id;save()}}else curRoomId=value;var other=photoStage==="after"?"before":"after";if(!jobPhotoIds(curJ,curRoomId,photoStage).length&&jobPhotoIds(curJ,curRoomId,other).length)photoStage=other;$("#roomNotes").open=false;selectedPhotos.clear();drawPhotos()};
 $("#togglePhotoSelect").onclick=function(){photoSelecting=!photoSelecting;if(!photoSelecting)selectedPhotos.clear();drawPhotos()};
 $("#roomMore").onclick=function(){var menu=$("#roomMenu");menu.hidden=!menu.hidden;this.setAttribute("aria-expanded",String(!menu.hidden))};
 $("#showAddRoom").onclick=function(){var form=$("#addRoomForm");form.hidden=!form.hidden;this.setAttribute("aria-expanded",String(!form.hidden));if(!form.hidden)$("#newRoomName").focus()};
@@ -923,7 +949,7 @@ async function pPut(id,blob,job,roomId,stage){
  var prep=await api("photo_prepare",{id:id,jobId:job.id});
  var upload=await fetch(prep.uploadUrl,{method:"PUT",headers:{"Content-Type":"image/jpeg"},body:blob});if(!upload.ok)throw Error("Upload failed");
  generation++;var result=await api("photo_commit",{id:id,jobId:job.id,path:prep.path,requestId:crypto.randomUUID(),label:job.text,roomId:roomId,stage:stage});Object.assign(versions,result.versions||{});
- photoMeta[id]={id:id,parent_id:job.id,data:{path:prep.path,room_id:roomId,stage:stage,caption:""}};
+ photoMeta[id]={id:id,parent_id:job.id,updated_at:new Date().toISOString(),data:{path:prep.path,room_id:roomId,stage:stage,caption:""}};
  status("照片已同步 / Photo synced");
 }
 async function onFiles(inp){
@@ -1380,7 +1406,9 @@ function renderIssues(){
     if(issue.priority)top.appendChild(el("span","issue-pill priority","优先处理 / Priority"));
     var comments=issue.harcourt_issue_comments?.[0]?.count||0;
     body.append(top,el("strong",null,issue.title),el("p",null,issue.description));
-    footer.append(el("span",null,issue.area||"现场 / Site"),el("span",null,(issue.assigned_to||"未分配 / Unassigned")+" · "+comments+" 条讨论"));
+    var place=el("span",null,issue.area||"现场 / Site");
+    if(issue.trade){place.appendChild(el("br"));place.appendChild(el("span",null,"工种 / Trade: "+issue.trade))}
+    footer.append(place,el("span",null,(issue.assigned_to||"未分配 / Unassigned")+" · "+comments+" 条讨论"));
     body.appendChild(footer);b.append(body,el("span","diary-chevron","›"));
     b.onclick=function(){openIssueDetail(issue.id)};box.appendChild(b);
   });
@@ -1468,6 +1496,7 @@ function renderIssueDetail(){
   $("#issueDetailContent").hidden=false;$("#issueCode").textContent=issueCode(issue);
   badge.textContent=issueStatusLabels[issue.status];badge.className="issue-pill "+issue.status;
   $("#issuePriority").hidden=!issue.priority;$("#issueTitle").textContent=issue.title;$("#issueArea").textContent=issue.area||"现场 / Site";
+  $("#issueTrade").hidden=!issue.trade;$("#issueTrade").textContent=issue.trade?"工种 / Trade: "+issue.trade:"";
   issueSelectOptions("#issueAssigned",issue.assigned_to);$("#issueStatusSelect").value=issue.status;
   $("#issueDescription").textContent=issue.description;
   $("#issueResolution").hidden=issue.status!=="resolved"||!issue.resolution;
@@ -1495,7 +1524,7 @@ async function createIssue(e){
   if(!title||!description){issueNotice("#issueEditorNotice","请输入问题和现场说明 / Enter a title and description",true);return}
   issueSaving(true);issueNotice("#issueEditorNotice","正在保存问题 / Saving issue…");
   try{
-    var r=await api("issues_create",{id:issueCreateId,title:title,area:$("#issueNewArea").value.trim(),description:description,assigned_to:$("#issueNewAssigned").value,priority:$("#issueNewPriority").checked});
+    var r=await api("issues_create",{id:issueCreateId,title:title,area:$("#issueNewArea").value.trim(),trade:$("#issueNewTrade").value,description:description,assigned_to:$("#issueNewAssigned").value,priority:$("#issueNewPriority").checked});
     $("#issueEditor").close();issueReplyPending=null;$("#issueReplyText").value="";
     issueFilter="open";issueId=r.issue.id;issueCurrent={issue:r.issue,comments:[],photos:[],more:false};issueCommentPage=0;
     issueNewPhotoDraft.forEach(function(item){item.issue=issueId;issueUploads.push(item)});
@@ -1603,6 +1632,8 @@ $("#issueDetailRetry").onclick=function(){loadIssueDetail(false)};
 document.querySelectorAll("[data-issue-filter]").forEach(function(b){b.onclick=function(){issueFilter=b.dataset.issueFilter;loadIssues(false)}});
 $("#issueNew").onclick=function(){
   $("#issueCreate").reset();resetIssueNewPhotos();issueCreateId=crypto.randomUUID();issueSelectOptions("#issueNewAssigned","");
+  var trade=$("#issueNewTrade");trade.replaceChildren();roomOption(trade,"","请选择工种 / Select a trade");
+  Array.from(new Set(S.contractors.map(function(c){return c.name}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b)}).forEach(function(name){roomOption(trade,name,name)});
   issueNotice("#issueEditorNotice","");$("#issueEditor").showModal();
 };
 $("#issueCloseEditor").onclick=function(){resetIssueNewPhotos();$("#issueEditor").close()};
