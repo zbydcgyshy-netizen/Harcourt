@@ -221,7 +221,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 @media(prefers-color-scheme:dark){.btn.pri,.seg button.on,.upl label{color:#172421}.app-calendar .seg button.on{color:var(--app-link)}.btn.pri.schedule-add{color:#27332b}}
 @media(max-width:760px){
  body{padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));padding-bottom:calc(78px + env(safe-area-inset-bottom))}
- body>header{min-height:58px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:6px}.app-mark{flex-basis:33px;height:33px;font-size:19px}.app-brand h1#ptitle{font-size:17px}.app-brand #psub{font-size:10px}.headActions #eventsBtn{display:none}.statusbar{padding-bottom:4px}.statusbar>span{min-width:0}.statusActions{gap:4px}.statusActions button{font-size:11px}
+ body>header{min-height:58px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:6px}.app-mark{flex-basis:33px;height:33px;font-size:19px}.app-brand h1#ptitle{font-size:17px}.app-brand #psub{font-size:10px}.statusbar{padding-bottom:4px}.statusbar>span{min-width:0}.statusActions{gap:4px}.statusActions button{font-size:11px}
  .app-hero{padding:13px;border-radius:12px;min-height:90px}.app-hero h2{font-size:21px}.app-hero p{font-size:11px}.app-hero .schedule-add{min-height:44px;padding:5px 9px;font-size:13px}.app-hero .schedule-add small{font-size:10px}
  .app-board{grid-template-columns:minmax(0,1fr);grid-template-areas:"pending" "schedule" "trades";gap:10px;margin-top:10px}.app-board:has(#pendingVisits[hidden]){grid-template-areas:"schedule" "trades"}.app-aside{display:contents}.pending-visits{grid-area:pending;padding:8px 11px}.app-trades{grid-area:trades}.pending-visits h2{font-size:13px}.pending-visits button{min-height:42px}
  .app-calendar{padding:6px;margin-bottom:9px}.schedule-tabs .seg button{padding:4px 6px;font-size:11px}.schedule-date .nav b{font-size:11px}.schedule-date .nav button{min-width:32px;width:32px}.app-week-strip button{min-height:44px}
@@ -280,7 +280,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 .issue-composer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end;margin-top:9px}.issue-reply-btn{min-height:44px;padding:4px 10px;font-size:12px}.issue-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .issue-dialog{width:min(500px,calc(100% - 18px));max-height:calc(100dvh - 18px);margin:auto;padding:13px 13px calc(13px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:15px;color:var(--ink);background:var(--card)}.issue-dialog::backdrop{background:#112e2982}
 .issue-form{display:grid;gap:8px;margin-top:8px}.issue-form .visit-task{display:flex}
-@media(max-width:760px){.app-mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.app-mobile-nav button{font-size:11px;white-space:nowrap}.app-mobile-nav small{font-size:9px}.issue-dialog{margin:auto auto 6px}}
+@media(max-width:760px){.app-mobile-nav{grid-template-columns:repeat(4,minmax(0,1fr))}.app-mobile-nav button{font-size:11px;white-space:nowrap}.app-mobile-nav small{font-size:9px}.issue-dialog{margin:auto auto 6px}}
 </style>
 <style>
 .issue-photo-section{border-top:1px solid var(--line);margin-top:9px;padding-top:9px}
@@ -304,7 +304,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <body>
 <header>
   <div class="app-brand"><span class="app-mark" aria-hidden="true">H</span><div><h1 id="ptitle">Harcourt 工地</h1><p id="psub"></p></div></div>
-  <div class="headActions"><button class="icon" id="eventsBtn" aria-label="Updates 通知">☷ <span id="eventCount"></span></button><button class="icon" id="notifyBtn" aria-label="Notifications 推送">🔔</button><button class="icon" id="refreshBtn" aria-label="Refresh 刷新">↻</button></div>
+  <div class="headActions"><button class="icon" id="notifyBtn" aria-label="Notifications 推送">🔔</button><button class="icon" id="refreshBtn" aria-label="Refresh 刷新">↻</button></div>
 </header>
 
 <div class="statusbar"><span id="syncStatus">连接中 / Connecting…</span><div class="statusActions"><button id="manageBtn" hidden>审批 / Approvals <b id="adminBadge">0</b></button><button id="logoutBtn">退出 / Sign out</button></div></div>
@@ -463,7 +463,6 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
   <button type="button" id="mobileDiary" aria-pressed="false" disabled>工地日志 <small>Site Diary</small></button>
   <button type="button" id="mobileTrades">工种 <small>Trades</small></button>
   <button type="button" id="mobileIssues" aria-pressed="false" disabled>现场问题 <small>Issues</small></button>
-  <button type="button" id="mobileUpdates">更新 <small>Updates <span id="mobileEventCount"></span></small></button>
 </nav>
 
 <!-- visit sheet -->
@@ -522,12 +521,13 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <div id="toast"></div>
 
 <div id="approvalGate" hidden><div class="gatePanel"><img src="./icon.svg" width="64" height="64" alt=""><h2>设备审批 / Device approval</h2><p id="approvalStatus">等待 Frank 批准 / Waiting for Frank</p><p>新设备第一次需要 Frank 批准。批准后这台设备会记住登录。<br>Your first visit needs Frank's approval. This device will stay signed in once approved.</p><button class="btn pri" id="checkApproval">检查审批 / Check approval</button><button class="btn" id="cancelDevice">退出申请 / Sign out</button></div></div>
-<div class="sheet" id="adminSheet"><div class="panel"><div class="ph"><h3>Frank 审批 / Approvals</h3><button class="x" data-close>×</button></div><p class="empty">新设备和删除申请由你批准。 / Only you can approve devices and deletions.</p><h2>设备申请 / Devices</h2><div id="deviceRequests"></div><h2>删除申请 / Deletions</h2><div id="deleteRequests"></div><p id="adminStatus"></p></div></div>
+<div class="sheet" id="adminSheet"><div class="panel"><div class="ph"><h3>Frank 审批 / Approvals</h3><button class="x" data-close>×</button></div><p class="empty">新设备和删除申请由你批准。 / Only you can approve devices and deletions.</p><h2>设备申请 / Devices</h2><div id="deviceRequests"></div><h2>删除申请 / Deletions</h2><div id="deleteRequests"></div><button id="eventsBtn">查看更新记录 / View activity</button><p id="adminStatus"></p></div></div>
 <div id="login"><form id="loginForm"><img src="./icon.svg" alt="" width="64" height="64"><h1>Harcourt</h1><p>工地管理 · Site Manager</p><label>设备名称 / Device name<input id="deviceName" required maxlength="80" autocomplete="name" placeholder="例如：Dave iPhone / Site iPad"></label><label>登录密码 / Login password<input id="accessCode" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false"></label><button id="loginSubmit" type="submit">进入工地 / Open site board</button><p id="loginError" role="alert"></p></form></div>
 <div class="sheet" id="notifySheet"><div class="panel"><div class="ph"><h3>通知 / Notifications</h3><button class="x" data-close>×</button></div><p id="pushHelp" style="line-height:1.7;margin-bottom:16px"></p><p id="pushStatus" style="margin-bottom:16px"></p><div class="form"><button class="btn pri" id="enablePush">开启手机推送 / Enable push</button><button class="btn" id="testPush">发送测试通知 / Send test</button><button class="btn" id="disablePush">关闭推送 / Disable push</button></div></div></div>
 <div class="sheet" id="eventsSheet"><div class="panel"><div class="ph"><h3>更新记录 / Activity</h3><button class="x" data-close>×</button></div><div id="eventList"></div></div></div>
 
 
+<script src="./offline.js"></script>
 <script>
 (function(){
 "use strict";
@@ -548,12 +548,196 @@ function toast(t){var x=$("#toast");x.textContent=t;x.classList.add("on");clearT
 var endpoint="https://qcqdsxttngvkoxthhqbg.supabase.co/functions/v1/harcourt-site";
 var isOwner=false,lastRevision="",approved=false,refreshing=false,accessBusy=false,photoBusy=false,generation=0,adminSnapshot="",auth=JSON.parse(localStorage.getItem("hc-auth")||"null"), versions={},queue=[],working=false,halted=false,lastFlat={},events=[],vapidPublic="",S=null;
 try{queue=JSON.parse(localStorage.getItem("hc-queue")||"[]")}catch(e){}
-function status(t){$("#syncStatus").textContent=t}
-async function api(action,extra){
- var ac=new AbortController(),timer=setTimeout(function(){ac.abort()},20000);
+
+var deviceApproved=false, outboxBusy=false, outboxCount=0, syncIssue="", localOrder=0, connectionStatus="";
+function status(t){
+ if(t)connectionStatus=t;
+ var pending=queue.length+outboxCount;
+ $("#syncStatus").textContent=syncIssue||(pending?(navigator.onLine?"待同步 / Pending: ":"离线 · 待同步 / Offline · pending: ")+pending:connectionStatus);
+}
+
+async function cloud(action,extra){
+ var ac=new AbortController(),timer=setTimeout(function(){ac.abort()},/^(status|diary_read|issues_list|issues_read)$/.test(action)?5000:20000);
  try{var r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({action:action,token:auth&&auth.token},extra||{})),signal:ac.signal});var j=await r.json();if(!r.ok){var e=new Error(j.error||"Request failed");e.status=r.status;e.conflict=j.conflict;if(j.pending){$("#approvalGate").hidden=false;$("#login").hidden=true;$("#approvalStatus").textContent=j.rejected?"此设备申请被拒绝 / This device was declined":"等待 Frank 批准 / Waiting for Frank";}if(r.status===401){$("#login").hidden=false}throw e}return j}
  finally{clearTimeout(timer)}
 }
+function enableOfflinePages(){
+ $("#mobileIssues").disabled=$("#issuesOpen").disabled=$("#mobileDiary").disabled=$("#diaryOpen").disabled=false;
+}
+const diaryEmpty=()=>({trades:[],photos:[],saved:null});
+const issuesEmpty=()=>({issues:[],totals:{open:0,working:0,resolved:0},people:[],more:false});
+const detailEmpty=()=>({issue:null,comments:[],photos:[],more:false});
+function localRecord(action,args){
+ var now=new Date().toISOString();
+ if(action==="issues_create")return {issue:{...args,status:"open",resolution:"",version:0,created_at:now}};
+ if(action==="issues_update")return {issue:{id:args.issue,status:args.status,assigned_to:args.assigned_to,resolution:args.resolution,version:args.version}};
+ if(action==="issues_comment")return {comment:{id:args.id,body:args.body,author:"本机 / This device",created_at:now}};
+ if(action==="diary_save_trade")return {trade:{...args,trade_id:args.trade,updated_at:now}};
+ if(action==="diary_save_day")return {saved:{saved_at:now,saved_by:"本机 / This device"}};
+ if(action.endsWith("_photo"))return {photo:{id:args.id,trade_id:args.trade,created_at:now}};
+ throw Error("Unknown operation");
+}
+async function pendingLocal(){
+ if(!auth||!approved)return [];
+ var items=await harcourtOffline.pending(auth.token).catch(()=>[]);
+ outboxCount=items.length;status();return items;
+}
+function operation(action,args,blob){
+ return {action,args,blob,requestId:crypto.randomUUID(),time:Date.now(),order:++localOrder};
+}
+async function stageOperations(operations){
+ if(!auth||!approved)throw Error("请先登录 / Sign in first");
+ await harcourtOffline.queue(auth.token,operations);
+ outboxCount+=operations.length;status();
+}
+async function stageOperation(action,args,blob){
+ await stageOperations([operation(action,args,blob)]);
+}
+async function localCreateIssue(args){
+ var items=[operation("issues_create",args)];
+ for(var photo of issueNewPhotoDraft)items.push(operation("issues_photo",{issue:args.id,id:photo.id},await shrink(photo.file)));
+ await stageOperations(items);
+ return {...localRecord("issues_create",args),photos:items.slice(1).map(item=>localRecord(item.action,item.args).photo)};
+}
+async function offlineRead(action,args){
+ var owner=auth.token,key=JSON.stringify([action,args]),data,cached=await harcourtOffline.get(owner,"read",key).catch(()=>null);
+ var waiting=await pendingLocal(),history=[];
+ try{
+  if(!navigator.onLine||!deviceApproved)throw Error("Offline");
+  data=await cloud(action,args);
+  await harcourtOffline.put(owner,"read",key,{data,at:Date.now()}).catch(()=>{});
+ }catch(error){
+  if(error.status&&error.status<500&&error.status!==404)throw error;
+  if(error.status===404&&!waiting.some(item=>item.action==="issues_create"&&item.args.id===args.issue))throw error;
+  data=cached?.data;
+  history=(await harcourtOffline.recent(owner).catch(()=>[])).filter(item=>item.at>=(cached?.at||0));
+  if(!data)data=action==="diary_read"?diaryEmpty():action==="issues_list"?issuesEmpty():detailEmpty();
+ }
+ for(var item of history.concat(waiting)){
+  var a=item.args,result=item.result||item.optimistic||localRecord(item.action,a);
+  if(action==="diary_read"&&a.day===args.day){
+   if(result.trade)data.trades=data.trades.filter(t=>t.trade_id!==a.trade).concat(result.trade);
+   if(result.photo&&!data.photos.some(p=>p.id===a.id))data.photos.push(result.photo);
+   if(result.saved)data.saved=result.saved;
+  }
+  if(action==="issues_list"&&result.issue&&!args.offset){
+   var index=data.issues.findIndex(i=>i.id===result.issue.id);
+   var issue=index<0?result.issue:{...data.issues[index],...result.issue};
+   if(index>=0&&issue.status!==args.status){data.issues.splice(index,1);data.totals[args.status]=Math.max(0,(data.totals[args.status]||0)-1)}
+   else if(index>=0)data.issues[index]=issue;
+   else if(issue.title&&issue.status===args.status){data.issues.unshift(issue);data.totals[args.status]=(data.totals[args.status]||0)+1}
+  }
+  if(action==="issues_read"&&(a.issue===args.issue||item.action==="issues_create"&&a.id===args.issue)&&!args.offset){
+   if(result.issue)data.issue={...data.issue,...result.issue};
+   if(result.comment&&!data.comments.some(c=>c.id===a.id))data.comments.push(result.comment);
+   if(result.photo&&!data.photos.some(p=>p.id===a.id))data.photos.push(result.photo);
+  }
+ }
+ if(action==="issues_read"&&!data.issue)throw Error("此问题尚未缓存 / Open this issue online first");
+ if(!cached&&!navigator.onLine&&args.offset)throw Error("这一页尚未缓存 / This page is not cached");
+ return data;
+}
+async function api(action,args={}){
+ if(["diary_read","issues_list","issues_read"].includes(action))return offlineRead(action,args);
+ if(!["issues_update","issues_comment","diary_save_day","diary_save_trade"].includes(action))return cloud(action,args);
+ var result=localRecord(action,args);
+ if(result.issue)result.issue={...issueCurrent.issue,...result.issue};
+ await stageOperations([{...operation(action,args),optimistic:result}]);
+ setTimeout(syncDevice,0);
+ return result;
+}
+async function offlinePhoto(group,id,action,args){
+ var owner=auth.token,key=group+":"+id;
+ var cached=await harcourtOffline.get(owner,"photo",key).catch(()=>null);
+ if(cached)return cached;
+ var waiting=(await pendingLocal()).find(item=>item.blob&&item.args.id===id);
+ if(waiting)return waiting.blob;
+ if(!navigator.onLine||!deviceApproved)throw Error("照片尚未缓存 / Photo unavailable offline");
+ var link=await cloud(action,args),response=await fetch(link.url,{cache:"no-store",signal:AbortSignal.timeout(15000)});
+ if(!response.ok)throw Error("照片无法加载 / Photo unavailable");
+ var blob=await response.blob();
+ await harcourtOffline.put(owner,"photo",key,blob).catch(()=>{});
+ return blob;
+}
+async function sendOperation(item){
+ var action=item.action,args=item.args;
+ if(!item.blob){
+  try{return await cloud(action,args)}catch(error){
+   if(error.status!==409)throw error;
+   // A response may be lost after the server has committed the write.
+   if(action==="issues_update"){
+    var {issue}=await cloud("issues_read",{issue:args.issue,offset:0});
+    if(issue.version===args.version+1&&["status","assigned_to","resolution"].every(key=>issue[key]===args[key]))return {issue};
+   }
+   if(action==="diary_save_trade"){
+    var {trades}=await cloud("diary_read",{day:args.day});
+    var row=trades.find(trade=>trade.trade_id===args.trade);
+    if(row&&row.version===args.version+1&&row.attendance===args.attendance&&row.note===args.note&&JSON.stringify(row.done)===JSON.stringify(args.done)&&sameJson(row.plan,args.plan))return {trade:row};
+   }
+   throw error;
+  }
+ }
+ var prep=await cloud((action==="task_photo"?"photo":action)+"_prepare",args);
+ var upload=await fetch(prep.uploadUrl,{method:"PUT",headers:{"Content-Type":"image/jpeg"},body:item.blob,signal:AbortSignal.timeout(45000)});
+ if(!upload.ok&&upload.status!==409)throw Error("照片上传失败 / Photo upload failed");
+ var task=action==="task_photo";
+ return cloud((task?"photo":action)+"_commit",task?{...args,path:prep.path,requestId:item.requestId}:args);
+}
+function sameJson(a,b){
+ if(a===b)return true;
+ if(!a||!b||typeof a!=="object"||typeof b!=="object"||Array.isArray(a)!==Array.isArray(b))return false;
+ var keys=Object.keys(a);
+ return keys.length===Object.keys(b).length&&keys.every(key=>Object.hasOwn(b,key)&&sameJson(a[key],b[key]));
+}
+async function syncOutbox(){
+ var owner=auth.token,items=await pendingLocal(),blocked=new Set();
+ syncIssue="";
+ while(items.length&&navigator.onLine&&deviceApproved&&!queue.length&&!halted&&auth?.token===owner){
+  var item=items.shift(),args=item.args,scope=args.issue||(item.action==="issues_create"?args.id:args.day||args.jobId||item.requestId),result;
+  if(blocked.has(scope))continue;
+  try{
+   result=await sendOperation(item);
+   var group={task_photo:"task",diary_photo:"diary",issues_photo:"issue"}[item.action];
+   if(item.action==="task_photo")Object.assign(versions,result.versions||{});
+   await harcourtOffline.finish(owner,item,result,group);
+   var remaining=new Set(items.map(op=>op.requestId));
+   items=(await pendingLocal()).filter(op=>remaining.has(op.requestId));
+  }catch(error){
+   if(error.status===409||error.status===400){
+    syncIssue=error.status===409?"同步冲突 · 本机记录已保留 / Sync conflict · changes kept":"部分记录待处理 / Some changes need attention";
+    blocked.add(scope);status();continue;
+   }else if(error.status===401||error.status===403)deviceApproved=false;
+   status();break;
+  }
+ }
+}
+async function syncDevice(){
+ if(!auth||outboxBusy||accessBusy)return;
+ outboxBusy=true;
+ try{
+  await pendingLocal();
+  if(!navigator.onLine){status("离线 / Offline");return}
+  if(!deviceApproved)await checkAccess();
+  if(!deviceApproved)return;
+  if(approved&&S)enableOfflinePages();
+  await drain();
+  if(!queue.length&&!halted){
+   var hadPending=outboxCount>0;
+   const run=()=>syncOutbox();
+   if(navigator.locks)await navigator.locks.request("harcourt-outbox",{ifAvailable:true},lock=>lock?run():undefined);
+   else await run();
+   await refresh(hadPending&&!outboxCount);
+   if(hadPending&&!outboxCount){
+    if(diaryVisible()&&!diaryBusy&&!$("#diaryTradeDialog").open)loadDiaryDay(diaryDate);
+    if(!$("#issueBoard").hidden&&!issueBusy&&!$("#issueEditor").open&&!$("#issueResolveDialog").open){
+     if($("#issueDetail").hidden)loadIssues(false);else loadIssueDetail(false);
+    }
+   }
+  }
+ }catch(error){status("待联网同步 / Waiting to sync")}
+ finally{outboxBusy=false}
+}
+
 function flat(s){
  var out={};
  s.contractors.forEach(function(c){out[c.id]={id:c.id,kind:"contractor",parent_id:null,data:{name:c.name,who:"",phone:c.phone||"",color:c.color}};c.jobs.forEach(function(j){out[j.id]={id:j.id,kind:"job",parent_id:c.id,data:{text:j.text,done:!!j.done}};(j.rooms||[]).forEach(function(r){out[r.id]={id:r.id,kind:"room",parent_id:j.id,data:{name:r.name,note:r.note||"",done:!!r.done}}})})});
@@ -566,7 +750,7 @@ function stateFrom(records){
  records.filter(function(r){return r.kind==="job"}).forEach(function(r){if(by[r.parent_id])by[r.parent_id].jobs.push(Object.assign({id:r.id,rooms:records.filter(function(x){return x.kind==="room"&&x.parent_id===r.id}).map(function(x){return Object.assign({id:x.id},x.data)}),photos:records.filter(function(p){return p.kind==="photo"&&p.parent_id===r.id}).map(function(p){return p.id})},r.data))});
  return{project:"Harcourt · 17–19 Harcourt St",contractors:cs,visits:records.filter(function(r){return r.kind==="visit"&&by[r.parent_id]}).map(function(r){return Object.assign({id:r.id},r.data)})};
 }
-function persist(){localStorage.setItem("hc-queue",JSON.stringify(queue));localStorage.setItem("hc-cache",JSON.stringify({state:S,versions:versions,photoMeta:photoMeta}));}
+function persist(){localStorage.setItem("hc-queue",JSON.stringify(queue));localStorage.setItem("hc-cache",JSON.stringify({owner:auth?.token,state:S,versions:versions,photoMeta:photoMeta,events:events}));}
 function save(){
  if(!S)return;var now=flat(S),ops=[];
  Object.keys(now).forEach(function(id){if(!lastFlat[id]||JSON.stringify(lastFlat[id])!==JSON.stringify(now[id]))ops.push(now[id])});
@@ -581,7 +765,7 @@ function save(){
  status("待同步 / Pending: "+queue.length);drain();
 }
 async function drain(){
- if(working||halted||!auth||!approved||!navigator.onLine)return;working=true;
+ if(working||halted||!auth||!approved||!deviceApproved||!navigator.onLine)return;working=true;
  try{
  while(queue.length){
  var q=queue[0];if(!q.sentOps){q.sentOps=q.ops.map(function(o){return Object.assign({},o,{base_version:versions[o.id]||0})});persist()}
@@ -596,14 +780,14 @@ async function drain(){
 function showProblem(t){$("#problemText").textContent=t;$("#problem").hidden=false}
 async function refresh(force){
  var active=document.activeElement,editing=active&&(active.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(active.tagName)&&(active.value||"").length);
- if(!auth||!approved||working||queue.length||halted||refreshing||photoBusy||exportBusy||!force&&(editing||document.querySelector("#vSheet.on,#eSheet.on")))return;
+ if(!auth||!approved||!deviceApproved||!navigator.onLine||working||queue.length||halted||refreshing||photoBusy||exportBusy||!force&&(editing||document.querySelector("#vSheet.on,#eSheet.on")))return;
  refreshing=true;var readGeneration=generation;
- try{var r=await api("read",{since:force?"":lastRevision});if(generation!==readGeneration||working||queue.length)return;isOwner=!!r.isOwner;$("#manageBtn").hidden=!isOwner;$("#adminBadge").textContent=String((r.pendingDevices||0)+(r.pendingDeletes||0));if($("#adminSheet").classList.contains("on"))loadAdmin();if(r.notModified){status("已同步 / Synced");return}lastRevision=r.revision;var oldC=curC&&curC.id,oldJ=curJ&&curJ.id;events=r.events;vapidPublic=r.vapidPublic;versions={};r.records.forEach(function(x){versions[x.id]=Number(x.version)});S=stateFrom(r.records);lastFlat=flat(S);persist();head();render();
+ try{var r=await api("read",{since:force?"":lastRevision});if(generation!==readGeneration||working||queue.length)return;isOwner=!!r.isOwner;$("#manageBtn").hidden=!isOwner;$("#adminBadge").textContent=String((r.pendingDevices||0)+(r.pendingDeletes||0));if($("#adminSheet").classList.contains("on"))loadAdmin();if(r.notModified){status("已同步 / Synced");return}lastRevision=r.revision;var oldC=curC&&curC.id,oldJ=curJ&&curJ.id;events=r.events;vapidPublic=r.vapidPublic;versions={};r.records.forEach(function(x){versions[x.id]=Number(x.version)});S=stateFrom(r.records);lastFlat=flat(S);persist();head();render();enableOfflinePages();
  if(oldC){curC=C(oldC);if(curC&&$("#cSheet").classList.contains("on"))drawContractor();else if(!curC)closeSheet("#cSheet")}
  if(oldJ){curJ=null;S.contractors.forEach(function(c){c.jobs.forEach(function(j){if(j.id===oldJ)curJ=j})});if(curJ&&$("#pSheet").classList.contains("on"))drawPhotos();else if(!curJ){closeSheet("#pSheet");$("#viewer").classList.remove("on")}}status("已同步 / Synced");$("#login").hidden=true;drawEvents()}
  catch(e){status("离线 / Offline");}finally{refreshing=false}
 }
-function pGet(id){return api("photo_url",{id:id}).then(function(r){return fetch(r.url)}).then(function(r){if(!r.ok)throw Error("Photo unavailable");return r.blob()})}
+function pGet(id){return offlinePhoto("task",id,"photo_url",{id:id})}
 function pDel(id){
  var op={id:id,kind:"photo",data:{},deleted:true,base_version:versions[id]||1};
  queue.push({requestId:crypto.randomUUID(),ops:[op],title:"移除照片 / Photo removed",body:"Site photo removed"});persist();drain();return Promise.resolve();
@@ -612,17 +796,16 @@ function drawEvents(){
  var box=$("#eventList");box.textContent="";
  if(!events.length)box.appendChild(el("p","empty","暂无更新 / No updates yet"));
  events.forEach(function(e){var row=el("div","event");row.appendChild(el("b",null,e.title));row.appendChild(el("p",null,e.body));row.appendChild(el("small",null,e.actor+" · "+new Date(e.created_at).toLocaleString()));box.appendChild(row)});
- $("#eventCount").textContent=events.length?String(events.length):"";
- $("#mobileEventCount").textContent=events.length?" · "+events.length:"";
+
 }
 function downloadJSON(data,name){var u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"})),a=el("a");a.href=u;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(u)},1000)}
 $("#exportRecovery").onclick=function(){downloadJSON({state:S,pending:queue,versions:versions},"harcourt-local-changes.json")};
 $("#loadLatest").onclick=async function(){if(!confirm("放弃待同步改动并载入云端版本？请先导出需要保留的改动。 / Discard pending changes and load cloud version? Export first if needed."))return;localStorage.setItem("hc-recovery",JSON.stringify({state:S,queue:queue}));queue=[];halted=false;persist();await refresh(true)};
 $("#retrySync").onclick=function(){halted=false;drain()};
-$("#loginForm").onsubmit=async function(e){e.preventDefault();$("#loginError").textContent="登录中 / Signing in…";$("#loginSubmit").disabled=true;try{auth=await api("login",{code:$("#accessCode").value.trim(),name:$("#deviceName").value.trim(),deviceToken:localStorage.getItem("hc-device")||""});localStorage.setItem("hc-auth",JSON.stringify(auth));$("#accessCode").value="";$("#login").hidden=true;$("#loginError").textContent="";await checkAccess()}catch(e){$("#loginError").textContent=e.message}finally{$("#loginSubmit").disabled=false}};
+$("#loginForm").onsubmit=async function(e){e.preventDefault();$("#loginError").textContent="登录中 / Signing in…";$("#loginSubmit").disabled=true;try{auth=await api("login",{code:$("#accessCode").value.trim(),name:$("#deviceName").value.trim(),deviceToken:localStorage.getItem("hc-device")||""});localStorage.setItem("hc-auth",JSON.stringify(auth));$("#accessCode").value="";$("#login").hidden=true;$("#loginError").textContent="";await syncDevice()}catch(e){$("#loginError").textContent=e.message}finally{$("#loginSubmit").disabled=false}};
 $("#notifyBtn").onclick=function(){openSheet("#notifySheet");updatePush()};
-$("#eventsBtn").onclick=async function(){await refresh(false);drawEvents();openSheet("#eventsSheet")};
-$("#mobileUpdates").onclick=$("#eventsBtn").onclick;
+$("#eventsBtn").onclick=async function(){if(!isOwner)return;try{if(navigator.onLine)events=(await cloud("owner_activity")).events;drawEvents();closeSheet("#adminSheet");openSheet("#eventsSheet")}catch(e){toast(e.message)}};
+
 $("#mobileSchedule").onclick=function(){showDiary(false)};
 $("#mobileTrades").onclick=function(){if(!$("#siteBoard").hidden||showHarcourtPage("schedule"))$("#tradesBoard").scrollIntoView({block:"start"})};
 $("#refreshBtn").onclick=async function(){await drain();await refresh(true);if(!$("#issueBoard").hidden){if($("#issueDetail").hidden)await loadIssues(false);else await loadIssueDetail(false)}};
@@ -644,12 +827,14 @@ $("#enablePush").onclick=async function(){
 };
 $("#disablePush").onclick=async function(){try{await api("unsubscribe");var reg=await navigator.serviceWorker.getRegistration("./"),sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();updatePush()}catch(e){toast(e.message)}};
 $("#testPush").onclick=async function(){try{await api("push_test");toast("测试已发送 / Test sent")}catch(e){$("#pushStatus").textContent=e.message}};
-$("#logoutBtn").onclick=async function(){if(queue.length){toast("请先同步待保存内容 / Sync pending changes first");return}await api("logout");localStorage.removeItem("hc-auth");localStorage.removeItem("hc-cache");auth=null;location.reload()};
+$("#logoutBtn").onclick=async function(){if(queue.length||outboxCount||(await harcourtOffline.pending(auth.token)).length){toast("请先同步待保存内容 / Sync pending changes first");return}await cloud("logout");await harcourtOffline.clear(auth.token);localStorage.removeItem("hc-approved");localStorage.removeItem("hc-auth");localStorage.removeItem("hc-cache");auth=null;location.reload()};
 $("#exportData").onclick=async function(){try{var r=await api("read");downloadJSON(r,"harcourt-site-export.json")}catch(e){toast(e.message)}};
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.type==="refresh")refresh(false)});
-window.addEventListener("online",function(){drain().then(function(){refresh(false)})});
-window.addEventListener("focus",function(){drain().then(function(){refresh(false)})});
-setInterval(function(){if(!document.hidden){if(!approved)checkAccess();else drain().then(function(){refresh(false)})}},3000);
+window.addEventListener("online",syncDevice);
+window.addEventListener("offline",function(){deviceApproved=false;status("离线 / Offline")});
+window.addEventListener("focus",syncDevice);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)syncDevice()});
+setInterval(function(){if(!document.hidden)syncDevice()},5000);
 
 function C(id){for(var i=0;i<S.contractors.length;i++)if(S.contractors[i].id===id)return S.contractors[i];return null}
 function visitsOn(date){return S.visits.filter(function(v){return v.date===date&&C(v.cid)}).sort(function(a,b){return(a.start||"99").localeCompare(b.start||"99")})}
@@ -945,23 +1130,31 @@ $("#setBefore").onclick=function(){updatePhotos({stage:"before"})};
 $("#setAfter").onclick=function(){updatePhotos({stage:"after"})};
 function shrink(file){return new Promise(function(res,rej){var img=new Image(),u=URL.createObjectURL(file);img.onload=function(){var k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.round(img.naturalWidth*k);cv.height=Math.round(img.naturalHeight*k);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(function(b){if(b)res(b);else rej(Error("无法处理照片 / Photo conversion failed"))},"image/jpeg",0.86)};img.onerror=function(){URL.revokeObjectURL(u);rej(Error("请使用 JPG、PNG 或可显示的手机照片 / Unsupported image"))};img.src=u})}
 async function pPut(id,blob,job,roomId,stage){
- await drain();if(queue.length||halted)throw Error("请先同步房间 / Sync room first");
- var prep=await api("photo_prepare",{id:id,jobId:job.id});
- var upload=await fetch(prep.uploadUrl,{method:"PUT",headers:{"Content-Type":"image/jpeg"},body:blob});if(!upload.ok)throw Error("Upload failed");
- generation++;var result=await api("photo_commit",{id:id,jobId:job.id,path:prep.path,requestId:crypto.randomUUID(),label:job.text,roomId:roomId,stage:stage});Object.assign(versions,result.versions||{});
- photoMeta[id]={id:id,parent_id:job.id,updated_at:new Date().toISOString(),data:{path:prep.path,room_id:roomId,stage:stage,caption:""}};
- status("照片已同步 / Photo synced");
+ var args={id:id,jobId:job.id,label:job.text,roomId:roomId,stage:stage};
+ await stageOperation("task_photo",args,blob);
+ rememberTaskPhoto(args);
+}
+function rememberTaskPhoto(args){
+ var job=S?.contractors.flatMap(c=>c.jobs).find(j=>j.id===args.jobId);
+ if(!job)return;
+ if(!job.photos.includes(args.id))job.photos.push(args.id);
+ photoMeta[args.id] ||= {id:args.id,parent_id:job.id,updated_at:new Date().toISOString(),data:{room_id:args.roomId,stage:args.stage,caption:""}};
+}
+async function restoreTaskPhotos(){
+ var items=await pendingLocal();
+ items.filter(item=>item.action==="task_photo").forEach(item=>rememberTaskPhoto(item.args));
+ renderContractors();
 }
 async function onFiles(inp){
  var files=Array.from(inp.files||[]);inp.value="";if(!files.length||!curJ)return;flushRoomNote();var room=currentRoom();if(!room){toast("请先选择房间 / Select a room first");return}
  if(photoBusy)return;photoBusy=true;var job=curJ,roomId=room.id,stage=photoStage,saved=0;
- drawPhotos();try{for(var f of files){toast("上传照片 / Uploading "+(saved+1)+" / "+files.length);var blob=await shrink(f),id=uid();await pPut(id,blob,job,roomId,stage);job.photos.push(id);saved++;persist()}toast("已上传 / Uploaded: "+saved)}
+ drawPhotos();try{for(var f of files){toast("保存照片 / Saving "+(saved+1)+" / "+files.length);var blob=await shrink(f),id=uid();await pPut(id,blob,job,roomId,stage);saved++;persist()}toast("照片已保存 / Photos saved: "+saved);syncDevice()}
  catch(e){toast(e.message+" · 已保存 "+saved+" 张")}finally{photoBusy=false;if(curJ&&curJ.id===job.id)drawPhotos();if(curC)drawContractor();renderContractors();persist()}
 }
 $("#pCam").onchange=function(){onFiles(this)};$("#pLib").onchange=function(){onFiles(this)};
 var vi=0;
 function openViewer(i){vi=i;showV();$("#viewer").classList.add("on")}
-function showV(){var id=viewIds[vi];if(!id){$("#viewer").classList.remove("on");return}var d=photoData(id);$("#vCount").textContent=(vi+1)+" / "+viewIds.length;$("#photoLocation").textContent=roomName(curJ,d.room_id||"")+" · "+(d.stage==="after"?"修复后 / After":"待整改 / Before");$("#viewerCaption").textContent=d.caption||"";urlFor(id).then(function(u){$("#vImg").src=u})}
+function showV(){var id=viewIds[vi];if(!id){$("#viewer").classList.remove("on");return}var d=photoData(id);$("#vCount").textContent=(vi+1)+" / "+viewIds.length;$("#photoLocation").textContent=roomName(curJ,d.room_id||"")+" · "+(d.stage==="after"?"修复后 / After":"待整改 / Before");$("#viewerCaption").textContent=d.caption||"";urlFor(id).then(function(u){$("#vImg").src=u}).catch(function(){$("#vImg").removeAttribute("src");toast("照片尚未缓存 / Photo unavailable offline")})}
 $("#vPrev").onclick=function(){if(vi>0){vi--;showV()}};$("#vNext").onclick=function(){if(vi<viewIds.length-1){vi++;showV()}};
 $("#vClose").onclick=function(){$("#viewer").classList.remove("on")};
 $("#vDelP").onclick=function(){var id=viewIds[vi];if(id)requestDelete(id).then(function(){$("#viewer").classList.remove("on")})};
@@ -1051,13 +1244,13 @@ function head(){$("#ptitle").textContent="Harcourt 工地";$("#psub").textConten
 
 
 async function checkAccess(){
- if(!auth||accessBusy)return;accessBusy=true;
- try{var r=await api("status");approved=!!r.approved&&!r.rejected;isOwner=!!r.isOwner;
+ if(!auth||accessBusy||!navigator.onLine)return;accessBusy=true;
+ try{var r=await api("status");approved=!!r.approved&&!r.rejected;deviceApproved=approved;isOwner=!!r.isOwner;
  $("#manageBtn").hidden=!isOwner;$("#approvalGate").hidden=approved;$("#login").hidden=true;
- if(!approved){$("#approvalStatus").textContent=r.rejected?"申请被拒绝，请联系 Frank / Declined — contact Frank":"等待 Frank 批准 / Waiting for Frank";return}
+ if(!approved){localStorage.removeItem("hc-approved");$("#approvalStatus").textContent=r.rejected?"申请被拒绝，请联系 Frank / Declined — contact Frank":"等待 Frank 批准 / Waiting for Frank";return}
  if(S)$("#mobileIssues").disabled=$("#issuesOpen").disabled=$("#mobileDiary").disabled=$("#diaryOpen").disabled=false;
- localStorage.setItem("hc-device",auth.token);await drain();await refresh(false);
- }catch(e){if(e.status===401){auth=null;localStorage.removeItem("hc-auth");$("#approvalGate").hidden=true;$("#login").hidden=false}}finally{accessBusy=false}
+ localStorage.setItem("hc-device",auth.token);localStorage.setItem("hc-approved",JSON.stringify({token:auth.token,isOwner:isOwner}));
+ }catch(e){if(e.status===401){approved=deviceApproved=false;localStorage.removeItem("hc-approved");auth=null;localStorage.removeItem("hc-auth");$("#approvalGate").hidden=true;$("#login").hidden=false}}finally{accessBusy=false}
 }
 async function requestDelete(id){
  if(!confirm(isOwner?"批准删除这项内容及其关联照片？ / Approve deletion of this item and linked photos?":"向 Frank 提交删除申请？批准前会继续保留。 / Ask Frank to delete this item? It will stay until approved."))return;
@@ -1087,7 +1280,7 @@ async function loadAdmin(){
 }
 $("#manageBtn").onclick=function(){openSheet("#adminSheet");adminSnapshot="";loadAdmin()};
 $("#checkApproval").onclick=checkAccess;
-$("#cancelDevice").onclick=async function(){try{await api("logout")}catch(e){}localStorage.removeItem("hc-auth");localStorage.removeItem("hc-cache");location.reload()};
+$("#cancelDevice").onclick=async function(){try{await api("logout")}catch(e){}localStorage.removeItem("hc-auth");localStorage.removeItem("hc-cache");localStorage.removeItem("hc-approved");location.reload()};
 
 /* Date-scoped site diary. Work notes and completion checks are independent of the planning board. */
 var diaryDate="",diaryData=null,diaryLoading=false,diaryBusy=false,diaryRequest=0;
@@ -1172,8 +1365,8 @@ function diaryPhotos(trade){return diaryData?diaryData.photos.filter(function(ph
 function diaryPhotoUrl(id){
   var entry=diaryPhotoUrls.get(id);
   if(entry&&entry.expires>Date.now())return entry.promise;
-  var promise=api("diary_photo_url",{id:id}).then(function(response){return response.url}).catch(function(e){diaryPhotoUrls.delete(id);throw e});
-  diaryPhotoUrls.set(id,{expires:Date.now()+540000,promise:promise});return promise;
+  var promise=offlinePhoto("diary",id,"diary_photo_url",{id:id}).then(URL.createObjectURL).catch(function(e){diaryPhotoUrls.delete(id);throw e});
+  diaryPhotoUrls.set(id,{expires:Infinity,promise:promise});return promise;
 }
 function loadDiaryThumbnail(button){
   if(!button.isConnected)return;
@@ -1301,14 +1494,9 @@ async function uploadDiaryPhotos(trade,tradeOnly){
     diaryNotice("正在上传照片 / Uploading "+(uploaded+failed+1)+" / "+items.length,false,inTrade);
     try{
       var args={day:item.day,trade:item.trade,id:item.id};
-      if(!item.uploaded){
-        var blob=item.blob||(item.blob=await shrink(item.file));
-        var prep=await api("diary_photo_prepare",args);
-        var upload=await fetch(prep.uploadUrl,{method:"PUT",headers:{"Content-Type":"image/jpeg"},body:blob,signal:AbortSignal.timeout(45000)});
-        if(!upload.ok&&upload.status!==409)throw Error("照片上传失败 / Photo upload failed");
-        item.uploaded=true;
-      }
-      var committed=await api("diary_photo_commit",args);
+      var blob=item.blob||(item.blob=await shrink(item.file));
+      await stageOperation("diary_photo",args,blob);
+      var committed={photo:{id:item.id,trade_id:item.trade,created_at:new Date().toISOString()}};
       if(!diaryData.photos.some(function(photo){return photo.id===committed.photo.id}))diaryData.photos.push(committed.photo);
       diaryUploads.splice(diaryUploads.indexOf(item),1);uploaded++;
     }catch(e){
@@ -1318,8 +1506,8 @@ async function uploadDiaryPhotos(trade,tradeOnly){
       if(!item.blob)diaryUploads.splice(diaryUploads.indexOf(item),1);
     }
   }
-  diaryBusy=false;renderDiary();drawDiaryTradePhotos();syncDiaryControls();
-  if(failed)diaryNotice("已上传 "+uploaded+" 张，"+failed+" 张失败 / "+failed+" failed · "+lastError,true,inTrade);
+  diaryBusy=false;renderDiary();drawDiaryTradePhotos();syncDiaryControls();syncDevice();
+  if(failed)diaryNotice("已保存 "+uploaded+" 张，"+failed+" 张失败 / "+failed+" failed · "+lastError,true,inTrade);
   else{if(inTrade)diaryNotice("照片已保存 / Photos saved",false,true);toast("照片已保存 / Photos saved: "+uploaded)}
 }
 $("#diaryOpen").onclick=$("#mobileDiary").onclick=openDiary;
@@ -1378,7 +1566,7 @@ function openIssues(){
   if(!showHarcourtPage("issues"))return;
   if($("#issueDetail").hidden)loadIssues(false);else loadIssueDetail(false);
 }
-function issueCode(issue){return "H-"+String(issue.number).padStart(3,"0")}
+function issueCode(issue){return issue.number==null?"待编号 / Pending number":"H-"+String(issue.number).padStart(3,"0")}
 function issueNotice(selector,text,error){
   var box=$(selector);box.textContent=text;box.classList.toggle("is-error",!!error);
 }
@@ -1462,8 +1650,8 @@ async function loadIssueDetail(older){
 function issuePhotoLink(issue,id){
   var cached=issuePhotoLinks.get(id);
   if(cached&&cached.expires>Date.now())return cached.promise;
-  var promise=api("issues_photo_url",{issue:issue,id:id}).then(function(r){return r.url}).catch(function(e){issuePhotoLinks.delete(id);throw e});
-  issuePhotoLinks.set(id,{expires:Date.now()+540000,promise:promise});return promise;
+  var promise=offlinePhoto("issue",id,"issues_photo_url",{issue:issue,id:id}).then(URL.createObjectURL).catch(function(e){issuePhotoLinks.delete(id);throw e});
+  issuePhotoLinks.set(id,{expires:Infinity,promise:promise});return promise;
 }
 function issueThumb(button){
   if(!button.isConnected)return;
@@ -1524,16 +1712,15 @@ async function createIssue(e){
   if(!title||!description){issueNotice("#issueEditorNotice","请输入问题和现场说明 / Enter a title and description",true);return}
   issueSaving(true);issueNotice("#issueEditorNotice","正在保存问题 / Saving issue…");
   try{
-    var r=await api("issues_create",{id:issueCreateId,title:title,area:$("#issueNewArea").value.trim(),trade:$("#issueNewTrade").value,description:description,assigned_to:$("#issueNewAssigned").value,priority:$("#issueNewPriority").checked});
+    var r=await localCreateIssue({id:issueCreateId,title:title,area:$("#issueNewArea").value.trim(),trade:$("#issueNewTrade").value,description:description,assigned_to:$("#issueNewAssigned").value,priority:$("#issueNewPriority").checked});
     $("#issueEditor").close();issueReplyPending=null;$("#issueReplyText").value="";
-    issueFilter="open";issueId=r.issue.id;issueCurrent={issue:r.issue,comments:[],photos:[],more:false};issueCommentPage=0;
-    issueNewPhotoDraft.forEach(function(item){item.issue=issueId;issueUploads.push(item)});
-    issueNewPhotoDraft=[];created=true;issueNotice("#issuePhotoNotice","");
+    issueFilter="open";issueId=r.issue.id;issueCurrent={issue:r.issue,comments:[],photos:r.photos,more:false};issueCommentPage=0;
+    resetIssueNewPhotos();created=true;issueNotice("#issuePhotoNotice","");
     $("#issueOverview").hidden=true;$("#issueDetail").hidden=false;window.scrollTo(0,0);renderIssueDetail();
     issueNotice("#issueDetailNotice","问题已保存 / Issue saved");
   }catch(e){issueNotice("#issueEditorNotice",issueMessage(e),true)}
   finally{issueSaving(false)}
-  if(created)uploadIssuePhotos();
+  if(created)syncDevice();
 }
 async function updateIssue(status,assigned,resolution,resolveDialog){
   if(issueBusy||!issueCurrent)return;
@@ -1605,14 +1792,9 @@ async function uploadIssuePhotos(){
     issueNotice("#issuePhotoNotice","正在上传照片 / Uploading "+(saved+failed+1)+" / "+items.length);
     try{
       var args={issue:item.issue,id:item.id};
-      if(!item.uploaded){
-        var blob=item.blob||(item.blob=await shrink(item.file));
-        var prep=await api("issues_photo_prepare",args);
-        var r=await fetch(prep.uploadUrl,{method:"PUT",headers:{"Content-Type":"image/jpeg"},body:blob,signal:AbortSignal.timeout(45000)});
-        if(!r.ok&&r.status!==409)throw Error("照片上传失败 / Photo upload failed");
-        item.uploaded=true;
-      }
-      var committed=await api("issues_photo_commit",args);
+      var blob=item.blob||(item.blob=await shrink(item.file));
+      await stageOperation("issues_photo",args,blob);
+      var committed={photo:{id:item.id,created_at:new Date().toISOString()}};
       if(!issueCurrent.photos.some(function(photo){return photo.id===item.id}))issueCurrent.photos.push(committed.photo);
       removeIssuePhoto(issueUploads,item);saved++;
     }catch(e){
@@ -1620,8 +1802,8 @@ async function uploadIssuePhotos(){
       if(!item.blob)removeIssuePhoto(issueUploads,item);
     }
   }
-  issueSaving(false);renderIssuePhotos();
-  issueNotice("#issuePhotoNotice","已上传 / Uploaded: "+saved+(failed?" · "+failed+" failed · "+lastError:""),!!failed);
+  issueSaving(false);renderIssuePhotos();syncDevice();
+  issueNotice("#issuePhotoNotice","已保存 / Saved: "+saved+(failed?" · "+failed+" failed · "+lastError:""),!!failed);
 }
 $("#issuesOpen").onclick=$("#mobileIssues").onclick=openIssues;
 $("#issueBack").onclick=showIssuesOverview;
@@ -1676,8 +1858,8 @@ $("#issueUploadRetry").onclick=uploadIssuePhotos;
 /* boot */
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});
 if(auth){
- try{var cache=JSON.parse(localStorage.getItem("hc-cache")||"null");if(cache){S=cache.state;versions=cache.versions||{};photoMeta=cache.photoMeta||{};lastFlat=flat(S);head();render()}}catch(e){}
- $("#login").hidden=true;checkAccess();
+ try{var access=JSON.parse(localStorage.getItem("hc-approved")||"null");approved=!!access&&access.token===auth.token;isOwner=approved&&access.isOwner;var cache=JSON.parse(localStorage.getItem("hc-cache")||"null");if(cache&&approved&&cache.owner===auth.token&&cache.state){S=cache.state;versions=cache.versions||{};events=cache.events||[];photoMeta=cache.photoMeta||{};lastFlat=flat(S);head();render();drawEvents();$("#manageBtn").hidden=!isOwner;enableOfflinePages();restoreTaskPhotos().catch(()=>{})}}catch(e){}
+ $("#login").hidden=true;status(navigator.onLine?"连接中 / Connecting…":"离线 / Offline");syncDevice();
 }else{$("#login").hidden=false}
 })();
 </script>
