@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Harcourt · Site Manager</title>
+<style>
+:root{--bg:#F2F4F7;--card:#fff;--ink:#14213D;--muted:#667085;--line:#E1E5EC;--blue:#2F5BEA;--red:#D92D20;--today:#FFF4D6;
+--font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1524;--card:#192236;--ink:#EAF0FF;--muted:#9AA7C4;--line:#2A3757;--blue:#7C9CFF;--today:#3A3320}}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
+body{max-width:1100px;margin:0 auto;padding:0 12px calc(24px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 2px 10px}
+header h1{font-size:19px;font-weight:700}
+header p{font-size:12px;color:var(--muted)}
+.icon{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:14px}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0 10px;flex-wrap:wrap}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:8px;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--blue);color:#fff;font-weight:600}
+.nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+.nav b{min-width:120px;text-align:center;font-size:15px}
+.nav button{border:1px solid var(--line);background:var(--card);border-radius:10px;width:36px;height:34px;font-size:18px}
+.nav .t{width:auto;padding:0 10px;font-size:13px}
+#cal{touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:opacity .12s}
+#cal.fade{opacity:.35}
+.hint{font-size:12px;color:var(--muted);text-align:center;margin:6px 0 2px}
+
+/* week */
+.week{display:grid;gap:8px}
+@media(min-width:780px){.week{grid-template-columns:repeat(7,1fr)}}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:64px}
+.day.today{background:var(--today);border-color:#E8B100}
+.dh{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:6px}
+.dh b{font-size:15px}.dh small{color:var(--muted);font-size:12px}
+.dh .add{border:1px solid var(--line);background:none;border-radius:8px;padding:1px 9px;font-size:16px;color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+@media(min-width:780px){.chips{flex-direction:column}}
+.chip{display:flex;align-items:center;gap:6px;border:0;border-radius:9px;padding:5px 9px;font-size:13px;color:#fff;text-align:left;line-height:1.3}
+.chip small{opacity:.9;font-size:11.5px}
+.empty{color:var(--muted);font-size:13px}
+
+/* month */
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.mgrid .wd{text-align:center;font-size:12px;color:var(--muted);padding:2px 0}
+.mcell{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:74px;padding:4px;font-size:12px;cursor:pointer;overflow:hidden}
+.mcell.out{opacity:.4}.mcell.today{background:var(--today);border-color:#E8B100}
+.mcell .n{font-weight:600;font-size:13px}
+.tag{display:block;border-radius:5px;color:#fff;padding:1px 4px;margin-top:2px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){.tag{font-size:0;height:6px;padding:0;margin-top:3px}.mcell{min-height:58px}}
+
+/* day */
+.dview{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.visit{display:flex;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}
+.visit:first-of-type{border-top:0}
+.visit .bar2{width:6px;align-self:stretch;border-radius:4px}
+.visit .tm{font-variant-numeric:tabular-nums;font-weight:600;min-width:94px;font-size:14px}
+.visit .info{flex:1;min-width:0}
+.visit .info b{font-size:16px}.visit .info small{display:block;color:var(--muted);font-size:13px}
+.visit .lnk{border:1px solid var(--line);background:none;border-radius:9px;padding:6px 10px;font-size:13px;color:var(--blue)}
+.big-add{width:100%;margin-top:10px;border:1px dashed var(--line);background:none;border-radius:12px;padding:12px;color:var(--blue);font-size:15px}
+
+/* contractors */
+h2{font-size:15px;color:var(--muted);margin:22px 2px 10px;display:flex;justify-content:space-between;align-items:center}
+h2 button{font-size:13px;color:var(--blue);background:none;border:1px solid var(--line);border-radius:9px;padding:4px 10px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;border-left:6px solid}
+.ccard b{display:block;font-size:15px}
+.ccard small{display:block;color:var(--muted);font-size:12px;margin-top:2px;min-height:16px}
+.ccard .cnt{margin-top:8px;font-size:12.5px}
+
+/* sheets */
+.sheet{position:fixed;inset:0;background:rgba(10,15,30,.45);display:none;z-index:20;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.panel{border-radius:18px}}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ph h3{flex:1;font-size:18px}
+.ph .x{border:0;background:var(--card);border-radius:99px;width:34px;height:34px;font-size:18px}
+.form{display:grid;gap:10px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.form input,.form select,.form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;gap:8px;margin-top:6px}
+.btn{flex:1;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:11px;font-size:15px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn.del{color:var(--red)}
+.colors{display:flex;gap:8px;flex-wrap:wrap}
+.colors button{width:30px;height:30px;border-radius:99px;border:3px solid transparent}
+.colors button.on{border-color:var(--ink)}
+.job{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.job input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue);flex:0 0 auto}
+.job .txt{flex:1;font-size:15px;outline:none;min-width:0;word-break:break-word}
+.job.done .txt{text-decoration:line-through;color:var(--muted)}
+.job .pbtn{border:1px solid var(--line);background:none;border-radius:9px;padding:6px 9px;font-size:13px;white-space:nowrap}
+.job .rm{border:0;background:none;color:var(--muted);font-size:18px;padding:0 2px}
+.addjob{display:flex;gap:8px;margin-top:4px}
+.addjob input{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0}
+.addjob button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px;color:var(--blue)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.meta a,.meta button{color:var(--blue);background:none;border:1px solid var(--line);border-radius:9px;padding:5px 10px;text-decoration:none;font-size:13px}
+.upcoming{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.pgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer;background:var(--line)}
+.upl{display:flex;gap:8px}
+.upl label{flex:1;text-align:center;background:var(--blue);color:#fff;border-radius:11px;padding:11px;font-size:15px;font-weight:600;cursor:pointer}
+.upl label.alt{background:var(--card);color:var(--blue);border:1px solid var(--line);font-weight:400}
+.upl input{display:none}
+#viewer{position:fixed;inset:0;background:#000;z-index:40;display:none;flex-direction:column}
+#viewer.on{display:flex}
+#viewer img{flex:1;min-height:0;object-fit:contain;width:100%}
+#viewer .vb{display:flex;justify-content:space-between;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));color:#fff;gap:8px}
+#viewer .vb button{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;z-index:50;pointer-events:none}
+#toast.on{opacity:1}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:24px;line-height:1.7}
+</style>
+<meta name="theme-color" content="#14213D"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.png">
+<style>
+body{max-width:1280px;font-size:16px;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+header{padding:calc(22px + env(safe-area-inset-top)) 4px 18px}header h1{font-size:26px;letter-spacing:-.5px}header p{font-size:14px;margin-top:5px}
+.headActions{display:flex;gap:7px}.icon{min-height:44px;min-width:44px;font-size:16px}.statusbar{display:flex;justify-content:space-between;align-items:center;padding:10px 4px 16px;color:var(--muted);font-size:14px}.statusbar button{font:inherit;border:0;background:none;color:var(--muted)}
+.bar{padding:12px;background:var(--card);border-radius:16px;margin-bottom:14px;border:1px solid var(--line)}.seg button{min-height:44px;font-size:16px}.nav button{min-height:44px;min-width:44px}.nav b{min-width:128px}
+.day{min-height:108px;padding:14px}.dh b{font-size:16px}.dh .add{min-width:40px;min-height:40px}.chip{font-size:16px;padding:8px 10px;flex-wrap:wrap}.chip small{font-size:14px}.hint{font-size:14px;padding:6px}.ccard{min-height:120px;padding:16px;border-left-width:5px}.ccard b{font-size:18px}.ccard small,.ccard .cnt{font-size:14px}.cgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}h2{font-size:18px;margin:28px 2px 14px}h2 button{min-height:44px;font-size:14px}.form label{font-size:14px}.job{padding:14px 10px}.job .txt{font-size:16px;line-height:1.5}.job .pbtn{min-height:44px;font-size:14px}.job .rm{min-width:34px;min-height:44px}.meta button,.meta a{min-height:40px;font-size:14px}.meta{align-items:center}.foot{font-size:14px}.event{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:14px;overflow-wrap:anywhere}.event p{margin:6px 0}.event small{font-size:14px;color:var(--muted)}
+#problem{padding:16px;background:#fff0de;color:#753b00;border-radius:12px;margin-bottom:14px}#problem button{font:inherit;padding:10px;margin:5px 5px 0 0}#problem[hidden],#login[hidden]{display:none}
+#login{position:fixed;inset:0;z-index:100;background:#14213D;display:flex;align-items:center;justify-content:center;padding:24px}#loginForm{max-width:420px;width:100%;background:var(--card);padding:28px;border-radius:24px;display:grid;gap:16px}#loginForm h1{font-size:30px}#loginForm p{color:var(--muted);line-height:1.6}#loginError{color:var(--red)!important;min-height:24px}#loginForm label{font-size:14px}#loginForm input{margin-top:7px;font:inherit;width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--bg)}#loginForm button{font:inherit;padding:14px;border:0;border-radius:12px;background:var(--blue);color:white;font-weight:700}
+@media(max-width:600px){.bar{gap:10px}.nav{margin:0;width:100%;justify-content:space-between}.week{gap:8px}.day{min-height:76px;display:grid;grid-template-columns:100px 1fr;gap:8px}.dh{align-items:flex-start;flex-direction:column;margin:0}.dh b{font-size:15px}.day.today{border-left:5px solid #e6ac00}.chips{align-content:center}.cgrid{grid-template-columns:1fr 1fr;gap:9px}.ccard{padding:12px}.ccard b{font-size:16px}.nav b{font-size:15px}.headActions{gap:4px}header h1{font-size:23px}}
+
+.statusActions{display:flex;align-items:center;gap:10px}.statusActions #manageBtn{background:#14213d;color:#fff;border-radius:10px;padding:10px;font-weight:600;min-height:44px}.statusActions button[hidden]{display:none}
+#approvalGate{position:fixed;inset:0;z-index:101;background:#14213d;display:flex;align-items:center;justify-content:center;padding:24px}#approvalGate[hidden]{display:none}.gatePanel{background:var(--card);border-radius:24px;padding:28px;max-width:460px;display:grid;gap:16px}.gatePanel h2{margin:0;color:var(--ink);font-size:22px}.gatePanel p{line-height:1.7}#adminStatus{margin:16px 0;color:var(--muted)}
+@media(max-width:600px){.nav b{min-width:0;flex:1}.nav .t{min-width:70px;white-space:nowrap;padding:0 6px;font-size:13px}.day{grid-template-columns:96px minmax(0,1fr) 34px;min-height:76px;padding:10px 12px;gap:8px}.dh{display:contents}.dh b{grid-column:1;grid-row:1;align-self:center}.dh .add{grid-column:3;grid-row:1;min-width:32px;min-height:38px;padding:0}.chips{grid-column:2;grid-row:1}.visit{display:grid;grid-template-columns:6px minmax(0,1fr) auto;column-gap:10px;row-gap:6px}.visit .bar2{grid-column:1;grid-row:1 / span 2}.visit .tm{grid-column:2;grid-row:1;font-size:16px}.visit .info{grid-column:2;grid-row:2}.visit .lnk{grid-column:3;grid-row:1 / span 2}.statusbar{align-items:flex-start;gap:6px}.statusActions{gap:4px}.statusActions button{font-size:13px}}
+</style><style id="comfortable-page-margins">
+/* Comfortable page margins */
+body{max-width:1120px;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+.bar,.day,.ccard,.dview,.panel{min-width:0}
+.headActions{flex-shrink:0}
+header>div:first-child{min-width:0}
+header p{overflow-wrap:anywhere}
+@media(max-width:600px){
+ body{width:100%;overflow-x:hidden}
+ .bar{padding:10px}
+ .seg{width:100%}
+ .seg button{flex:1;padding-left:8px;padding-right:8px}
+ .nav{gap:4px}
+ .nav b{font-size:14px}
+ .nav .t{min-width:64px;padding:0 4px;font-size:12px}
+ .statusbar{display:grid;grid-template-columns:minmax(0,1fr)}
+ .statusActions{justify-content:space-between;gap:8px}
+ .statusActions button{white-space:nowrap}
+ .day{grid-template-columns:82px minmax(0,1fr) 32px;padding:10px;gap:6px}
+ .chip{max-width:100%;overflow-wrap:anywhere}
+ .sheet{padding-left:16px;padding-right:16px;padding-bottom:12px}
+ .panel{border-radius:18px;max-height:90dvh;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+ .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .job{gap:7px}
+ .job .pbtn{padding:6px}
+ .job .rm{min-width:28px}
+}
+</style></head>
+<body>
+<header>
+  <div><h1 id="ptitle">Harcourt 工地</h1><p id="psub"></p></div>
+  <div class="headActions"><button class="icon" id="eventsBtn" aria-label="Updates 通知">☷ <span id="eventCount"></span></button><button class="icon" id="notifyBtn" aria-label="Notifications 推送">🔔</button><button class="icon" id="refreshBtn" aria-label="Refresh 刷新">↻</button></div>
+</header>
+
+<div class="statusbar"><span id="syncStatus">连接中 / Connecting…</span><div class="statusActions"><button id="manageBtn" hidden>审批 / Approvals <b id="adminBadge">0</b></button><button id="logoutBtn">退出 / Sign out</button></div></div><div id="problem" hidden><p id="problemText"></p><button id="exportRecovery">导出本机修改 / Export</button><button id="retrySync">重试 / Retry</button><button id="loadLatest">载入最新 / Load latest</button></div><div class="bar">
+  <div class="seg" id="zoom"><button data-z="month">月 Month</button><button data-z="week" class="on">周 Week</button><button data-z="day">日 Day</button></div>
+  <div class="nav"><button id="prev" aria-label="上一个">‹</button><b id="label"></b><button id="next" aria-label="下一个">›</button><button class="t" id="todayBtn">今天 Today</button></div>
+</div>
+<div id="cal"></div>
+<p class="hint">右滑下一周 · 左滑上一周 · 捏合缩放 / Swipe right: next · left: previous · pinch to zoom</p>
+
+<h2>工种 / Contractors <button id="addC">＋ 新增 Add</button></h2>
+<div class="cgrid" id="clist"></div>
+
+<p class="foot">Harcourt · Site Manager<br>排班 · 工作项 · 现场照片 / Schedule · Tasks · Site photos<br><button class="icon" id="exportData">导出记录 / Export records</button></p>
+
+<!-- visit sheet -->
+<div class="sheet" id="vSheet"><div class="panel">
+  <div class="ph"><h3 id="vTitle">安排进场 / Schedule visit</h3><button class="x" data-close>×</button></div>
+  <div class="form">
+    <label>工种 / Contractor<select id="vC"></select></label>
+    <div class="row2"><label>日期 / Date<input type="date" id="vD"></label><label>连续到 / Until (optional)<input type="date" id="vD2"></label></div>
+    <div class="row2"><label>几点来 / Arrival<input type="time" id="vS"></label><label>几点走 / Departure<input type="time" id="vE"></label></div>
+    <label>备注 / Notes<input type="text" id="vN" placeholder="比如：楼上 LED 线"></label>
+    <div class="btns"><button class="btn del" id="vDel">申请删除 / Request delete</button><button class="btn pri" id="vSave">保存 / Save</button></div>
+  </div>
+</div></div>
+
+<!-- contractor sheet -->
+<div class="sheet" id="cSheet"><div class="panel">
+  <div class="ph"><span id="cDot" style="width:14px;height:14px;border-radius:99px"></span><h3 id="cName"></h3><button class="x" data-close>×</button></div>
+  <div class="meta" id="cMeta"></div>
+  <p class="upcoming" id="cUp"></p>
+  <div id="jobs"></div>
+  <div class="addjob"><input id="newJob" placeholder="添加工作 / Add task…"><button id="addJob">添加 / Add</button></div>
+</div></div>
+
+<!-- contractor edit -->
+<div class="sheet" id="eSheet"><div class="panel">
+  <div class="ph"><h3 id="eTitle">新增工种</h3><button class="x" data-close>×</button></div>
+  <div class="form">
+    <label>工种名称 / Trade<input id="eName" placeholder="比如：Tiler"></label>
+    <input id="eWho" type="hidden" value="">
+    <label>电话 / Phone<input id="ePhone" type="tel"></label>
+    <label>颜色 / Colour<div class="colors" id="eColors"></div></label>
+    <div class="btns"><button class="btn del" id="eDel">申请删除工种 / Request delete</button><button class="btn pri" id="eSave">保存 / Save</button></div>
+  </div>
+</div></div>
+
+<!-- photos -->
+<div class="sheet" id="pSheet"><div class="panel">
+  <div class="ph"><h3 id="pTitle">照片</h3><button class="x" data-close>×</button></div>
+  <div class="upl">
+    <label>📷 拍照 / Camera<input type="file" accept="image/*" capture="environment" id="pCam"></label>
+    <label class="alt">🖼 上传 / Upload<input type="file" accept="image/*" multiple id="pLib"></label>
+  </div>
+  <div class="pgrid" id="pGrid"></div>
+  <p class="empty" id="pEmpty" style="margin-top:12px">还没有照片 / No photos yet</p>
+</div></div>
+
+<div id="viewer"><img id="vImg" alt=""><div class="vb"><button id="vPrev">‹</button><span id="vCount"></span><button id="vDelP">删除 / Delete</button><button id="vNext">›</button><button id="vClose">关闭 / Close</button></div></div>
+<div id="toast"></div>
+
+<div id="approvalGate" hidden><div class="gatePanel"><img src="./icon.svg" width="64" height="64" alt=""><h2>设备审批 / Device approval</h2><p id="approvalStatus">等待 Frank 批准 / Waiting for Frank</p><p>新设备第一次需要 Frank 批准。批准后这台设备会记住登录。<br>Your first visit needs Frank's approval. This device will stay signed in once approved.</p><button class="btn pri" id="checkApproval">检查审批 / Check approval</button><button class="btn" id="cancelDevice">退出申请 / Sign out</button></div></div>
+<div class="sheet" id="adminSheet"><div class="panel"><div class="ph"><h3>Frank 审批 / Approvals</h3><button class="x" data-close>×</button></div><p class="empty">新设备和删除申请由你批准。 / Only you can approve devices and deletions.</p><h2>设备申请 / Devices</h2><div id="deviceRequests"></div><h2>删除申请 / Deletions</h2><div id="deleteRequests"></div><p id="adminStatus"></p></div></div>
+<div id="login"><form id="loginForm"><img src="./icon.svg" alt="" width="64" height="64"><h1>Harcourt</h1><p>工地管理 · Site Manager</p><label>设备名称 / Device name<input id="deviceName" required maxlength="80" autocomplete="name" placeholder="例如：Dave iPhone / Site iPad"></label><label>登录密码 / Login password<input id="accessCode" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false"></label><button id="loginSubmit" type="submit">进入工地 / Open site board</button><p id="loginError" role="alert"></p></form></div>
+<div class="sheet" id="notifySheet"><div class="panel"><div class="ph"><h3>通知 / Notifications</h3><button class="x" data-close>×</button></div><p id="pushHelp" style="line-height:1.7;margin-bottom:16px"></p><p id="pushStatus" style="margin-bottom:16px"></p><div class="form"><button class="btn pri" id="enablePush">开启手机推送 / Enable push</button><button class="btn" id="testPush">发送测试通知 / Send test</button><button class="btn" id="disablePush">关闭推送 / Disable push</button></div></div></div>
+<div class="sheet" id="eventsSheet"><div class="panel"><div class="ph"><h3>更新记录 / Activity</h3><button class="x" data-close>×</button></div><div id="eventList"></div></div></div>
+
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var WD=["日","一","二","三","四","五","六"];
+var COLORS=["#7C5CFF","#1E88E5","#F9A825","#00897B","#8D6E63","#6D4C41","#546E7A","#D84315","#26A69A","#5C6BC0","#455A64","#9E9D24","#29B6F6","#AB47BC","#EC407A","#43A047","#78909C","#8E24AA","#E53935","#FB8C00"];
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function pad(n){return (n<10?"0":"")+n}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function parse(s){var p=s.split("-");return new Date(+p[0],p[1]-1,+p[2])}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var w=(x.getDay()+6)%7;return addDays(x,-w)}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function toast(t){var x=$("#toast");x.textContent=t;x.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){x.classList.remove("on")},1600)}
+
+
+/* Cloud persistence: per-record revisions, durable retry queue, private photos */
+var endpoint="https://qcqdsxttngvkoxthhqbg.supabase.co/functions/v1/harcourt-site";
+var isOwner=false,lastRevision="",approved=false,refreshing=false,accessBusy=false,photoBusy=false,generation=0,adminSnapshot="",auth=JSON.parse(localStorage.getItem("hc-auth")||"null"), versions={},queue=[],working=false,halted=false,lastFlat={},events=[],vapidPublic="",S=null;
+try{queue=JSON.parse(localStorage.getItem("hc-queue")||"[]")}catch(e){}
+function status(t){$("#syncStatus").textContent=t}
+async function api(action,extra){
+ var ac=new AbortController(),timer=setTimeout(function(){ac.abort()},20000);
+ try{var r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({action:action,token:auth&&auth.token},extra||{})),signal:ac.signal});var j=await r.json();if(!r.ok){var e=new Error(j.error||"Request failed");e.status=r.status;e.conflict=j.conflict;if(j.pending){$("#approvalGate").hidden=false;$("#login").hidden=true;$("#approvalStatus").textContent=j.rejected?"此设备申请被拒绝 / This device was declined":"等待 Frank 批准 / Waiting for Frank";}if(r.status===401){$("#login").hidden=false}throw e}return j}
+ finally{clearTimeout(timer)}
+}
+function flat(s){
+ var out={};
+ s.contractors.forEach(function(c){out[c.id]={id:c.id,kind:"contractor",parent_id:null,data:{name:c.name,who:"",phone:c.phone||"",color:c.color}};c.jobs.forEach(function(j){out[j.id]={id:j.id,kind:"job",parent_id:c.id,data:{text:j.text,done:!!j.done}}})});
+ s.visits.forEach(function(v){out[v.id]={id:v.id,kind:"visit",parent_id:v.cid,data:{cid:v.cid,date:v.date,start:v.start||"",end:v.end||"",note:v.note||""}}});return out;
+}
+function stateFrom(records){
+ var cs=records.filter(function(r){return r.kind==="contractor"}).map(function(r){return Object.assign({id:r.id,jobs:[]},r.data)}),by={};
+ cs.forEach(function(c){by[c.id]=c});
+ records.filter(function(r){return r.kind==="job"}).forEach(function(r){if(by[r.parent_id])by[r.parent_id].jobs.push(Object.assign({id:r.id,photos:records.filter(function(p){return p.kind==="photo"&&p.parent_id===r.id}).map(function(p){return p.id})},r.data))});
+ return{project:"Harcourt · 17–19 Harcourt St",contractors:cs,visits:records.filter(function(r){return r.kind==="visit"&&by[r.parent_id]}).map(function(r){return Object.assign({id:r.id},r.data)})};
+}
+function persist(){localStorage.setItem("hc-queue",JSON.stringify(queue));localStorage.setItem("hc-cache",JSON.stringify({state:S,versions:versions}));}
+function save(){
+ if(!S)return;var now=flat(S),ops=[];
+ Object.keys(now).forEach(function(id){if(!lastFlat[id]||JSON.stringify(lastFlat[id])!==JSON.stringify(now[id]))ops.push(now[id])});
+ Object.keys(lastFlat).forEach(function(id){if(!now[id])ops.push(Object.assign({},lastFlat[id],{deleted:true}))});
+ if(!ops.length){persist();return}
+ var added=ops.find(function(o){return !lastFlat[o.id]&&!o.deleted}),c=added&&(added.kind==="contractor"?added.data:C(added.parent_id));
+ var title=added?({job:"新增工作 / New task",visit:"新增进场安排 / New visit",contractor:"新增工种 / New contractor"}[added.kind]||"工地更新 / Site update"):"工地更新 / Site update";
+ var body=added?(added.kind==="job"?((c?c.name+" · ":"")+added.data.text):added.kind==="visit"?((c?c.name+" · ":"")+added.data.date+" "+tlabel(added.data)):added.data.name):ops.length+" item(s) updated";
+ generation++;queue.push({requestId:crypto.randomUUID(),ops:ops,title:title,body:body});
+ lastFlat=now;
+ try{persist()}catch(e){halted=true;showProblem("本机空间不足，修改尚未同步 / Local storage full. Export your changes.");return}
+ status("待同步 / Pending: "+queue.length);drain();
+}
+async function drain(){
+ if(working||halted||!auth||!approved||!navigator.onLine)return;working=true;
+ try{
+ while(queue.length){
+ var q=queue[0];if(!q.sentOps){q.sentOps=q.ops.map(function(o){return Object.assign({},o,{base_version:versions[o.id]||0})});persist()}
+ status("正在同步 / Syncing…");
+ var r=await api("apply",{requestId:q.requestId,ops:q.sentOps,title:q.title,body:q.body});
+ Object.assign(versions,r.versions||{});queue.shift();persist();
+ }
+ status("已同步 / Synced");$("#problem").hidden=true;
+ }catch(e){status("待同步 / Pending: "+queue.length);if(e.status===409||e.status===400){halted=true;showProblem(e.status===409?"这项内容已被同事修改。本机改动已保留，请导出后载入最新版本。 / A colleague changed this item. Export local changes, then load the latest version.":e.message)}}
+ finally{working=false}
+}
+function showProblem(t){$("#problemText").textContent=t;$("#problem").hidden=false}
+async function refresh(force){
+ var active=document.activeElement,editing=active&&(active.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(active.tagName)&&(active.value||"").length);
+ if(!auth||!approved||working||queue.length||halted||refreshing||photoBusy||!force&&(editing||document.querySelector("#vSheet.on,#eSheet.on")))return;
+ refreshing=true;var readGeneration=generation;
+ try{var r=await api("read",{since:force?"":lastRevision});if(generation!==readGeneration||working||queue.length)return;isOwner=!!r.isOwner;$("#manageBtn").hidden=!isOwner;$("#adminBadge").textContent=String((r.pendingDevices||0)+(r.pendingDeletes||0));if($("#adminSheet").classList.contains("on"))loadAdmin();if(r.notModified){status("已同步 / Synced");return}lastRevision=r.revision;var oldC=curC&&curC.id,oldJ=curJ&&curJ.id;events=r.events;vapidPublic=r.vapidPublic;versions={};r.records.forEach(function(x){versions[x.id]=Number(x.version)});S=stateFrom(r.records);lastFlat=flat(S);persist();head();render();
+ if(oldC){curC=C(oldC);if(curC&&$("#cSheet").classList.contains("on"))drawContractor();else if(!curC)closeSheet("#cSheet")}
+ if(oldJ){curJ=null;S.contractors.forEach(function(c){c.jobs.forEach(function(j){if(j.id===oldJ)curJ=j})});if(curJ&&$("#pSheet").classList.contains("on"))drawPhotos();else if(!curJ){closeSheet("#pSheet");$("#viewer").classList.remove("on")}}status("已同步 / Synced");$("#login").hidden=true;drawEvents()}
+ catch(e){status("离线 / Offline");}finally{refreshing=false}
+}
+function pGet(id){return api("photo_url",{id:id}).then(function(r){return fetch(r.url)}).then(function(r){if(!r.ok)throw Error("Photo unavailable");return r.blob()})}
+async function pPut(id,blob){
+ await drain();if(queue.length||halted)throw Error("Please sync tasks first");
+ var prep=await api("photo_prepare",{id:id,jobId:curJ.id});
+ var upload=await fetch(prep.uploadUrl,{method:"PUT",headers:{"Content-Type":"image/jpeg"},body:blob});if(!upload.ok)throw Error("Upload failed");
+ generation++;var result=await api("photo_commit",{id:id,jobId:curJ.id,path:prep.path,requestId:crypto.randomUUID(),label:curJ.text});Object.assign(versions,result.versions||{});
+ status("照片已同步 / Photo synced");
+}
+function pDel(id){
+ var op={id:id,kind:"photo",data:{},deleted:true,base_version:versions[id]||1};
+ queue.push({requestId:crypto.randomUUID(),ops:[op],title:"移除照片 / Photo removed",body:"Site photo removed"});persist();drain();return Promise.resolve();
+}
+function drawEvents(){
+ var box=$("#eventList");box.textContent="";
+ if(!events.length)box.appendChild(el("p","empty","暂无更新 / No updates yet"));
+ events.forEach(function(e){var row=el("div","event");row.appendChild(el("b",null,e.title));row.appendChild(el("p",null,e.body));row.appendChild(el("small",null,e.actor+" · "+new Date(e.created_at).toLocaleString()));box.appendChild(row)});
+ $("#eventCount").textContent=events.length?String(events.length):"";
+}
+function downloadJSON(data,name){var u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"})),a=el("a");a.href=u;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(u)},1000)}
+$("#exportRecovery").onclick=function(){downloadJSON({state:S,pending:queue,versions:versions},"harcourt-local-changes.json")};
+$("#loadLatest").onclick=async function(){if(!confirm("放弃待同步改动并载入云端版本？请先导出需要保留的改动。 / Discard pending changes and load cloud version? Export first if needed."))return;localStorage.setItem("hc-recovery",JSON.stringify({state:S,queue:queue}));queue=[];halted=false;persist();await refresh(true)};
+$("#retrySync").onclick=function(){halted=false;drain()};
+$("#loginForm").onsubmit=async function(e){e.preventDefault();$("#loginError").textContent="登录中 / Signing in…";$("#loginSubmit").disabled=true;try{auth=await api("login",{code:$("#accessCode").value.trim(),name:$("#deviceName").value.trim(),deviceToken:localStorage.getItem("hc-device")||""});localStorage.setItem("hc-auth",JSON.stringify(auth));$("#accessCode").value="";$("#login").hidden=true;$("#loginError").textContent="";await checkAccess()}catch(e){$("#loginError").textContent=e.message}finally{$("#loginSubmit").disabled=false}};
+$("#notifyBtn").onclick=function(){openSheet("#notifySheet");updatePush()};
+$("#eventsBtn").onclick=async function(){await refresh(false);drawEvents();openSheet("#eventsSheet")};
+$("#refreshBtn").onclick=async function(){await drain();await refresh(true)};
+function updatePush(){
+ var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ $("#pushHelp").textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone?"iPhone：Safari 分享 → 添加到主屏幕，然后从桌面图标打开并开启通知。 / Add to Home Screen in Safari, open the installed app, then enable notifications.":"点下方开启并允许通知。 / Enable below and allow notifications.";
+ $("#pushStatus").textContent="Notification" in window?"通知权限 / Permission: "+Notification.permission:"此浏览器不支持推送 / Push not supported";
+ if("serviceWorker" in navigator)navigator.serviceWorker.getRegistration("./").then(async function(reg){var sub=reg&&await reg.pushManager.getSubscription();if(sub)$("#pushStatus").textContent+=" · 已订阅 / Subscribed"});
+}
+$("#enablePush").onclick=async function(){
+ try{
+ if(!("Notification" in window)||!("serviceWorker" in navigator))throw Error("请添加到主屏幕后打开 / Open from Home Screen");
+ var permission=await Promise.race([Notification.requestPermission(),new Promise(function(_,reject){setTimeout(function(){reject(Error("请在系统中允许通知后重试 / Allow notifications in your browser, then retry"))},15000)})]);if(permission!=="granted")throw Error("请在手机设置中允许通知 / Allow notifications in Settings");
+ var reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});await navigator.serviceWorker.ready;
+ var key=Uint8Array.from(atob(vapidPublic.replace(/-/g,"+").replace(/_/g,"/")),function(x){return x.charCodeAt(0)});
+ var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+ await api("subscribe",{subscription:sub.toJSON()});updatePush();toast("通知已开启 / Notifications enabled");
+ }catch(e){$("#pushStatus").textContent=e.message}
+};
+$("#disablePush").onclick=async function(){try{await api("unsubscribe");var reg=await navigator.serviceWorker.getRegistration("./"),sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();updatePush()}catch(e){toast(e.message)}};
+$("#testPush").onclick=async function(){try{await api("push_test");toast("测试已发送 / Test sent")}catch(e){$("#pushStatus").textContent=e.message}};
+$("#logoutBtn").onclick=async function(){if(queue.length){toast("请先同步待保存内容 / Sync pending changes first");return}await api("logout");localStorage.removeItem("hc-auth");localStorage.removeItem("hc-cache");auth=null;location.reload()};
+$("#exportData").onclick=async function(){try{var r=await api("read");downloadJSON(r,"harcourt-site-export.json")}catch(e){toast(e.message)}};
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.type==="refresh")refresh(false)});
+window.addEventListener("online",function(){drain().then(function(){refresh(false)})});
+window.addEventListener("focus",function(){drain().then(function(){refresh(false)})});
+setInterval(function(){if(!document.hidden){if(!approved)checkAccess();else drain().then(function(){refresh(false)})}},3000);
+
+function C(id){for(var i=0;i<S.contractors.length;i++)if(S.contractors[i].id===id)return S.contractors[i];return null}
+function visitsOn(date){return S.visits.filter(function(v){return v.date===date&&C(v.cid)}).sort(function(a,b){return(a.start||"99").localeCompare(b.start||"99")})}
+function tlabel(v){return v.start||v.end?(v.start||"?")+"–"+(v.end||"?"):"全天 / All day"}
+
+/* ---------- calendar ---------- */
+var zoom="week", cur=new Date(), todayIso=iso(new Date());
+function render(){
+  var cal=$("#cal");cal.textContent="";
+  document.querySelectorAll("#zoom button").forEach(function(b){b.classList.toggle("on",b.dataset.z===zoom)});
+  if(zoom==="week")renderWeek(cal);else if(zoom==="month")renderMonth(cal);else renderDay(cal);
+  renderContractors();
+}
+function chip(v){var c=C(v.cid);var b=el("button","chip");b.style.background=c.color;b.appendChild(document.createTextNode(c.name+" "));b.appendChild(el("small",null,tlabel(v)));b.onclick=function(e){e.stopPropagation();openVisit(v)};b.title=v.note||"";return b}
+function renderWeek(cal){
+  var m=monday(cur),end=addDays(m,6);
+  $("#label").textContent=(m.getMonth()+1)+"/"+m.getDate()+" – "+(end.getMonth()+1)+"/"+end.getDate();
+  var g=el("div","week");
+  for(var i=0;i<7;i++){(function(d){var di=iso(d);var box=el("div","day"+(di===todayIso?" today":""));
+    var h=el("div","dh");var t=el("b",null,"周"+WD[d.getDay()]+" "+["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]+" "+(d.getMonth()+1)+"/"+d.getDate());t.style.cursor="pointer";t.onclick=function(){cur=d;setZoom("day")};
+    var a=el("button","add","＋");a.setAttribute("aria-label","添加");a.onclick=function(){openVisit(null,di)};h.appendChild(t);h.appendChild(a);box.appendChild(h);
+    var vs=visitsOn(di);var ch=el("div","chips");if(!vs.length)ch.appendChild(el("span","empty","—"));vs.forEach(function(v){ch.appendChild(chip(v))});box.appendChild(ch);g.appendChild(box)})(addDays(m,i))}
+  cal.appendChild(g);
+}
+function renderMonth(cal){
+  var y=cur.getFullYear(),mo=cur.getMonth();$("#label").textContent=y+"年"+(mo+1)+"月";
+  var g=el("div","mgrid");["一","二","三","四","五","六","日"].forEach(function(w){g.appendChild(el("div","wd",w))});
+  var start=monday(new Date(y,mo,1));
+  for(var i=0;i<42;i++){(function(d){if(i>=35&&d.getMonth()!==mo)return;var di=iso(d);var c=el("div","mcell"+(d.getMonth()!==mo?" out":"")+(di===todayIso?" today":""));c.appendChild(el("div","n",String(d.getDate())));
+    visitsOn(di).forEach(function(v){var cc=C(v.cid);var t=el("span","tag",cc.name);t.style.background=cc.color;c.appendChild(t)});
+    c.onclick=function(){cur=d;setZoom("day")};g.appendChild(c)})(addDays(start,i))}
+  cal.appendChild(g);
+}
+function renderDay(cal){
+  var di=iso(cur);$("#label").textContent=(cur.getMonth()+1)+"月"+cur.getDate()+"日 周"+WD[cur.getDay()];
+  var box=el("div","dview");var vs=visitsOn(di);
+  if(!vs.length)box.appendChild(el("p","empty","暂无进场 / No visits scheduled"));
+  vs.forEach(function(v){var c=C(v.cid);var r=el("div","visit");var b=el("span","bar2");b.style.background=c.color;r.appendChild(b);
+    r.appendChild(el("span","tm",tlabel(v)));var inf=el("div","info");inf.appendChild(el("b",null,c.name));var sub=[v.note].filter(Boolean).join(" · ");if(sub)inf.appendChild(el("small",null,sub));inf.style.cursor="pointer";inf.onclick=function(){openVisit(v)};r.appendChild(inf);
+    var l=el("button","lnk","工作 / Tasks");l.onclick=function(){openContractor(c.id)};r.appendChild(l);box.appendChild(r)});
+  var a=el("button","big-add","＋ 安排进场 / Schedule visit");a.onclick=function(){openVisit(null,di)};box.appendChild(a);cal.appendChild(box);
+}
+function shift(dir){var c=$("#cal");c.classList.add("fade");setTimeout(function(){c.classList.remove("fade")},120);
+  if(zoom==="week")cur=addDays(cur,7*dir);else if(zoom==="day")cur=addDays(cur,dir);else cur=new Date(cur.getFullYear(),cur.getMonth()+dir,1);render()}
+var ZL=["month","week","day"];
+function setZoom(z){zoom=z;render()}
+$("#prev").onclick=function(){shift(-1)};$("#next").onclick=function(){shift(1)};
+$("#todayBtn").onclick=function(){cur=new Date();render()};
+document.querySelectorAll("#zoom button").forEach(function(b){b.onclick=function(){setZoom(b.dataset.z)}});
+
+/* swipe + pinch */
+(function(){var cal=$("#cal"),sx=0,sy=0,st=0,pd=0,pinch=false;
+  function dist(t){var dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;return Math.sqrt(dx*dx+dy*dy)}
+  cal.addEventListener("touchstart",function(e){if(e.touches.length===2){pinch=true;pd=dist(e.touches)}else if(e.touches.length===1){pinch=false;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()}},{passive:true});
+  cal.addEventListener("touchmove",function(e){if(pinch&&e.touches.length===2){e.preventDefault();var r=dist(e.touches)/pd;var i=ZL.indexOf(zoom);if(r>1.35&&i<2){setZoom(ZL[i+1]);pd=dist(e.touches)}else if(r<0.72&&i>0){setZoom(ZL[i-1]);pd=dist(e.touches)}}},{passive:false});
+  cal.addEventListener("touchend",function(e){if(pinch){if(e.touches.length===0)pinch=false;return}var t=e.changedTouches[0];var dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-st<700)shift(dx>0?1:-1)},{passive:true});
+  cal.addEventListener("wheel",function(e){if(!e.ctrlKey)return;e.preventDefault();var i=ZL.indexOf(zoom);if(e.deltaY<0&&i<2)setZoom(ZL[i+1]);else if(e.deltaY>0&&i>0)setZoom(ZL[i-1])},{passive:false});
+  document.addEventListener("keydown",function(e){if(document.querySelector(".sheet.on")||$("#viewer").classList.contains("on")||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key==="ArrowLeft")shift(-1);if(e.key==="ArrowRight")shift(1)});
+})();
+
+/* ---------- sheets ---------- */
+function openSheet(id){$(id).classList.add("on")}
+function closeSheet(id){$(id).classList.remove("on")}
+document.querySelectorAll(".sheet").forEach(function(s){s.addEventListener("click",function(e){if(e.target===s||e.target.hasAttribute("data-close"))s.classList.remove("on")})});
+
+/* visit */
+var editV=null;
+function openVisit(v,date){editV=v;var sel=$("#vC");sel.textContent="";S.contractors.forEach(function(c){var o=el("option",null,c.name);o.value=c.id;sel.appendChild(o)});
+  if(!S.contractors.length){toast("请先新增工种");return}
+  $("#vTitle").textContent=v?"修改进场 / Edit visit":"安排进场 / Schedule visit";sel.value=v?v.cid:(openVisit.last||S.contractors[0].id);$("#vD").value=v?v.date:date;$("#vD2").value="";$("#vD2").parentElement.style.display=v?"none":"";
+  $("#vS").value=v?v.start:"07:00";$("#vE").value=v?v.end:"15:30";$("#vN").value=v?v.note:"";$("#vDel").style.display=v?"":"none";openSheet("#vSheet")}
+$("#vSave").onclick=function(){var cid=$("#vC").value,d=$("#vD").value;if(!d){toast("请选日期");return}openVisit.last=cid;
+  if($("#vS").value&&$("#vE").value&&$("#vS").value>=$("#vE").value){toast("离场时间须晚于进场 / Departure must be after arrival");return} var data={cid:cid,start:$("#vS").value,end:$("#vE").value,note:$("#vN").value.trim()};
+  if(editV){Object.assign(editV,data,{date:d})}else{var d2=$("#vD2").value||d;var a=parse(d),b=parse(d2);if(b<a)b=a;var n=0;for(var x=a;x<=b&&n<92;x=addDays(x,1),n++){S.visits.push(Object.assign({id:uid(),date:iso(x)},data))}if(n>1)toast("已安排 "+n+" 天")}
+  save();closeSheet("#vSheet");render()};
+$("#vDel").onclick=function(){if(editV)requestDelete(editV.id).then(function(){closeSheet("#vSheet")})};
+
+/* contractors list */
+function renderContractors(){var g=$("#clist");g.textContent="";S.contractors.forEach(function(c){var b=el("button","ccard");b.style.borderLeftColor=c.color;b.appendChild(el("b",null,c.name));
+  var open=c.jobs.filter(function(j){return!j.done}).length,ph=c.jobs.reduce(function(s,j){return s+j.photos.length},0);b.appendChild(el("div","cnt",open+" 未完成 / Open · "+c.jobs.length+" 总计 / Total"+(ph?" · 📷 "+ph:"")));b.onclick=function(){openContractor(c.id)};g.appendChild(b)})}
+
+var curC=null;
+function openContractor(id){curC=C(id);if(!curC)return;drawContractor();openSheet("#cSheet")}
+function drawContractor(){var c=curC;$("#cName").textContent=c.name;$("#cDot").style.background=c.color;
+  var m=$("#cMeta");m.textContent="";
+  if(c.phone){var a=el("a",null,"📞 "+c.phone);a.href="tel:"+c.phone.replace(/[^\d+]/g,"");m.appendChild(a)}
+  var e=el("button",null,"编辑 / Edit");e.onclick=function(){openEdit(c)};m.appendChild(e);
+  var ap=el("button",null,"＋ 安排进场 / Schedule visit");ap.onclick=function(){closeSheet("#cSheet");openVisit.last=c.id;openVisit(null,iso(cur))};m.appendChild(ap);
+  var up=S.visits.filter(function(v){return v.cid===c.id&&v.date>=todayIso}).sort(function(a,b){return a.date.localeCompare(b.date)}).slice(0,3);
+  $("#cUp").textContent=up.length?"接下来 / Next: "+up.map(function(v){var d=parse(v.date);return(d.getMonth()+1)+"/"+d.getDate()+" "+tlabel(v)}).join("，"):"暂无后续安排 / No upcoming visits";
+  var box=$("#jobs");box.textContent="";if(!c.jobs.length)box.appendChild(el("p","empty","暂无工作 / No tasks yet"));
+  c.jobs.forEach(function(j){var r=el("div","job"+(j.done?" done":""));var cb=el("input");cb.type="checkbox";cb.checked=j.done;cb.onchange=function(){j.done=cb.checked;r.classList.toggle("done",j.done);save();renderContractors()};
+    var t=el("div","txt",j.text);t.contentEditable="true";t.onblur=function(){var v=t.textContent.trim();if(v&&v!==j.text){j.text=v;save()}else t.textContent=j.text};t.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();t.blur()}};
+    var p=el("button","pbtn","📷 "+(j.photos.length||"＋"));p.onclick=function(){openPhotos(j)};
+    var rm=el("button","rm","×");rm.setAttribute("aria-label","申请删除 / Request deletion");rm.onclick=function(){requestDelete(j.id)};
+    r.appendChild(cb);r.appendChild(t);r.appendChild(p);r.appendChild(rm);box.appendChild(r)})}
+function addJob(){var i=$("#newJob"),v=i.value.trim();if(!v||!curC)return;curC.jobs.push({id:uid(),text:v,done:false,photos:[]});i.value="";save();drawContractor();renderContractors()}
+$("#addJob").onclick=addJob;$("#newJob").onkeydown=function(e){if(e.key==="Enter")addJob()};
+
+/* edit contractor */
+var editC=null,pickColor=COLORS[0];
+function drawColors(){var b=$("#eColors");b.textContent="";COLORS.forEach(function(c){var x=el("button");x.type="button";x.style.background=c;x.className=c===pickColor?"on":"";x.onclick=function(){pickColor=c;drawColors()};b.appendChild(x)})}
+function openEdit(c){editC=c||null;$("#eTitle").textContent=c?"编辑工种 / Edit trade":"新增工种 / New trade";$("#eName").value=c?c.name:"";$("#eWho").value=c?c.who:"";$("#ePhone").value=c?c.phone||"":"";pickColor=c?c.color:COLORS[S.contractors.length%COLORS.length];drawColors();$("#eDel").style.display=c?"":"none";openSheet("#eSheet")}
+$("#addC").onclick=function(){openEdit(null)};
+$("#eSave").onclick=function(){var n=$("#eName").value.trim();if(!n){toast("请填工种名称");return}var d={name:n,who:"",phone:$("#ePhone").value.trim(),color:pickColor};
+  if(editC)Object.assign(editC,d);else S.contractors.push(Object.assign({id:uid(),jobs:[]},d));save();closeSheet("#eSheet");if(editC&&curC===editC)drawContractor();render()};
+$("#eDel").onclick=function(){if(editC)requestDelete(editC.id).then(function(){closeSheet("#eSheet")})};
+
+/* photos */
+var curJ=null,urls={};
+function urlFor(id){if(urls[id])return Promise.resolve(urls[id]);return pGet(id).then(function(b){if(!b)return"";urls[id]=URL.createObjectURL(b);return urls[id]})}
+function openPhotos(j){curJ=j;$("#pTitle").textContent=j.text;drawPhotos();openSheet("#pSheet")}
+function drawPhotos(){var g=$("#pGrid");g.textContent="";$("#pEmpty").style.display=curJ.photos.length?"none":"";curJ.photos.forEach(function(id,i){var im=el("img");im.alt="照片 "+(i+1);urlFor(id).then(function(u){im.src=u});im.onclick=function(){openViewer(i)};g.appendChild(im)})}
+function shrink(file){return new Promise(function(res){var img=new Image();var u=URL.createObjectURL(file);img.onload=function(){var M=1600,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,M/Math.max(w,h));var cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(function(b){res(b||file)},"image/jpeg",0.82)};img.onerror=function(){URL.revokeObjectURL(u);res(file)};img.src=u})}
+function onFiles(inp){var fs=Array.prototype.slice.call(inp.files||[]);inp.value="";if(!fs.length||!curJ)return;photoBusy=true;toast("正在保存照片…");
+  fs.reduce(function(p,f){return p.then(function(){return shrink(f)}).then(function(b){var id=uid();return pPut(id,b).then(function(){curJ.photos.push(id)})})},Promise.resolve())
+  .then(function(){save();drawPhotos();drawContractor();renderContractors();toast("已保存 "+fs.length+" 张")}).catch(function(){toast("照片上传失败，请检查网络 / Upload failed — check connection")}).finally(function(){photoBusy=false})}
+$("#pCam").onchange=function(){onFiles(this)};$("#pLib").onchange=function(){onFiles(this)};
+var vi=0;
+function openViewer(i){vi=i;showV();$("#viewer").classList.add("on")}
+function showV(){var id=curJ.photos[vi];$("#vCount").textContent=(vi+1)+" / "+curJ.photos.length;urlFor(id).then(function(u){$("#vImg").src=u})}
+$("#vPrev").onclick=function(){if(vi>0){vi--;showV()}};$("#vNext").onclick=function(){if(vi<curJ.photos.length-1){vi++;showV()}};
+$("#vClose").onclick=function(){$("#viewer").classList.remove("on")};
+$("#vDelP").onclick=function(){if(curJ&&curJ.photos[vi])requestDelete(curJ.photos[vi]).then(function(){$("#viewer").classList.remove("on")})};
+(function(){var x0=0;var v=$("#viewer");v.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});v.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-x0;if(dx<-50)$("#vNext").click();if(dx>50)$("#vPrev").click()},{passive:true})})();
+
+function head(){$("#ptitle").textContent="Harcourt 工地";$("#psub").textContent=S.project||""}
+
+
+
+async function checkAccess(){
+ if(!auth||accessBusy)return;accessBusy=true;
+ try{var r=await api("status");approved=!!r.approved&&!r.rejected;isOwner=!!r.isOwner;
+ $("#manageBtn").hidden=!isOwner;$("#approvalGate").hidden=approved;$("#login").hidden=true;
+ if(!approved){$("#approvalStatus").textContent=r.rejected?"申请被拒绝，请联系 Frank / Declined — contact Frank":"等待 Frank 批准 / Waiting for Frank";return}
+ localStorage.setItem("hc-device",auth.token);await drain();await refresh(false);
+ }catch(e){if(e.status===401){auth=null;localStorage.removeItem("hc-auth");$("#approvalGate").hidden=true;$("#login").hidden=false}}finally{accessBusy=false}
+}
+async function requestDelete(id){
+ if(!confirm(isOwner?"批准删除这项内容及其关联照片？ / Approve deletion of this item and linked photos?":"向 Frank 提交删除申请？批准前会继续保留。 / Ask Frank to delete this item? It will stay until approved."))return;
+ try{await drain();if(queue.length)throw Error("请先完成同步 / Please sync first");
+ generation++;var r=await api("request_delete",{targetId:id,requestId:crypto.randomUUID()});
+ toast(r.pending?"已申请，等待 Frank 批准 / Awaiting Frank's approval":"已批准删除 / Deletion approved");
+ await refresh(true);
+ }catch(e){toast(e.message)}
+}
+async function loadAdmin(){
+ if(!isOwner)return;
+ try{
+ var r=await api("admin"),snap=JSON.stringify(r);if(snap===adminSnapshot)return;adminSnapshot=snap;
+ var dev=$("#deviceRequests"),del=$("#deleteRequests");dev.textContent="";del.textContent="";
+ function row(host,title,meta,approveAction,rejectAction,id){
+ var card=el("div","event"),h=el("b",null,title),m=el("p",null,meta),buttons=el("div","btns"),yes=el("button","btn pri","批准 / Approve"),no=el("button","btn del","拒绝 / Reject");card.appendChild(h);card.appendChild(m);
+ async function decide(action,ownerDevice){yes.disabled=no.disabled=true;$("#adminStatus").textContent="处理中 / Saving…";try{await api(action,{id:id,ownerDevice:!!ownerDevice});adminSnapshot="";await loadAdmin();await refresh(true);$("#adminStatus").textContent="已处理 / Updated"}catch(e){$("#adminStatus").textContent=e.message;yes.disabled=no.disabled=false}}
+ yes.onclick=function(){decide(approveAction)};no.onclick=function(){decide(rejectAction)};buttons.appendChild(yes);
+ if(approveAction==="approve_device"){var mine=el("button","btn","我的管理设备 / My admin device");mine.onclick=function(){if(confirm("这是你自己的设备吗？设为管理设备后，可以审批其他设备和删除申请。 / Is this your own device? It will be able to approve devices and deletions."))decide(approveAction,true)};buttons.appendChild(mine)}
+ buttons.appendChild(no);card.appendChild(buttons);host.appendChild(card);
+ }
+ if(!r.devices.length)dev.appendChild(el("p","empty","没有待审批设备 / No pending devices"));
+ r.devices.forEach(function(d){row(dev,d.name,new Date(d.created_at).toLocaleString(),"approve_device","reject_device",d.id)});
+ if(!r.deletions.length)del.appendChild(el("p","empty","没有删除申请 / No deletion requests"));
+ r.deletions.forEach(function(d){row(del,d.summary,d.kind+" · "+d.requester+" · "+new Date(d.created_at).toLocaleString(),"approve_delete","reject_delete",d.id)});
+ }catch(e){$("#adminStatus").textContent=e.message}
+}
+$("#manageBtn").onclick=function(){openSheet("#adminSheet");adminSnapshot="";loadAdmin()};
+$("#checkApproval").onclick=checkAccess;
+$("#cancelDevice").onclick=async function(){try{await api("logout")}catch(e){}localStorage.removeItem("hc-auth");localStorage.removeItem("hc-cache");location.reload()};
+
+/* boot */
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});
+if(auth){
+ try{var cache=JSON.parse(localStorage.getItem("hc-cache")||"null");if(cache){S=cache.state;versions=cache.versions||{};lastFlat=flat(S);head();render()}}catch(e){}
+ $("#login").hidden=true;checkAccess();
+}else{$("#login").hidden=false}
+})();
+</script>
+</body></html>
