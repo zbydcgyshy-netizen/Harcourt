@@ -246,7 +246,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 .diary-pill{padding:3px 6px;border-radius:6px;background:var(--app-selected);color:var(--app-link);font-size:11px;font-weight:700;white-space:nowrap}.diary-pill.absent{background:#f9eae6;color:#963a2e}.diary-pill.pending{background:var(--app-amber-bg);color:var(--app-amber)}
 .diary-photo-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}.diary-photo-heading h2{margin-bottom:0}.diary-photo-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.diary-action{color:var(--app-link);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-height:44px;font-size:12px;font-weight:700;white-space:nowrap}.diary-action:disabled,.diary-entry:disabled{opacity:.56;cursor:default}.diary-state{margin:8px 2px;color:var(--muted);font-size:12px}.diary-error{color:var(--red)}
 .diary-thumbs{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}.diary-thumbs:empty{display:none}.diary-thumb{width:65px;height:55px;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--muted);font-size:11px}.diary-thumb img{width:100%;height:100%;object-fit:cover}
-#diaryTradeDialog,#diaryPhotoDialog{border:1px solid var(--line);border-radius:16px;color:var(--ink);background:var(--card);width:min(500px,calc(100% - 18px));max-height:calc(100dvh - 18px);margin:auto;padding:13px 13px calc(13px + env(safe-area-inset-bottom));overscroll-behavior:contain}#diaryTradeDialog::backdrop,#diaryPhotoDialog::backdrop{background:#112e2982}
+#diaryTradeDialog,#diaryPhotoDialog{border:1px solid var(--line);border-radius:16px;color:var(--ink);background:var(--card);width:min(500px,calc(100% - 18px));max-height:calc(100dvh - 50px);margin:auto;padding:13px 13px calc(13px + env(safe-area-inset-bottom));overscroll-behavior:contain}#diaryTradeDialog::backdrop,#diaryPhotoDialog::backdrop{background:#112e2982}
 .diary-sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}.diary-sheet-head h2{font-size:20px;margin:0;color:var(--ink)}.diary-sheet-head p{color:var(--muted);font-size:12px;white-space:pre-line}.diary-close{border:0;border-radius:8px;background:var(--bg);color:var(--ink);min-width:44px;min-height:44px;font-size:21px}
 .diary-fields{display:grid;gap:8px;margin-top:8px}.diary-fields section{border-top:1px solid var(--line);padding-top:7px}.diary-fields h3,.diary-fields label[for]{font-size:13px;font-weight:700}.diary-attendance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px}.diary-attendance button{min-height:44px;white-space:normal;padding:4px 2px}.diary-attendance button[aria-pressed=true]{background:var(--app-selected);border-color:var(--app-link)}.diary-attendance button.absent[aria-pressed=true]{color:#963a2e;background:#f9eae6;border-color:#e4c6bb}.diary-attendance button.pending[aria-pressed=true]{color:var(--app-amber);background:var(--app-amber-bg);border-color:#dcc794}
 .diary-fields textarea{display:block;width:100%;min-height:58px;resize:vertical;margin-top:4px;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}.diary-fields .visit-task{min-height:34px}.diary-fields .diary-state{margin:0}.diary-fields .primary{width:100%;min-height:44px}
@@ -278,7 +278,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 .issue-comment{padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:27px minmax(0,1fr);gap:7px}.issue-comment .avatar{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--app-selected);color:var(--app-link);font-size:12px;font-weight:700}
 .issue-comment .byline{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;font-size:12px}.issue-comment .byline small{color:var(--muted);font-size:11px}
 .issue-composer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end;margin-top:9px}.issue-reply-btn{min-height:44px;padding:4px 10px;font-size:12px}.issue-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.issue-dialog{width:min(500px,calc(100% - 18px));max-height:calc(100dvh - 18px);margin:auto;padding:13px 13px calc(13px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:15px;color:var(--ink);background:var(--card)}.issue-dialog::backdrop{background:#112e2982}
+.issue-dialog{width:min(500px,calc(100% - 18px));max-height:calc(100dvh - 50px);margin:auto;padding:13px 13px calc(13px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:15px;color:var(--ink);background:var(--card)}.issue-dialog::backdrop{background:#112e2982}
 .issue-form{display:grid;gap:8px;margin-top:8px}.issue-form .visit-task{display:flex}
 @media(max-width:760px){.app-mobile-nav{grid-template-columns:repeat(4,minmax(0,1fr))}.app-mobile-nav button{font-size:11px;white-space:nowrap}.app-mobile-nav small{font-size:9px}.issue-dialog{margin:auto auto 6px}}
 </style>
@@ -502,7 +502,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 
 <!-- photos and room groups -->
 <div class="sheet" id="pSheet"><div class="panel simplePhotos">
-<div class="photoHeader"><button class="photoBack" data-close aria-label="返回 / Back">‹</button><div><p id="photoTrade">PLASTER</p><h3 id="pTitle">现场照片</h3></div><button id="roomMore" aria-label="房间更多操作 / More room actions" aria-expanded="false">⋯</button></div>
+<div class="photoHeader"><button class="photoBack" type="button" data-close aria-label="关闭 / Close">×</button><div><p id="photoTrade">PLASTER</p><h3 id="pTitle">现场照片</h3></div><button id="roomMore" aria-label="房间更多操作 / More room actions" aria-expanded="false">⋯</button></div>
 <div id="roomMenu" hidden><button id="renameRoom">房间改名 <small>Rename room</small></button><button id="deleteRoom">申请删除房间 <small>Request deletion</small></button></div>
 <div class="roomPicker"><label><span>房间 <small>Room</small></span><select id="roomSelect" aria-label="选择房间 / Select room"></select></label><button id="showAddRoom" aria-label="新增自定义房间 / Add custom room" aria-expanded="false">＋</button></div>
 <div id="addRoomForm" class="addjob" hidden><input id="newRoomName" list="roomNames" maxlength="100" placeholder="房间名称 / Room name"><button id="addRoom">添加<br><small>Add</small></button></div><datalist id="roomNames"></datalist>
@@ -973,7 +973,37 @@ $("#scheduleVisit").onclick=function(){openVisit(null,zoom==="day"?iso(cur):site
 /* ---------- sheets ---------- */
 function openSheet(id){$(id).classList.add("on")}
 function closeSheet(id){$(id).classList.remove("on")}
-document.querySelectorAll(".sheet").forEach(function(s){s.addEventListener("click",function(e){if(e.target===s||e.target.hasAttribute("data-close"))s.classList.remove("on")})});
+function dismissOnBackdrop(overlay,isBackdrop,dismiss){
+  var startedOutside=false;
+  overlay.addEventListener("pointerdown",function(e){startedOutside=e.isPrimary&&e.button===0&&isBackdrop(e)});
+  overlay.addEventListener("pointercancel",function(){startedOutside=false});
+  overlay.addEventListener("click",function(e){
+    var shouldDismiss=startedOutside&&isBackdrop(e);
+    startedOutside=false;
+    if(shouldDismiss)dismiss();
+  });
+}
+document.querySelectorAll(".sheet").forEach(function(sheet){
+  function dismiss(){
+    if(sheet.id==="pSheet")flushRoomNote();
+    sheet.classList.remove("on");
+  }
+  dismissOnBackdrop(sheet,function(e){return e.target===sheet},dismiss);
+  sheet.addEventListener("click",function(e){if(e.target.closest("[data-close]"))dismiss()});
+});
+[
+  ["#diaryTradeDialog","#diaryCloseTrade"],
+  ["#diaryPhotoDialog","#diaryPhotoClose"],
+  ["#issueEditor","#issueCloseEditor"],
+  ["#issueResolveDialog","#issueCloseResolve"]
+].forEach(function(pair){
+  var dialog=$(pair[0]), closeButton=$(pair[1]);
+  dismissOnBackdrop(dialog,function(e){
+    if(!dialog.open||e.target!==dialog)return false;
+    var rect=dialog.getBoundingClientRect();
+    return e.clientX<rect.left||e.clientX>=rect.right||e.clientY<rect.top||e.clientY>=rect.bottom;
+  },function(){closeButton.click()});
+});
 
 /* visit */
 var editV=null;
@@ -1164,7 +1194,6 @@ $("#editPhotoNote").onclick=async function(){
 };
 (function(){var sx=0;$("#viewer").addEventListener("touchstart",function(e){sx=e.touches[0].clientX},{passive:true});$("#viewer").addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-sx;if(dx<-50)$("#vNext").click();if(dx>50)$("#vPrev").click()},{passive:true})})();
 function drawRoomSuggestions(){var list=$("#roomNames");list.textContent="";var names=new Set(ROOM_NAMES);S.contractors.forEach(function(c){c.jobs.forEach(function(j){(j.rooms||[]).forEach(function(r){names.add(r.name)})})});names.forEach(function(n){var o=el("option");o.value=n;list.appendChild(o)})}
-$("#pSheet").addEventListener("click",function(e){if(e.target.hasAttribute("data-close"))flushRoomNote()});
 function buildExportEntries(contractor,onlyJob){
  var entries=[],onlyOpen=$("#exportOpenOnly").checked,includeAfter=$("#exportAfter").checked;
  contractor.jobs.filter(function(j){return(!onlyJob||j.id===onlyJob)&&(!onlyOpen||!j.done)}).forEach(function(j){
