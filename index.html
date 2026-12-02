@@ -298,6 +298,12 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <style>
 .job button.txt{border:0;background:none;text-align:left;padding:4px 0;min-height:44px;color:var(--ink);cursor:pointer}
 .job button.txt:focus-visible{outline:2px solid var(--app-link);outline-offset:2px}
+.job .job-grip{flex:0 0 40px;min-height:44px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.job .job-grip:disabled{opacity:.35;cursor:default}
+.job.dragging{opacity:.6}
+.job.dragging .job-grip{cursor:grabbing}
+.job.drop-before{box-shadow:0 -3px var(--app-link)}
+.job.drop-after{box-shadow:0 3px var(--app-link)}
 .job .job-edit{min-height:44px;padding:4px 3px;border:0;background:none;color:var(--app-link);font-size:15px}
 </style>
 </head>
@@ -740,7 +746,7 @@ async function syncDevice(){
 
 function flat(s){
  var out={};
- s.contractors.forEach(function(c){out[c.id]={id:c.id,kind:"contractor",parent_id:null,data:{name:c.name,who:"",phone:c.phone||"",color:c.color}};c.jobs.forEach(function(j){out[j.id]={id:j.id,kind:"job",parent_id:c.id,data:{text:j.text,done:!!j.done}};(j.rooms||[]).forEach(function(r){out[r.id]={id:r.id,kind:"room",parent_id:j.id,data:{name:r.name,note:r.note||"",done:!!r.done}}})})});
+ s.contractors.forEach(function(c){out[c.id]={id:c.id,kind:"contractor",parent_id:null,data:{name:c.name,who:"",phone:c.phone||"",color:c.color}};c.jobs.forEach(function(j){out[j.id]={id:j.id,kind:"job",parent_id:c.id,data:{text:j.text,done:!!j.done}};if(Number.isSafeInteger(j.position))out[j.id].data.position=j.position;(j.rooms||[]).forEach(function(r){out[r.id]={id:r.id,kind:"room",parent_id:j.id,data:{name:r.name,note:r.note||"",done:!!r.done}}})})});
   s.visits.forEach(function(v){out[v.id]={id:v.id,kind:"visit",parent_id:v.cid,data:{cid:v.cid,date:v.date,start:v.start||"",end:v.end||"",note:v.note||"",jobIds:v.jobIds||[],pending:!!v.pending}}});return out;
 }
 function stateFrom(records){
@@ -748,6 +754,9 @@ function stateFrom(records){
  var cs=records.filter(function(r){return r.kind==="contractor"}).map(function(r){return Object.assign({id:r.id,jobs:[]},r.data)}),by={};
  cs.forEach(function(c){by[c.id]=c});
  records.filter(function(r){return r.kind==="job"}).forEach(function(r){if(by[r.parent_id])by[r.parent_id].jobs.push(Object.assign({id:r.id,rooms:records.filter(function(x){return x.kind==="room"&&x.parent_id===r.id}).map(function(x){return Object.assign({id:x.id},x.data)}),photos:records.filter(function(p){return p.kind==="photo"&&p.parent_id===r.id}).map(function(p){return p.id})},r.data))});
+ cs.forEach(function(c){c.jobs.sort(function(a,b){
+  return (Number.isSafeInteger(a.position)?a.position:Number.MAX_SAFE_INTEGER)-(Number.isSafeInteger(b.position)?b.position:Number.MAX_SAFE_INTEGER);
+ })});
  return{project:"Harcourt · 17–19 Harcourt St",contractors:cs,visits:records.filter(function(r){return r.kind==="visit"&&by[r.parent_id]}).map(function(r){return Object.assign({id:r.id},r.data)})};
 }
 function persist(){localStorage.setItem("hc-queue",JSON.stringify(queue));localStorage.setItem("hc-cache",JSON.stringify({owner:auth?.token,state:S,versions:versions,photoMeta:photoMeta,events:events}));}
@@ -1037,9 +1046,84 @@ $("#vDel").onclick=function(){if(editV)requestDelete(editV.id).then(function(){c
 function renderContractors(){var g=$("#clist");g.textContent="";S.contractors.forEach(function(c){var b=el("button","ccard");b.style.borderLeftColor=c.color;b.appendChild(el("b",null,c.name));
   var open=c.jobs.filter(function(j){return!j.done}).length,ph=c.jobs.reduce(function(s,j){return s+j.photos.length},0);b.appendChild(el("div","cnt",open+" 未完成 / Open · "+c.jobs.length+" 总计 / Total"+(ph?" · 📷 "+ph:"")));b.onclick=function(){openContractor(c.id)};g.appendChild(b)})}
 
-var curC=null;
+var curC=null,cancelTaskDrag=null;
+function moveTaskRow(trade,job,row,before){
+  if(curC!==trade||!row.isConnected||row.nextElementSibling===before||row===before)return;
+  var list=row.parentElement;
+  list.insertBefore(row,before);
+  var jobsById=new Map(trade.jobs.map(function(task){return [task.id,task]}));
+  var group=Array.from(list.children).filter(function(item){return item.dataset.jobId}).map(function(item){return jobsById.get(item.dataset.jobId)});
+  var index=0;
+  trade.jobs=trade.jobs.map(function(task){return task.done===job.done?group[index++]:task});
+  trade.jobs.forEach(function(task,position){task.position=position});
+  save();
+  row.querySelector(".job-grip").focus({preventScroll:true});
+  toast("任务顺序已保存 / Task order saved");
+}
+function taskGrip(trade,job,row,disabled){
+  var grip=el("button","job-grip","⠿");
+  grip.type="button";grip.disabled=disabled;
+  grip.title="拖动排序 / Drag to reorder";
+  grip.setAttribute("aria-label","调整任务顺序，可上下拖动或使用方向键 / Reorder with drag or arrow keys: "+job.text);
+  grip.onkeydown=function(e){
+    if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;
+    e.preventDefault();e.stopPropagation();
+    var sibling=e.key==="ArrowUp"?row.previousElementSibling:row.nextElementSibling;
+    if(sibling?.dataset.jobId)moveTaskRow(trade,job,row,e.key==="ArrowUp"?sibling:sibling.nextElementSibling);
+  };
+  grip.onpointerdown=function(e){
+    if(!e.isPrimary||e.button!==0||cancelTaskDrag)return;
+    var list=row.parentElement,panel=row.closest(".panel"),pointer=e.pointerId,start=e.clientY,y=start;
+    var rows=Array.from(list.children).filter(function(item){return item.dataset.jobId});
+    var oldIndex=rows.indexOf(row),end=rows.at(-1).nextElementSibling;
+    rows.splice(oldIndex,1);
+    var target=null,before=null,moved=false,frame=0;
+    grip.setPointerCapture(pointer);
+    function update(autoScroll){
+      cancelAnimationFrame(frame);
+      if(!row.isConnected||!row.closest(".sheet.on")){finish(false);return}
+      var rect=panel.getBoundingClientRect(),margin=48;
+      var speed=y<rect.top+margin?-Math.min(14,(rect.top+margin-y)/3):y>rect.bottom-margin?Math.min(14,(y-rect.bottom+margin)/3):0;
+      var scrollTop=panel.scrollTop;
+      if(autoScroll&&speed)panel.scrollTop+=speed;
+      var index=rows.findIndex(function(item){var r=item.getBoundingClientRect();return y<r.top+r.height/2});
+      if(index<0)index=rows.length;
+      if(target)target.classList.remove("drop-before","drop-after");
+      target=null;
+      if(index!==oldIndex){
+        target=rows[index]||rows.at(-1);
+        target.classList.add(index<rows.length?"drop-before":"drop-after");
+      }
+      before=rows[index]||end;
+      if(panel.scrollTop!==scrollTop)frame=requestAnimationFrame(function(){update(true)});
+    }
+    function finish(commit){
+      cancelAnimationFrame(frame);
+      grip.onpointermove=grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=null;
+      cancelTaskDrag=null;
+      if(grip.hasPointerCapture(pointer))grip.releasePointerCapture(pointer);
+      row.classList.remove("dragging");
+      if(target)target.classList.remove("drop-before","drop-after");
+      if(commit&&target&&row.closest(".sheet.on"))moveTaskRow(trade,job,row,before);
+    }
+    cancelTaskDrag=function(){finish(false)};
+    grip.onpointermove=function(ev){
+      if(ev.pointerId!==pointer)return;
+      y=ev.clientY;
+      if(!moved&&Math.abs(y-start)>5){moved=true;row.classList.add("dragging")}
+      if(moved)update(true);
+    };
+    grip.onpointerup=function(ev){
+      if(ev.pointerId!==pointer)return;
+      if(moved){y=ev.clientY;update(false)}
+      finish(true);
+    };
+    grip.onpointercancel=grip.onlostpointercapture=cancelTaskDrag;
+  };
+  return grip;
+}
 function openContractor(id){curC=C(id);if(!curC)return;drawContractor();openSheet("#cSheet")}
-function drawContractor(){var c=curC;$("#cName").textContent=c.name;$("#cDot").style.background=c.color;
+function drawContractor(){if(cancelTaskDrag)cancelTaskDrag();var c=curC;$("#cName").textContent=c.name;$("#cDot").style.background=c.color;
   var m=$("#cMeta");m.textContent="";
   if(c.phone){var a=el("a",null,"📞 "+c.phone);a.href="tel:"+c.phone.replace(/[^\d+]/g,"");m.appendChild(a)}
   var e=el("button",null,"编辑 / Edit");e.onclick=function(){openEdit(c)};m.appendChild(e);
@@ -1047,8 +1131,9 @@ function drawContractor(){var c=curC;$("#cName").textContent=c.name;$("#cDot").s
   var up=S.visits.filter(function(v){return v.cid===c.id&&v.date>=todayIso}).sort(function(a,b){return a.date.localeCompare(b.date)}).slice(0,3);
   $("#cUp").textContent=up.length?"接下来 / Next: "+up.map(function(v){var d=parse(v.date);return(d.getMonth()+1)+"/"+d.getDate()+" "+tlabel(v)}).join("，"):"暂无后续安排 / No upcoming visits";
   var box=$("#jobs"),oldCompleted=box.querySelector("details[open]");box.textContent="";if(!c.jobs.length)box.appendChild(el("p","empty","暂无工作 / No tasks yet"));
-  var completed=completedJobs(c.jobs.filter(function(j){return j.done}).length);completed.open=!!oldCompleted&&oldCompleted.dataset.trade===c.id;completed.dataset.trade=c.id;
-  c.jobs.forEach(function(j){var r=el("div","job"+(j.done?" done":""));var cb=el("input");cb.type="checkbox";cb.checked=j.done;cb.setAttribute("aria-label",j.text);cb.onchange=function(){j.done=cb.checked;save();drawContractor();render()};
+  var doneCount=c.jobs.filter(function(j){return j.done}).length;
+  var completed=completedJobs(doneCount);completed.open=!!oldCompleted&&oldCompleted.dataset.trade===c.id;completed.dataset.trade=c.id;
+  c.jobs.forEach(function(j){var r=el("div","job"+(j.done?" done":""));r.dataset.jobId=j.id;var cb=el("input");cb.type="checkbox";cb.checked=j.done;cb.setAttribute("aria-label",j.text);cb.onchange=function(){j.done=cb.checked;save();drawContractor();render()};
     var t=el("button","txt",j.text);t.type="button";t.onclick=function(){openPhotos(j)};
     var edit=el("button","job-edit","✎");edit.type="button";edit.setAttribute("aria-label","编辑任务名称 / Edit task name");
     edit.onclick=function(){
@@ -1060,7 +1145,8 @@ function drawContractor(){var c=curC;$("#cName").textContent=c.name;$("#cDot").s
     };
     var p=el("button","pbtn","📷 "+(j.photos.length||"＋"));p.onclick=function(){openPhotos(j)};
     var rm=el("button","rm","×");rm.setAttribute("aria-label","申请删除 / Request deletion");rm.onclick=function(){requestDelete(j.id)};
-    r.append(cb,t,edit,p,rm);(j.done?completed:box).appendChild(r)});
+    var grip=taskGrip(c,j,r,(j.done?doneCount:c.jobs.length-doneCount)<2);
+    r.append(grip,cb,t,edit,p,rm);(j.done?completed:box).appendChild(r)});
   if(completed.childElementCount>1)box.appendChild(completed);
 }
 function addJob(){var i=$("#newJob"),v=i.value.trim();if(!v||!curC)return;curC.jobs.push({id:uid(),text:v,done:false,photos:[]});i.value="";save();drawContractor();renderContractors()}
