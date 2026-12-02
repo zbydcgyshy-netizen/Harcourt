@@ -310,7 +310,29 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 .contact-card ol{margin-top:8px;padding-inline-start:24px}
 .contact-card li{padding:3px 0;overflow-wrap:anywhere}
 .contact-card .diary-action{flex:none}
-@media(max-width:760px){.app-mobile-nav #mobileContact{padding-inline:1px}}
+#materialSheet [hidden]{display:none!important}
+#materialsBoard{max-width:840px;margin:0 auto;padding-bottom:14px}
+#materialList{display:grid;gap:8px;margin-top:10px}
+.material-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%;min-height:58px}
+.material-item strong,.material-item small{display:block;overflow-wrap:anywhere;white-space:pre-wrap}
+.material-item small{color:var(--muted);margin-top:4px}
+.material-fields{display:grid;gap:10px}
+.material-fields label{display:grid;gap:3px;font-size:14px}
+.material-fields input,.material-fields textarea,.material-fields select,#materialCopyText{width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+#materialInfo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;margin-bottom:12px}
+#materialInfo dt{color:var(--muted);font-size:13px}
+#materialInfo dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.material-actions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#materialCopyText{margin-bottom:8px}
+#materialPhotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px}
+#materialPhotos figure{margin:0}
+#materialPhotos a{display:block;min-height:36px;font-size:12px;color:var(--app-link)}
+#materialPhotos button{display:block;width:100%;border:0;background:none;padding:0}
+#materialPhotos img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+@media(max-width:760px){
+  .app-mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:3px}
+  .app-mobile-nav button{padding-inline:1px}
+}
 .ready-tools{display:flex;justify-content:flex-end;margin:0 0 8px}
 #copyReady{min-height:42px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--app-selected);color:var(--app-link);font-size:13px;font-weight:700}
 #copyReady:disabled{opacity:.55;cursor:default}
@@ -344,7 +366,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <main id="siteBoard">
   <section class="app-hero" aria-labelledby="appScheduleTitle">
     <div><p id="appToday"></p><h2 id="appScheduleTitle">工地排班 / Schedule</h2><p id="appVisitCount"></p></div>
-    <div class="app-hero-actions"><button class="btn pri schedule-add" id="scheduleVisit" type="button" disabled>＋ 安排进场 <small>Schedule visit</small></button><button class="diary-entry" id="diaryOpen" type="button" disabled>工地日志 <small>Site Diary</small></button><button class="diary-entry" id="issuesOpen" type="button" disabled>现场问题 <small>Issues</small></button><button class="diary-entry" id="contactOpen" type="button" disabled>待联系 <b class="contact-count" id="contactCount" hidden></b><small>Contact trades</small></button></div>
+    <div class="app-hero-actions"><button class="btn pri schedule-add" id="scheduleVisit" type="button" disabled>＋ 安排进场 <small>Schedule visit</small></button><button class="diary-entry" id="diaryOpen" type="button" disabled>工地日志 <small>Site Diary</small></button><button class="diary-entry" id="issuesOpen" type="button" disabled>现场问题 <small>Issues</small></button><button class="diary-entry" id="contactOpen" type="button" disabled>待联系 <b class="contact-count" id="contactCount" hidden></b><small>Contact trades</small></button><button class="diary-entry" id="materialsOpen" type="button" disabled>订材料 <small>Materials</small></button></div>
   </section>
   <div class="app-board">
     <section class="app-calendar-column" aria-label="排班 / Schedule">
@@ -497,6 +519,11 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
   <section class="app-hero"><div><h2 id="contactTitle">待联系进场 / Contact trades</h2><p id="contactSummary" role="status"></p></div></section>
   <div id="contactList"></div>
 </main>
+<main id="materialsBoard" aria-labelledby="materialsTitle" hidden>
+  <nav class="issue-navigation" aria-label="订材料导航 / Materials navigation"><button class="issue-back" id="materialsHome" type="button">‹ 返回首页 / Home</button></nav>
+  <section class="app-hero"><h2 id="materialsTitle">订材料 / Materials</h2><button class="btn pri schedule-add" id="materialNew" type="button">＋ 添加材料 <small>Add item</small></button></section>
+  <div id="materialList"></div>
+</main>
 <p class="foot"><button class="icon" id="exportData">导出记录 / Export records</button></p>
 <nav class="app-mobile-nav" aria-label="工地导航 / Site navigation">
   <button type="button" id="mobileSchedule" aria-pressed="true">排班 <small>Schedule</small></button>
@@ -504,7 +531,31 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
   <button type="button" id="mobileTrades">工种 <small>Trades</small></button>
   <button type="button" id="mobileIssues" aria-pressed="false" disabled>现场问题 <small>Issues</small></button>
   <button type="button" id="mobileContact" aria-pressed="false" disabled>待联系 <b class="contact-count" id="mobileContactCount" hidden></b><small>Contact</small></button>
+  <button type="button" id="mobileMaterials" aria-pressed="false" disabled>订材料 <small>Materials</small></button>
 </nav>
+
+<div class="sheet" id="materialSheet"><div class="panel">
+  <div class="ph"><h3 id="materialSheetTitle"></h3><button class="x" type="button" data-close aria-label="关闭 / Close">×</button></div>
+  <form id="materialForm" class="material-fields" hidden>
+    <label>位置 / Location<input id="materialLocation" required maxlength="160" placeholder="例如：二楼浴室 / e.g. Upstairs bathroom"></label>
+    <label>要订的材料 / What to order<textarea id="materialItem" required maxlength="2000" rows="3"></textarea></label>
+    <label>谁来订 / Ordered by<select id="materialAssignee" required><option value="">请选择 / Select</option><option value="Dave">Dave</option><option value="Office">Office</option></select></label>
+    <button class="btn pri" type="submit">保存并添加照片 / Save &amp; add photos</button>
+  </form>
+  <section id="materialDetail" hidden>
+    <dl id="materialInfo"><dt>位置 / Location</dt><dd id="materialPlace"></dd><dt>材料 / Material</dt><dd id="materialDescription"></dd><dt>负责订购 / Ordered by</dt><dd id="materialOwner"></dd></dl>
+    <div class="material-actions">
+      <button class="diary-action" id="materialCopy" type="button">复制 / Copy details</button>
+      <button class="diary-action" id="materialCameraButton" type="button">拍照 / Take photo</button>
+      <button class="diary-action" id="materialLibraryButton" type="button">上传照片 / Add photos</button>
+    </div>
+    <textarea readonly id="materialCopyText" rows="5" hidden aria-label="订购详情，可手动复制 / Order details for manual copy"></textarea>
+    <p class="issue-notice" id="materialNotice" role="status"></p>
+    <div id="materialPhotos" aria-label="材料照片 / Material photos"></div>
+    <input id="materialCamera" type="file" accept="image/*" capture="environment" hidden>
+    <input id="materialLibrary" type="file" accept="image/*" multiple hidden>
+  </section>
+</div></div>
 
 <!-- visit sheet -->
 <div class="sheet" id="vSheet"><div class="panel">
@@ -605,7 +656,7 @@ async function cloud(action,extra){
  finally{clearTimeout(timer)}
 }
 function enableOfflinePages(){
- $("#mobileContact").disabled=$("#contactOpen").disabled=$("#mobileIssues").disabled=$("#issuesOpen").disabled=$("#mobileDiary").disabled=$("#diaryOpen").disabled=false;
+ $("#mobileMaterials").disabled=$("#materialsOpen").disabled=$("#mobileContact").disabled=$("#contactOpen").disabled=$("#mobileIssues").disabled=$("#issuesOpen").disabled=$("#mobileDiary").disabled=$("#diaryOpen").disabled=false;
 }
 const diaryEmpty=()=>({trades:[],photos:[],saved:null});
 const issuesEmpty=()=>({issues:[],totals:{open:0,working:0,resolved:0},people:[],more:false});
@@ -784,6 +835,9 @@ async function syncDevice(){
 function flat(s){
  var out={};
  s.contractors.forEach(function(c){out[c.id]={id:c.id,kind:"contractor",parent_id:null,data:{name:c.name,who:"",phone:c.phone||"",color:c.color}};c.jobs.forEach(function(j){out[j.id]={id:j.id,kind:"job",parent_id:c.id,data:{text:j.text,done:!!j.done}};if(Number.isSafeInteger(j.position))out[j.id].data.position=j.position;if(!j.done&&j.ready===true)out[j.id].data.ready=true;(j.rooms||[]).forEach(function(r){out[r.id]={id:r.id,kind:"room",parent_id:j.id,data:{name:r.name,note:r.note||"",done:!!r.done}}})})});
+  (s.materials||[]).forEach(function(row){
+    out[row.id]={id:row.id,kind:"material",parent_id:null,data:{location:row.location,item:row.item,assignee:row.assignee,created_at:row.created_at}};
+  });
   s.visits.forEach(function(v){out[v.id]={id:v.id,kind:"visit",parent_id:v.cid,data:{cid:v.cid,date:v.date,start:v.start||"",end:v.end||"",note:v.note||"",jobIds:v.jobIds||[],pending:!!v.pending}}});return out;
 }
 function stateFrom(records){
@@ -794,7 +848,7 @@ function stateFrom(records){
  cs.forEach(function(c){c.jobs.sort(function(a,b){
   return (Number.isSafeInteger(a.position)?a.position:Number.MAX_SAFE_INTEGER)-(Number.isSafeInteger(b.position)?b.position:Number.MAX_SAFE_INTEGER);
  })});
- return{project:"Harcourt · 17–19 Harcourt St",contractors:cs,visits:records.filter(function(r){return r.kind==="visit"&&by[r.parent_id]}).map(function(r){return Object.assign({id:r.id},r.data)})};
+ return{project:"Harcourt · 17–19 Harcourt St",contractors:cs,materials:records.filter(function(r){return r.kind==="material"}).map(function(r){return {...r.data,id:r.id}}),visits:records.filter(function(r){return r.kind==="visit"&&by[r.parent_id]}).map(function(r){return Object.assign({id:r.id},r.data)})};
 }
 function persist(){localStorage.setItem("hc-queue",JSON.stringify(queue));localStorage.setItem("hc-cache",JSON.stringify({owner:auth?.token,state:S,versions:versions,photoMeta:photoMeta,events:events}));}
 function save(){
@@ -803,8 +857,8 @@ function save(){
  Object.keys(lastFlat).forEach(function(id){if(!now[id])ops.push(Object.assign({},lastFlat[id],{deleted:true}))});
  if(!ops.length){persist();return}
  var added=ops.find(function(o){return !lastFlat[o.id]&&!o.deleted}),c=added&&(added.kind==="contractor"?added.data:C(added.parent_id));
- var title=added?({job:"新增工作 / New task",visit:"新增进场安排 / New visit",contractor:"新增工种 / New contractor"}[added.kind]||"工地更新 / Site update"):"工地更新 / Site update";
- var body=added?(added.kind==="job"?((c?c.name+" · ":"")+added.data.text):added.kind==="visit"?((c?c.name+" · ":"")+added.data.date+" "+tlabel(added.data)):added.data.name):ops.length+" item(s) updated";
+ var title=added?({job:"新增工作 / New task",visit:"新增进场安排 / New visit",contractor:"新增工种 / New contractor",material:"新增材料订购 / New material order"}[added.kind]||"工地更新 / Site update"):"工地更新 / Site update";
+ var body=added?.kind==="material"?added.data.assignee:added?(added.kind==="job"?((c?c.name+" · ":"")+added.data.text):added.kind==="visit"?((c?c.name+" · ":"")+added.data.date+" "+tlabel(added.data)):added.data.name):ops.length+" item(s) updated";
  generation++;queue.push({requestId:crypto.randomUUID(),ops:ops,title:title,body:body});
  lastFlat=now;
  try{persist()}catch(e){halted=true;showProblem("本机空间不足，修改尚未同步 / Local storage full. Export your changes.");return}
@@ -915,13 +969,14 @@ function render(){
   document.querySelectorAll("#zoom button").forEach(function(b){var active=b.dataset.z===zoom;b.classList.toggle("on",active);b.setAttribute("aria-pressed",String(active))});
   $("#monthBtn").setAttribute("aria-pressed",String(zoom==="month"));
   $("#scheduleVisit").disabled=false;
-  $("#mobileContact").disabled=$("#contactOpen").disabled=$("#mobileIssues").disabled=$("#issuesOpen").disabled=$("#mobileDiary").disabled=$("#diaryOpen").disabled=!approved;
+  $("#mobileMaterials").disabled=$("#materialsOpen").disabled=$("#mobileContact").disabled=$("#contactOpen").disabled=$("#mobileIssues").disabled=$("#issuesOpen").disabled=$("#mobileDiary").disabled=$("#diaryOpen").disabled=!approved;
   $("#appToday").textContent=calendarDateLabel(parse(todayIso));
   var todayCount=visitsOn(todayIso).length;
   $("#appVisitCount").textContent="今天 "+todayCount+" 项进场 · "+todayCount+" today";
   renderWeekStrip();
   renderPendingVisits();
   renderContactQueue();
+  if(!$("#materialsBoard").hidden)renderMaterials();
   if(zoom==="week")renderWeek(cal);else if(zoom==="month")renderMonth(cal);else renderDay(cal);
   renderContractors();
   if(diaryVisible()&&diaryData&&!diaryBusy&&!$("#diaryTradeDialog").open)renderDiary();
@@ -1767,8 +1822,9 @@ function showHarcourtPage(page){
   $("#diaryBoard").hidden=page!=="diary";
   $("#issueBoard").hidden=page!=="issues";
   $("#contactBoard").hidden=page!=="contact";
+  $("#materialsBoard").hidden=page!=="materials";
   $("#exportData").parentElement.hidden=page!=="schedule";
-  [["Schedule","schedule"],["Diary","diary"],["Issues","issues"],["Contact","contact"]].forEach(function(item){
+  [["Schedule","schedule"],["Diary","diary"],["Issues","issues"],["Contact","contact"],["Materials","materials"]].forEach(function(item){
     $("#mobile"+item[0]).setAttribute("aria-pressed",String(page===item[1]));
   });
   window.scrollTo(0,0);return true;
@@ -1778,6 +1834,10 @@ $("#contactOpen").onclick=$("#mobileContact").onclick=function(){
   if(showHarcourtPage("contact"))renderContactQueue();
 };
 $("#contactHome").onclick=function(){showHarcourtPage("schedule")};
+$("#materialsOpen").onclick=$("#mobileMaterials").onclick=function(){
+  if(approved&&S&&showHarcourtPage("materials"))renderMaterials();
+};
+$("#materialsHome").onclick=function(){showHarcourtPage("schedule")};
 function openIssues(){
   if(!approved||!S){toast("请先登录并同步 / Sign in and sync first");return}
   if(!showHarcourtPage("issues"))return;
@@ -2076,6 +2136,119 @@ $("#issueUploadRetry").onclick=uploadIssuePhotos;
   if(!issueBusy&&$("#issueEditor").open){addIssuePhotoFiles(Array.from(this.files||[]),issueNewPhotoDraft,null);renderIssuePhotoStaging()}
   this.value="";
 }});
+
+/* material orders */
+var materialId=null,materialPhotoBusy=false,materialPhotoRender=0;
+function currentMaterial(){return (S?.materials||[]).find(function(row){return row.id===materialId})}
+function renderMaterials(){
+  var list=$("#materialList");
+  var rows=(S.materials||[]).slice().sort(function(a,b){return b.created_at.localeCompare(a.created_at)});
+  list.replaceChildren();
+  if(!rows.length)list.appendChild(el("p","issue-panel empty","暂无订购记录 / No material orders yet"));
+  rows.forEach(function(row){
+    var button=el("button","material-item"),text=el("span");
+    button.type="button";
+    text.append(el("strong",null,row.item),el("small",null,row.location));
+    button.append(text,el("span","issue-pill",row.assignee));
+    button.onclick=function(){materialId=row.id;openMaterial()};
+    list.appendChild(button);
+  });
+  if($("#materialSheet").classList.contains("on")&&currentMaterial())renderMaterialPhotos();
+}
+function openMaterial(){
+  var row=currentMaterial();
+  if(!row)return;
+  $("#materialForm").hidden=true;$("#materialDetail").hidden=false;
+  $("#materialSheetTitle").textContent="材料订购 / Material order";
+  $("#materialPlace").textContent=row.location;
+  $("#materialDescription").textContent=row.item;
+  $("#materialOwner").textContent=row.assignee;
+  $("#materialCopyText").hidden=true;$("#materialCopyText").value="";
+  $("#materialNotice").textContent="";
+  openSheet("#materialSheet");renderMaterialPhotos();
+}
+$("#materialNew").onclick=function(){
+  materialId=null;
+  $("#materialForm").reset();$("#materialForm").hidden=false;$("#materialDetail").hidden=true;
+  $("#materialSheetTitle").textContent="添加材料 / Add material";
+  openSheet("#materialSheet");$("#materialLocation").focus();
+};
+$("#materialForm").onsubmit=function(e){
+  e.preventDefault();
+  if(!S||!approved||$("#materialForm").hidden)return;
+  var location=$("#materialLocation").value.trim(),item=$("#materialItem").value.trim(),assignee=$("#materialAssignee").value;
+  if(!location||!item||!["Dave","Office"].includes(assignee)){
+    toast("请填写位置、材料和负责人 / Enter location, material and who will order");return;
+  }
+  var row={id:crypto.randomUUID(),location:location,item:item,assignee:assignee,created_at:new Date().toISOString()};
+  (S.materials ||= []).push(row);
+  materialId=row.id;save();openMaterial();renderMaterials();
+};
+$("#materialCopy").onclick=async function(){
+  var row=currentMaterial();
+  if(!row)return;
+  var message=["Harcourt – Material order","Location: "+row.location,"Material: "+row.item,"Ordered by: "+row.assignee].join("\n");
+  try{
+    await navigator.clipboard.writeText(message);
+    toast("已复制订购详情 / Order copied");
+  }catch(e){
+    if(materialId!==row.id||!$("#materialSheet").classList.contains("on"))return;
+    var field=$("#materialCopyText");
+    field.hidden=false;field.value=message;field.focus();field.select();
+    $("#materialNotice").textContent="请手动复制上面的文字 / Select and copy the text above";
+  }
+};
+async function renderMaterialPhotos(){
+  var row=currentMaterial(),request=++materialPhotoRender,box=$("#materialPhotos");
+  if(!row)return;
+  box.replaceChildren();
+  var saved=Object.values(photoMeta).filter(function(photo){return photo.parent_id===row.id}).map(function(photo){return photo.id});
+  var pending=(await pendingLocal()).filter(function(op){return op.action==="task_photo"&&op.args.jobId===row.id}).map(function(op){return op.args.id});
+  if(request!==materialPhotoRender||materialId!==row.id)return;
+  Array.from(new Set(saved.concat(pending))).forEach(function(id,index){
+    var figure=el("figure"),preview=el("button"),img=el("img"),link=el("a",null,"保存照片 / Save photo");
+    preview.type="button";preview.disabled=true;preview.appendChild(img);
+    img.alt="材料照片 / Material photo "+(index+1);
+    link.download="harcourt-material-"+id+".jpg";link.hidden=true;
+    figure.append(preview,link);box.appendChild(figure);
+    urlFor(id).then(function(url){
+      img.src=url;link.href=url;link.hidden=false;preview.disabled=false;
+      preview.onclick=function(){$("#diaryBigPhoto").src=url;$("#diaryPhotoDialog").showModal()};
+    }).catch(function(){
+      figure.replaceChildren(el("small",null,"照片尚未缓存 / Photo unavailable offline"));
+    });
+  });
+}
+$("#materialCameraButton").onclick=function(){$("#materialCamera").click()};
+$("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
+["#materialCamera","#materialLibrary"].forEach(function(id){
+  $(id).onchange=async function(){
+    var files=Array.from(this.files||[]),row=currentMaterial();this.value="";
+    if(!files.length||!row||materialPhotoBusy)return;
+    materialPhotoBusy=true;
+    $("#materialCameraButton").disabled=$("#materialLibraryButton").disabled=true;
+    var photos=[],error="";
+    try{
+      for(var file of files){
+        photos.push(operation("task_photo",{id:crypto.randomUUID(),jobId:row.id,label:"Material photo"},await shrink(file)));
+      }
+      await stageOperations(photos);
+      photos.forEach(function(photo){
+        photoMeta[photo.args.id]={id:photo.args.id,parent_id:row.id,updated_at:new Date().toISOString()};
+      });
+      try{persist()}catch(e){/* Photo files are already saved in the offline outbox. */}
+      syncDevice();
+    }catch(e){error=e.message}
+    finally{
+      materialPhotoBusy=false;
+      $("#materialCameraButton").disabled=$("#materialLibraryButton").disabled=false;
+      if(materialId===row.id){
+        $("#materialNotice").textContent=error||"照片已保存 / Photos saved: "+photos.length;
+        renderMaterialPhotos();
+      }
+    }
+  };
+});
 
 /* boot */
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});
