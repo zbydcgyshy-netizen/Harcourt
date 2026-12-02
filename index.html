@@ -540,11 +540,15 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
     <label>位置 / Location<input id="materialLocation" required maxlength="160" placeholder="例如：二楼浴室 / e.g. Upstairs bathroom"></label>
     <label>要订的材料 / What to order<textarea id="materialItem" required maxlength="2000" rows="3"></textarea></label>
     <label>谁来订 / Ordered by<select id="materialAssignee" required><option value="">请选择 / Select</option><option value="Dave">Dave</option><option value="Office">Office</option></select></label>
-    <button class="btn pri" type="submit">保存并添加照片 / Save &amp; add photos</button>
+    <div class="material-actions">
+      <button class="btn pri" id="materialSave" type="submit">保存 / Save</button>
+      <button class="diary-action" id="materialCancel" type="button">取消 / Cancel</button>
+    </div>
   </form>
   <section id="materialDetail" hidden>
     <dl id="materialInfo"><dt>位置 / Location</dt><dd id="materialPlace"></dd><dt>材料 / Material</dt><dd id="materialDescription"></dd><dt>负责订购 / Ordered by</dt><dd id="materialOwner"></dd></dl>
     <div class="material-actions">
+      <button class="diary-action" id="materialEdit" type="button">修改 / Edit</button>
       <button class="diary-action" id="materialCopy" type="button">复制 / Copy details</button>
       <button class="diary-action" id="materialCameraButton" type="button">拍照 / Take photo</button>
       <button class="diary-action" id="materialLibraryButton" type="button">上传照片 / Add photos</button>
@@ -2138,7 +2142,7 @@ $("#issueUploadRetry").onclick=uploadIssuePhotos;
 }});
 
 /* material orders */
-var materialId=null,materialPhotoBusy=false,materialPhotoRender=0;
+var materialId=null,materialDraft=null,materialPhotoBusy=false,materialPhotoRender=0;
 function currentMaterial(){return (S?.materials||[]).find(function(row){return row.id===materialId})}
 function renderMaterials(){
   var list=$("#materialList");
@@ -2153,26 +2157,46 @@ function renderMaterials(){
     button.onclick=function(){materialId=row.id;openMaterial()};
     list.appendChild(button);
   });
-  if($("#materialSheet").classList.contains("on")&&currentMaterial())renderMaterialPhotos();
+  if($("#materialSheet").classList.contains("on")&&!$("#materialDetail").hidden){
+    var row=currentMaterial();
+    if(row){renderMaterialInfo(row);renderMaterialPhotos()}
+    else closeSheet("#materialSheet");
+  }
 }
 function openMaterial(){
   var row=currentMaterial();
   if(!row)return;
+  materialDraft=null;
   $("#materialForm").hidden=true;$("#materialDetail").hidden=false;
   $("#materialSheetTitle").textContent="材料订购 / Material order";
+  $("#materialCopyText").hidden=true;$("#materialCopyText").value="";
+  $("#materialNotice").textContent="";renderMaterialInfo(row);
+  openSheet("#materialSheet");renderMaterialPhotos();
+}
+function renderMaterialInfo(row){
+  if($("#materialPlace").textContent!==row.location||$("#materialDescription").textContent!==row.item||$("#materialOwner").textContent!==row.assignee){
+    $("#materialCopyText").hidden=true;$("#materialCopyText").value="";
+    $("#materialNotice").textContent="";
+  }
   $("#materialPlace").textContent=row.location;
   $("#materialDescription").textContent=row.item;
   $("#materialOwner").textContent=row.assignee;
-  $("#materialCopyText").hidden=true;$("#materialCopyText").value="";
-  $("#materialNotice").textContent="";
-  openSheet("#materialSheet");renderMaterialPhotos();
 }
-$("#materialNew").onclick=function(){
-  materialId=null;
+function openMaterialForm(row){
+  materialId=row?.id||null;
+  materialDraft=row?{...row}:null;
   $("#materialForm").reset();$("#materialForm").hidden=false;$("#materialDetail").hidden=true;
-  $("#materialSheetTitle").textContent="添加材料 / Add material";
+  $("#materialLocation").value=row?.location||"";
+  $("#materialItem").value=row?.item||"";
+  $("#materialAssignee").value=row?.assignee||"";
+  $("#materialSheetTitle").textContent=row?"修改材料 / Edit material":"添加材料 / Add material";
+  $("#materialSave").textContent=row?"保存修改 / Save changes":"保存并添加照片 / Save & add photos";
+  $("#materialCopyText").hidden=true;$("#materialNotice").textContent="";
   openSheet("#materialSheet");$("#materialLocation").focus();
-};
+}
+$("#materialNew").onclick=function(){openMaterialForm(null)};
+$("#materialEdit").onclick=function(){var row=currentMaterial();if(row)openMaterialForm(row)};
+$("#materialCancel").onclick=function(){if(materialDraft&&currentMaterial())openMaterial();else closeSheet("#materialSheet")};
 $("#materialForm").onsubmit=function(e){
   e.preventDefault();
   if(!S||!approved||$("#materialForm").hidden)return;
@@ -2180,9 +2204,19 @@ $("#materialForm").onsubmit=function(e){
   if(!location||!item||!["Dave","Office"].includes(assignee)){
     toast("请填写位置、材料和负责人 / Enter location, material and who will order");return;
   }
-  var row={id:crypto.randomUUID(),location:location,item:item,assignee:assignee,created_at:new Date().toISOString()};
-  (S.materials ||= []).push(row);
-  materialId=row.id;save();openMaterial();renderMaterials();
+  var fields={location:location,item:item,assignee:assignee};
+  if(materialDraft){
+    var row=currentMaterial();
+    if(!row||Object.keys(fields).some(function(key){return row[key]!==materialDraft[key]})){
+      toast("记录已更新，请取消后重新打开 / Order changed. Cancel and reopen to edit the latest version");return;
+    }
+    Object.assign(row,fields);
+  }else{
+    var id=crypto.randomUUID();
+    (S.materials ||= []).push({id:id,...fields,created_at:new Date().toISOString()});
+    materialId=id;
+  }
+  save();renderMaterials();openMaterial();
 };
 $("#materialCopy").onclick=async function(){
   var row=currentMaterial();
