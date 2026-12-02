@@ -99,6 +99,10 @@ h2 button{font-size:13px;color:var(--blue);background:none;border:1px solid var(
 .job .rm{border:0;background:none;color:var(--muted);font-size:18px;padding:0 2px}
 .addjob{display:flex;gap:8px;margin-top:4px}
 .addjob input{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0}
+#addJobForm[hidden]{display:none}
+#addJobForm{margin:0 0 12px}
+#addJobForm button{min-height:44px;white-space:nowrap;padding-inline:10px}
+#cMeta .add-job-action{background:var(--app-selected);border-color:var(--app-link);font-weight:700}
 .addjob button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px;color:var(--blue)}
 .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:14px;color:var(--muted)}
 .meta a,.meta button{color:var(--blue);background:none;border:1px solid var(--line);border-radius:9px;padding:5px 10px;text-decoration:none;font-size:13px}
@@ -580,11 +584,14 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <div class="sheet" id="cSheet"><div class="panel">
   <div class="ph"><span id="cDot" style="width:14px;height:14px;border-radius:99px"></span><h3 id="cName"></h3><button class="x" data-close>×</button></div>
   <div class="meta" id="cMeta"></div>
+  <form class="addjob" id="addJobForm" hidden>
+    <input id="newJob" aria-label="任务名称 / Task name" placeholder="输入任务 / Enter task" required maxlength="3000">
+    <button id="addJob" type="submit">添加 / Add</button>
+  </form>
   <p class="upcoming" id="cUp"></p>
   <div class="ready-tools"><button id="copyReady" type="button" disabled>复制 Ready 任务 / Copy ready tasks <span id="readyCount">(0)</span></button></div>
   <div id="readyCopyFallback" hidden><label for="readyCopyText">请选中并复制以下文字 / Select and copy this message</label><textarea id="readyCopyText" rows="5" readonly></textarea></div>
   <div id="jobs"></div>
-  <div class="addjob"><input id="newJob" placeholder="添加工作 / Add task…"><button id="addJob">添加 / Add</button></div>
 </div></div>
 
 <!-- contractor edit -->
@@ -1221,7 +1228,13 @@ function taskGrip(trade,job,row,disabled){
   };
   return grip;
 }
-function openContractor(id){curC=C(id);if(!curC)return;drawContractor();openSheet("#cSheet")}
+function openContractor(id){
+  if(id!==curC?.id)$("#addJobForm").reset();
+  curC=C(id);if(!curC)return;
+  $("#addJobForm").hidden=true;
+  drawContractor();openSheet("#cSheet");
+  $("#cSheet .panel").scrollTop=0;
+}
 function readyTasks(trade){
   return trade.jobs.filter(function(task){return !task.done&&task.ready===true});
 }
@@ -1278,6 +1291,14 @@ function drawContractor(){if(cancelTaskDrag)cancelTaskDrag();var c=curC;refreshR
   if(c.phone){var a=el("a",null,"📞 "+c.phone);a.href="tel:"+c.phone.replace(/[^\d+]/g,"");m.appendChild(a)}
   var e=el("button",null,"编辑 / Edit");e.onclick=function(){openEdit(c)};m.appendChild(e);
   var ap=el("button",null,"＋ 安排进场 / Schedule visit");ap.onclick=function(){closeSheet("#cSheet");openVisit.last=c.id;openVisit(null,iso(cur))};m.appendChild(ap);var pack=el("button",null,"整改包 / Export pack");pack.onclick=function(){openExport(c.id)};m.appendChild(pack);
+  var form=$("#addJobForm"),add=el("button","add-job-action","＋ 新增任务 / Add task");
+  add.type="button";add.setAttribute("aria-controls",form.id);
+  add.setAttribute("aria-expanded",String(!form.hidden));
+  add.onclick=function(){
+    form.hidden=!form.hidden;add.setAttribute("aria-expanded",String(!form.hidden));
+    if(!form.hidden)$("#newJob").focus();
+  };
+  m.appendChild(add);
   var up=S.visits.filter(function(v){return v.cid===c.id&&v.date>=todayIso}).sort(function(a,b){return a.date.localeCompare(b.date)}).slice(0,3);
   $("#cUp").textContent=up.length?"接下来 / Next: "+up.map(function(v){var d=parse(v.date);return(d.getMonth()+1)+"/"+d.getDate()+" "+tlabel(v)}).join("，"):"暂无后续安排 / No upcoming visits";
   var box=$("#jobs"),oldCompleted=box.querySelector("details[open]");box.textContent="";if(!c.jobs.length)box.appendChild(el("p","empty","暂无工作 / No tasks yet"));
@@ -1309,7 +1330,9 @@ function drawContractor(){if(cancelTaskDrag)cancelTaskDrag();var c=curC;refreshR
   if(completed.childElementCount>1)box.appendChild(completed);
 }
 function addJob(){var i=$("#newJob"),v=i.value.trim();if(!v||!curC)return;curC.jobs.push({id:uid(),text:v,done:false,photos:[]});i.value="";save();drawContractor();renderContractors()}
-$("#addJob").onclick=addJob;$("#newJob").onkeydown=function(e){if(e.key==="Enter")addJob()};
+$("#addJobForm").onsubmit=function(e){
+  e.preventDefault();addJob();$("#newJob").focus();
+};
 
 /* edit contractor */
 var editC=null,pickColor=COLORS[0];
