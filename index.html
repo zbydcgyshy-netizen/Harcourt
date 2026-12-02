@@ -300,6 +300,19 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <style>
 .job button.txt{border:0;background:none;text-align:left;padding:4px 0;min-height:44px;color:var(--ink);cursor:pointer}
 .job button.txt:focus-visible{outline:2px solid var(--app-link);outline-offset:2px}
+.ready-tools{display:flex;justify-content:flex-end;margin:0 0 8px}
+#copyReady{min-height:42px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--app-selected);color:var(--app-link);font-size:13px;font-weight:700}
+#copyReady:disabled{opacity:.55;cursor:default}
+#readyCopyFallback{margin:0 0 8px;font-size:13px}
+#readyCopyText{display:block;width:100%;margin-top:5px;padding:8px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
+.job .job-ready{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 5px;border-radius:7px;color:var(--app-link);font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.job .job-ready:has(input:checked){background:var(--app-selected)}
+.job .job-ready input{width:18px;height:18px;margin:0}
+@media(max-width:460px){
+  .job.has-ready{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;row-gap:1px}
+  .job.has-ready .job-grip{width:36px}
+  .job.has-ready .job-ready{grid-column:3/-1;justify-self:end}
+}
 .job .job-grip{flex:0 0 40px;min-height:44px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .job .job-grip:disabled{opacity:.35;cursor:default}
 .job.dragging{opacity:.6}
@@ -495,6 +508,8 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
   <div class="ph"><span id="cDot" style="width:14px;height:14px;border-radius:99px"></span><h3 id="cName"></h3><button class="x" data-close>×</button></div>
   <div class="meta" id="cMeta"></div>
   <p class="upcoming" id="cUp"></p>
+  <div class="ready-tools"><button id="copyReady" type="button" disabled>复制 Ready 任务 / Copy ready tasks <span id="readyCount">(0)</span></button></div>
+  <div id="readyCopyFallback" hidden><label for="readyCopyText">请选中并复制以下文字 / Select and copy this message</label><textarea id="readyCopyText" rows="5" readonly></textarea></div>
   <div id="jobs"></div>
   <div class="addjob"><input id="newJob" placeholder="添加工作 / Add task…"><button id="addJob">添加 / Add</button></div>
 </div></div>
@@ -751,7 +766,7 @@ async function syncDevice(){
 
 function flat(s){
  var out={};
- s.contractors.forEach(function(c){out[c.id]={id:c.id,kind:"contractor",parent_id:null,data:{name:c.name,who:"",phone:c.phone||"",color:c.color}};c.jobs.forEach(function(j){out[j.id]={id:j.id,kind:"job",parent_id:c.id,data:{text:j.text,done:!!j.done}};if(Number.isSafeInteger(j.position))out[j.id].data.position=j.position;(j.rooms||[]).forEach(function(r){out[r.id]={id:r.id,kind:"room",parent_id:j.id,data:{name:r.name,note:r.note||"",done:!!r.done}}})})});
+ s.contractors.forEach(function(c){out[c.id]={id:c.id,kind:"contractor",parent_id:null,data:{name:c.name,who:"",phone:c.phone||"",color:c.color}};c.jobs.forEach(function(j){out[j.id]={id:j.id,kind:"job",parent_id:c.id,data:{text:j.text,done:!!j.done}};if(Number.isSafeInteger(j.position))out[j.id].data.position=j.position;if(!j.done&&j.ready===true)out[j.id].data.ready=true;(j.rooms||[]).forEach(function(r){out[r.id]={id:r.id,kind:"room",parent_id:j.id,data:{name:r.name,note:r.note||"",done:!!r.done}}})})});
   s.visits.forEach(function(v){out[v.id]={id:v.id,kind:"visit",parent_id:v.cid,data:{cid:v.cid,date:v.date,start:v.start||"",end:v.end||"",note:v.note||"",jobIds:v.jobIds||[],pending:!!v.pending}}});return out;
 }
 function stateFrom(records){
@@ -1061,7 +1076,7 @@ function moveTaskRow(trade,job,row,before){
   var index=0;
   trade.jobs=trade.jobs.map(function(task){return task.done===job.done?group[index++]:task});
   trade.jobs.forEach(function(task,position){task.position=position});
-  save();
+  save();refreshReadyControls();
   row.querySelector(".job-grip").focus({preventScroll:true});
   toast("任务顺序已保存 / Task order saved");
 }
@@ -1128,7 +1143,33 @@ function taskGrip(trade,job,row,disabled){
   return grip;
 }
 function openContractor(id){curC=C(id);if(!curC)return;drawContractor();openSheet("#cSheet")}
-function drawContractor(){if(cancelTaskDrag)cancelTaskDrag();var c=curC;$("#cName").textContent=c.name;$("#cDot").style.background=c.color;
+function readyTasks(trade){
+  return trade.jobs.filter(function(task){return !task.done&&task.ready===true});
+}
+function refreshReadyControls(){
+  var count=readyTasks(curC).length;
+  $("#readyCount").textContent="("+count+")";
+  $("#copyReady").disabled=count===0;
+  $("#readyCopyFallback").hidden=true;
+  $("#readyCopyText").value="";
+}
+$("#copyReady").onclick=async function(){
+  if(!curC)return;
+  var trade=curC,tasks=readyTasks(trade);
+  if(!tasks.length)return;
+  var lines=tasks.map(function(task,index){return (index+1)+". "+task.text});
+  var message=["Harcourt – "+trade.name,"Hi, these tasks are ready to go:",lines.join("\n"),"Please let me know when you can attend. Thanks."].join("\n\n");
+  try{
+    await navigator.clipboard.writeText(message);
+    toast("已复制 / Copied "+tasks.length);
+  }catch(e){
+    if(curC!==trade||!$("#cSheet").classList.contains("on"))return;
+    $("#readyCopyFallback").hidden=false;
+    var field=$("#readyCopyText");
+    field.value=message;field.focus();field.select();
+  }
+};
+function drawContractor(){if(cancelTaskDrag)cancelTaskDrag();var c=curC;refreshReadyControls();$("#cName").textContent=c.name;$("#cDot").style.background=c.color;
   var m=$("#cMeta");m.textContent="";
   if(c.phone){var a=el("a",null,"📞 "+c.phone);a.href="tel:"+c.phone.replace(/[^\d+]/g,"");m.appendChild(a)}
   var e=el("button",null,"编辑 / Edit");e.onclick=function(){openEdit(c)};m.appendChild(e);
@@ -1138,7 +1179,7 @@ function drawContractor(){if(cancelTaskDrag)cancelTaskDrag();var c=curC;$("#cNam
   var box=$("#jobs"),oldCompleted=box.querySelector("details[open]");box.textContent="";if(!c.jobs.length)box.appendChild(el("p","empty","暂无工作 / No tasks yet"));
   var doneCount=c.jobs.filter(function(j){return j.done}).length;
   var completed=completedJobs(doneCount);completed.open=!!oldCompleted&&oldCompleted.dataset.trade===c.id;completed.dataset.trade=c.id;
-  c.jobs.forEach(function(j){var r=el("div","job"+(j.done?" done":""));r.dataset.jobId=j.id;var cb=el("input");cb.type="checkbox";cb.checked=j.done;cb.setAttribute("aria-label",j.text);cb.onchange=function(){j.done=cb.checked;save();drawContractor();render()};
+  c.jobs.forEach(function(j){var r=el("div","job"+(j.done?" done":""));r.dataset.jobId=j.id;var cb=el("input");cb.type="checkbox";cb.checked=j.done;cb.setAttribute("aria-label",j.text);cb.onchange=function(){j.done=cb.checked;if(j.done)j.ready=false;save();drawContractor();render()};
     var t=el("button","txt",j.text);t.type="button";t.onclick=function(){openPhotos(j)};
     var edit=el("button","job-edit","✎");edit.type="button";edit.setAttribute("aria-label","编辑任务名称 / Edit task name");
     edit.onclick=function(){
@@ -1151,7 +1192,16 @@ function drawContractor(){if(cancelTaskDrag)cancelTaskDrag();var c=curC;$("#cNam
     var p=el("button","pbtn","📷 "+(j.photos.length||"＋"));p.onclick=function(){openPhotos(j)};
     var rm=el("button","rm","×");rm.setAttribute("aria-label","申请删除 / Request deletion");rm.onclick=function(){requestDelete(j.id)};
     var grip=taskGrip(c,j,r,(j.done?doneCount:c.jobs.length-doneCount)<2);
-    r.append(grip,cb,t,edit,p,rm);(j.done?completed:box).appendChild(r)});
+    r.append(grip,cb,t,edit,p,rm);
+    if(!j.done){
+      var label=el("label","job-ready"),ready=el("input");
+      ready.type="checkbox";ready.checked=j.ready===true;
+      ready.setAttribute("aria-label","Ready to go: "+j.text);
+      ready.onchange=function(){j.ready=ready.checked;save();refreshReadyControls()};
+      label.append(ready,"Ready");
+      r.classList.add("has-ready");r.appendChild(label);
+    }
+    (j.done?completed:box).appendChild(r)});
   if(completed.childElementCount>1)box.appendChild(completed);
 }
 function addJob(){var i=$("#newJob"),v=i.value.trim();if(!v||!curC)return;curC.jobs.push({id:uid(),text:v,done:false,photos:[]});i.value="";save();drawContractor();renderContractors()}
