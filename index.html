@@ -1134,7 +1134,7 @@ $("#vC").onchange=function(){drawVisitJobs(editV&&editV.cid===$("#vC").value?edi
 function openVisit(v,date){editV=v;var sel=$("#vC");sel.textContent="";S.contractors.forEach(function(c){var o=el("option",null,c.name);o.value=c.id;sel.appendChild(o)});
   if(!S.contractors.length){toast("请先新增工种");return}
   $("#vTitle").textContent=v?"修改进场 / Edit visit":"安排进场 / Schedule visit";sel.value=v?v.cid:(C(openVisit.last)?openVisit.last:S.contractors[0].id);$("#vD").value=v?v.date:date;$("#vD2").value="";$("#vD2").parentElement.style.display=v?"none":"";
-  $("#vS").value=v?v.start:"07:00";$("#vE").value=v?v.end:"15:30";$("#vN").value=v?v.note:"";$("#vPending").checked=!!(v&&v.pending);drawVisitJobs(v&&v.jobIds||[]);$("#vDel").style.display=v?"":"none";openSheet("#vSheet")}
+  $("#vS").value=v?v.start:"07:30";$("#vE").value=v?v.end:"15:30";$("#vN").value=v?v.note:"";$("#vPending").checked=!!(v&&v.pending);drawVisitJobs(v&&v.jobIds||[]);$("#vDel").style.display=v?"":"none";openSheet("#vSheet")}
 $("#vSave").onclick=function(){var cid=$("#vC").value,d=$("#vD").value;if(!d){toast("请选日期 / Select a date");return}if(!C(cid)){toast("请选择工种 / Select a trade");return}openVisit.last=cid;
   if(editV&&!S.visits.includes(editV)){
     var latest=S.visits.find(function(v){return v.id===editV.id});
