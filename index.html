@@ -301,8 +301,8 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 .job button.txt{border:0;background:none;text-align:left;padding:4px 0;min-height:44px;color:var(--ink);cursor:pointer}
 .job button.txt:focus-visible{outline:2px solid var(--app-link);outline-offset:2px}
 #contactBoard{max-width:840px;margin:0 auto;padding-bottom:14px}
-.contact-count{display:inline-block;min-width:17px;padding:1px 4px;border-radius:99px;background:var(--app-accent);color:#27332b;font-size:10px;font-weight:800;vertical-align:middle}
-.contact-count[hidden]{display:none}
+.nav-count{display:inline-block;min-width:17px;padding:1px 4px;border-radius:99px;background:var(--app-accent);color:#27332b;font-size:10px;font-weight:800;vertical-align:middle}
+.nav-count[hidden]{display:none}
 #contactList{display:grid;gap:8px;margin-top:10px}
 .contact-card{margin:0;padding:12px 14px}
 .contact-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -331,7 +331,8 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 #materialPhotos img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 @media(max-width:760px){
   .app-mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:3px}
-  .app-mobile-nav button{padding-inline:1px}
+  .app-mobile-nav button{position:relative;padding:12px 1px 2px}
+  .app-mobile-nav .nav-count{position:absolute;top:0;right:2px;line-height:12px}
 }
 .ready-tools{display:flex;justify-content:flex-end;margin:0 0 8px}
 #copyReady{min-height:42px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--app-selected);color:var(--app-link);font-size:13px;font-weight:700}
@@ -366,7 +367,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <main id="siteBoard">
   <section class="app-hero" aria-labelledby="appScheduleTitle">
     <div><p id="appToday"></p><h2 id="appScheduleTitle">工地排班 / Schedule</h2><p id="appVisitCount"></p></div>
-    <div class="app-hero-actions"><button class="btn pri schedule-add" id="scheduleVisit" type="button" disabled>＋ 安排进场 <small>Schedule visit</small></button><button class="diary-entry" id="diaryOpen" type="button" disabled>工地日志 <small>Site Diary</small></button><button class="diary-entry" id="issuesOpen" type="button" disabled>现场问题 <small>Issues</small></button><button class="diary-entry" id="contactOpen" type="button" disabled>待联系 <b class="contact-count" id="contactCount" hidden></b><small>Contact trades</small></button><button class="diary-entry" id="materialsOpen" type="button" disabled>订材料 <small>Materials</small></button></div>
+    <div class="app-hero-actions"><button class="btn pri schedule-add" id="scheduleVisit" type="button" disabled>＋ 安排进场 <small>Schedule visit</small></button><button class="diary-entry" id="diaryOpen" type="button" disabled>工地日志 <small>Site Diary</small></button><button class="diary-entry" id="issuesOpen" type="button" disabled>现场问题 <b class="nav-count" data-nav-count="issues" hidden></b><small>Issues</small></button><button class="diary-entry" id="contactOpen" type="button" disabled>待联系 <b class="nav-count" data-nav-count="contact" hidden></b><small>Contact trades</small></button><button class="diary-entry" id="materialsOpen" type="button" disabled>订材料 <b class="nav-count" data-nav-count="materials" hidden></b><small>Materials</small></button></div>
   </section>
   <div class="app-board">
     <section class="app-calendar-column" aria-label="排班 / Schedule">
@@ -529,9 +530,9 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
   <button type="button" id="mobileSchedule" aria-pressed="true">排班 <small>Schedule</small></button>
   <button type="button" id="mobileDiary" aria-pressed="false" disabled>工地日志 <small>Site Diary</small></button>
   <button type="button" id="mobileTrades">工种 <small>Trades</small></button>
-  <button type="button" id="mobileIssues" aria-pressed="false" disabled>现场问题 <small>Issues</small></button>
-  <button type="button" id="mobileContact" aria-pressed="false" disabled>待联系 <b class="contact-count" id="mobileContactCount" hidden></b><small>Contact</small></button>
-  <button type="button" id="mobileMaterials" aria-pressed="false" disabled>订材料 <small>Materials</small></button>
+  <button type="button" id="mobileIssues" aria-pressed="false" disabled>现场问题 <b class="nav-count" data-nav-count="issues" hidden></b><small>Issues</small></button>
+  <button type="button" id="mobileContact" aria-pressed="false" disabled>待联系 <b class="nav-count" data-nav-count="contact" hidden></b><small>Contact</small></button>
+  <button type="button" id="mobileMaterials" aria-pressed="false" disabled>订材料 <b class="nav-count" data-nav-count="materials" hidden></b><small>Materials</small></button>
 </nav>
 
 <div class="sheet" id="materialSheet"><div class="panel">
@@ -825,6 +826,7 @@ async function syncDevice(){
    if(navigator.locks)await navigator.locks.request("harcourt-outbox",{ifAvailable:true},lock=>lock?run():undefined);
    else await run();
    await refresh(hadPending&&!outboxCount);
+   if(!outboxCount)refreshIssueBadge(hadPending);
    if(hadPending&&!outboxCount){
     if(diaryVisible()&&!diaryBusy&&!$("#diaryTradeDialog").open)loadDiaryDay(diaryDate);
     if(!$("#issueBoard").hidden&&!issueBusy&&!$("#issueEditor").open&&!$("#issueResolveDialog").open){
@@ -912,7 +914,7 @@ $("#eventsBtn").onclick=async function(){if(!isOwner)return;try{if(navigator.onL
 
 $("#mobileSchedule").onclick=function(){showDiary(false)};
 $("#mobileTrades").onclick=function(){if(!$("#siteBoard").hidden||showHarcourtPage("schedule"))$("#tradesBoard").scrollIntoView({block:"start"})};
-$("#refreshBtn").onclick=async function(){await drain();await refresh(true);if(!$("#issueBoard").hidden){if($("#issueDetail").hidden)await loadIssues(false);else await loadIssueDetail(false)}};
+$("#refreshBtn").onclick=async function(){await drain();await refresh(true);refreshIssueBadge(true);if(!$("#issueBoard").hidden){if($("#issueDetail").hidden)await loadIssues(false);else await loadIssueDetail(false)}};
 function updatePush(){
  var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  $("#pushHelp").textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone?"iPhone：Safari 分享 → 添加到主屏幕，然后从桌面图标打开并开启通知。 / Add to Home Screen in Safari, open the installed app, then enable notifications.":"点下方开启并允许通知。 / Enable below and allow notifications.";
@@ -931,7 +933,7 @@ $("#enablePush").onclick=async function(){
 };
 $("#disablePush").onclick=async function(){try{await api("unsubscribe");var reg=await navigator.serviceWorker.getRegistration("./"),sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();updatePush()}catch(e){toast(e.message)}};
 $("#testPush").onclick=async function(){try{await api("push_test");toast("测试已发送 / Test sent")}catch(e){$("#pushStatus").textContent=e.message}};
-$("#logoutBtn").onclick=async function(){if(queue.length||outboxCount||(await harcourtOffline.pending(auth.token)).length){toast("请先同步待保存内容 / Sync pending changes first");return}await cloud("logout");await harcourtOffline.clear(auth.token);localStorage.removeItem("hc-approved");localStorage.removeItem("hc-auth");localStorage.removeItem("hc-cache");auth=null;location.reload()};
+$("#logoutBtn").onclick=async function(){if(queue.length||outboxCount||(await harcourtOffline.pending(auth.token)).length){toast("请先同步待保存内容 / Sync pending changes first");return}await cloud("logout");await harcourtOffline.clear(auth.token);localStorage.removeItem("hc-approved");localStorage.removeItem("hc-auth");localStorage.removeItem("hc-cache");localStorage.removeItem("hc-issue-badge");auth=null;location.reload()};
 $("#exportData").onclick=async function(){try{var r=await api("read");downloadJSON(r,"harcourt-site-export.json")}catch(e){toast(e.message)}};
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.type==="refresh")refresh(false)});
 window.addEventListener("online",syncDevice);
@@ -980,7 +982,7 @@ function render(){
   renderWeekStrip();
   renderPendingVisits();
   renderContactQueue();
-  if(!$("#materialsBoard").hidden)renderMaterials();
+  renderMaterials();
   if(zoom==="week")renderWeek(cal);else if(zoom==="month")renderMonth(cal);else renderDay(cal);
   renderContractors();
   if(diaryVisible()&&diaryData&&!diaryBusy&&!$("#diaryTradeDialog").open)renderDiary();
@@ -1223,12 +1225,14 @@ function openContractor(id){curC=C(id);if(!curC)return;drawContractor();openShee
 function readyTasks(trade){
   return trade.jobs.filter(function(task){return !task.done&&task.ready===true});
 }
+function setNavCount(section,count){
+  document.querySelectorAll('[data-nav-count="'+section+'"]').forEach(function(badge){
+    badge.textContent=count;badge.hidden=!count;
+  });
+}
 function renderContactQueue(){
   var groups=S.contractors.map(function(trade){return {trade:trade,tasks:readyTasks(trade)}}).filter(function(group){return group.tasks.length});
-  ["#contactCount","#mobileContactCount"].forEach(function(id){
-    $(id).textContent=groups.length;
-    $(id).hidden=!groups.length;
-  });
+  setNavCount("contact",groups.length);
   if($("#contactBoard").hidden)return;
   var total=groups.reduce(function(count,group){return count+group.tasks.length},0);
   $("#contactSummary").textContent=groups.length+" 个工种 · "+total+" 项可开工 / "+groups.length+" trades · "+total+" ready tasks";
@@ -1814,6 +1818,39 @@ document.querySelectorAll("[data-diary-photo]").forEach(function(button){button.
 }});
 
 /* Shared issue board. The approved Harcourt session supplies each author name. */
+var issueBadgeCount=0,issueBadgeLastCheck=0,issueBadgeLoading=false,issueBadgeRevision=0;
+function saveIssueBadge(count){
+  issueBadgeCount=Math.max(0,count);
+  setNavCount("issues",issueBadgeCount);
+  try{localStorage.setItem("hc-issue-badge",JSON.stringify({owner:auth.token,count:issueBadgeCount}))}catch(e){}
+}
+function restoreIssueBadge(){
+  try{
+    var cached=JSON.parse(localStorage.getItem("hc-issue-badge")||"null");
+    if(cached?.owner===auth.token&&Number.isSafeInteger(cached.count)){
+      issueBadgeCount=cached.count;setNavCount("issues",issueBadgeCount);
+    }
+  }catch(e){}
+}
+async function refreshIssueBadge(force){
+  if(!auth||!approved||!deviceApproved||!navigator.onLine||issueBusy||outboxCount||issueBadgeLoading)return;
+  if(!force&&Date.now()-issueBadgeLastCheck<30000)return;
+  issueBadgeLoading=true;issueBadgeLastCheck=Date.now();
+  var owner=auth.token,revision=issueBadgeRevision;
+  try{
+    var result=await cloud("issues_list",{status:"open",offset:0});
+    if(auth?.token===owner&&revision===issueBadgeRevision){
+      saveIssueBadge(Number(result.totals.open||0)+Number(result.totals.working||0));
+    }
+  }catch(e){/* Keep the last known count if the connection drops. */}
+  finally{issueBadgeLoading=false}
+}
+function adjustIssueBadge(delta){
+  if(!delta)return;
+  issueBadgeRevision++;issueBadgeLastCheck=0;
+  saveIssueBadge(issueBadgeCount+delta);
+}
+
 var issueFilter="open",issueRows=[],issuePeople=[],issueTotals={},issueCurrent=null,issueId=null;
 var issueListRequest=0,issueDetailRequest=0,issueBusy=false,issueCreateId=null,issueReplyPending=null;
 var issuePage=0,issueCommentPage=0,issueUploads=[],issuePhotoLinks=new Map(),issueThumbObserver=null,issuePhotoTarget=null;
@@ -2000,7 +2037,7 @@ async function createIssue(e){
     var r=await localCreateIssue({id:issueCreateId,title:title,area:$("#issueNewArea").value.trim(),trade:$("#issueNewTrade").value,description:description,assigned_to:$("#issueNewAssigned").value,priority:$("#issueNewPriority").checked});
     $("#issueEditor").close();issueReplyPending=null;$("#issueReplyText").value="";
     issueFilter="open";issueId=r.issue.id;issueCurrent={issue:r.issue,comments:[],photos:r.photos,more:false};issueCommentPage=0;
-    resetIssueNewPhotos();created=true;issueNotice("#issuePhotoNotice","");
+    adjustIssueBadge(1);resetIssueNewPhotos();created=true;issueNotice("#issuePhotoNotice","");
     showIssueView(true);renderIssueDetail();
     issueNotice("#issueDetailNotice","问题已保存 / Issue saved");
   }catch(e){issueNotice("#issueEditorNotice",issueMessage(e),true)}
@@ -2014,6 +2051,7 @@ async function updateIssue(status,assigned,resolution,resolveDialog){
   issueNotice(notice,"正在保存 / Saving…");
   try{
     var issue=issueCurrent.issue,r=await api("issues_update",{issue:issue.id,version:issue.version,status:status,assigned_to:assigned,resolution:resolution});
+    adjustIssueBadge(Number(r.issue.status!=="resolved")-Number(issue.status!=="resolved"));
     issueCurrent.issue=r.issue;
     if(resolveDialog)$("#issueResolveDialog").close();
     renderIssueDetail();issueNotice("#issueDetailNotice","已更新 / Updated");
@@ -2145,6 +2183,8 @@ $("#issueUploadRetry").onclick=uploadIssuePhotos;
 var materialId=null,materialDraft=null,materialPhotoBusy=false,materialPhotoRender=0;
 function currentMaterial(){return (S?.materials||[]).find(function(row){return row.id===materialId})}
 function renderMaterials(){
+  setNavCount("materials",(S.materials||[]).length);
+  if($("#materialsBoard").hidden)return;
   var list=$("#materialList");
   var rows=(S.materials||[]).slice().sort(function(a,b){return b.created_at.localeCompare(a.created_at)});
   list.replaceChildren();
@@ -2288,6 +2328,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});
 if(auth){
  try{var access=JSON.parse(localStorage.getItem("hc-approved")||"null");approved=!!access&&access.token===auth.token;isOwner=approved&&access.isOwner;var cache=JSON.parse(localStorage.getItem("hc-cache")||"null");if(cache&&approved&&cache.owner===auth.token&&cache.state){S=cache.state;versions=cache.versions||{};events=cache.events||[];photoMeta=cache.photoMeta||{};lastFlat=flat(S);head();render();drawEvents();$("#manageBtn").hidden=!isOwner;enableOfflinePages();restoreTaskPhotos().catch(()=>{})}}catch(e){}
+ if(approved)restoreIssueBadge();
  $("#login").hidden=true;status(navigator.onLine?"连接中 / Connecting…":"离线 / Offline");syncDevice();
 }else{$("#login").hidden=false}
 })();
