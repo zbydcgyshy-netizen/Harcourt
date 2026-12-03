@@ -121,6 +121,7 @@ h2 button{font-size:13px;color:var(--blue);background:none;border:1px solid var(
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;z-index:50;pointer-events:none}
 #toast.on{opacity:1}
 .foot{font-size:12px;color:var(--muted);text-align:center;margin-top:24px;line-height:1.7}
+#diarySave.diary-saved{background:#c6ead5!important;color:#174e32!important;border-color:#a7d6bc!important;opacity:1}#diarySave.diary-pending-save{background:#dbeafe!important;color:#1e40af!important;opacity:1}#diarySave.diary-saved:disabled,#diarySave.diary-pending-save:disabled{opacity:1}
 </style>
 <meta name="theme-color" content="#14213D"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.png">
 <style>
@@ -758,7 +759,7 @@ async function offlineRead(action,args){
   if(action==="diary_read"&&a.day===args.day){
    if(result.trade)data.trades=data.trades.filter(t=>t.trade_id!==a.trade).concat(result.trade);
    if(result.photo&&!data.photos.some(p=>p.id===a.id))data.photos.push(result.photo);
-   if(result.saved)data.saved=result.saved;
+   if(result.saved){data.saved=result.saved;if(item.action==="diary_save_day")for(var plan of a.plans||[]){if(!data.trades.some(t=>t.trade_id===plan.id))data.trades.push({trade_id:plan.id,plan:plan.plan,attendance:"pending",done:[],note:"",version:plan.version,updated_at:result.saved.saved_at});}}
   }
   if(action==="issues_list"&&result.issue&&!args.offset){
    var index=data.issues.findIndex(i=>i.id===result.issue.id);
@@ -1745,16 +1746,17 @@ function openDiary(){
   if(diaryVisible())return;
   if(showDiary(true))loadDiaryDay(zoom==="day"?iso(cur):siteToday());
 }
+function diaryLocked(){return !!(!isOwner&&diaryData?.saved?.saved_at)}
 function syncDiaryControls(){
   var disabled=diaryBusy||diaryLoading;
-  $("#diarySave").disabled=disabled||!diaryData;
+  $("#diarySave").disabled=disabled||!diaryData||diaryLocked();
   $("#diaryPrev").disabled=$("#diaryNext").disabled=$("#diaryDay").disabled=diaryBusy;
   $("#diaryReload").disabled=disabled;
-  $("#diarySaveTrade").disabled=$("#diaryCloseTrade").disabled=diaryBusy;
+  $("#diarySaveTrade").disabled=diaryBusy||diaryLocked();$("#diaryCloseTrade").disabled=diaryBusy;
   $("#diaryTradeLatest").disabled=diaryBusy;
-  $("#diaryNote").disabled=diaryBusy;
-  document.querySelectorAll("[data-diary-attendance],#diaryTasks input").forEach(function(control){control.disabled=diaryBusy});
-  document.querySelectorAll("[data-diary-photo]").forEach(function(b){b.disabled=disabled||!diaryData});
+  $("#diaryNote").disabled=diaryBusy||diaryLocked();
+  document.querySelectorAll("[data-diary-attendance],#diaryTasks input").forEach(function(control){control.disabled=diaryBusy||diaryLocked()});
+  document.querySelectorAll("[data-diary-photo]").forEach(function(b){b.disabled=disabled||!diaryData||diaryLocked()});
   var related=diaryUploads.filter(function(upload){return upload.day===diaryDate});
   $("#diaryRetryPhotos").hidden=!related.length||diaryBusy;
   $("#diaryTradeRetryPhotos").hidden=!diaryTrade||diaryBusy||!related.some(function(upload){return upload.trade===diaryTrade.id});
@@ -1783,7 +1785,7 @@ function diaryTradeRows(){
     rows.set(stored.trade_id,{id:stored.trade_id,plan:stored.plan,attendance:stored.attendance,done:stored.done,note:stored.note,version:stored.version});
   });
   // A saved past day uses its recorded snapshot, including trades deleted from the planner later.
-  if(!(diaryData.saved&&diaryData.saved.saved_at&&diaryDate<siteToday())){
+  if(!(diaryData.saved&&diaryData.saved.saved_at)){
     var current=new Map();
     visitsOn(diaryDate).forEach(function(v){
       var c=C(v.cid),row=current.get(c.id);
@@ -1841,15 +1843,20 @@ if("IntersectionObserver" in window)diaryPhotoObserver=new IntersectionObserver(
   entries.forEach(function(entry){if(entry.isIntersecting){diaryPhotoObserver.unobserve(entry.target);loadDiaryThumbnail(entry.target)}});
 });
 function drawDiarySaveState(){
+  var button=$("#diarySave");button.classList.remove("diary-saved","diary-pending-save");button.innerHTML="保存日志 <small>Save diary</small>";
   if(!diaryData)return;
   var saved=diaryData.saved;
   if(!saved||!saved.saved_at){diaryNotice("尚未保存当天日志 / Diary not yet saved");return}
   var savedAt=Date.parse(saved.saved_at);
   var changes=diaryData.trades.some(function(row){return Date.parse(row.updated_at)>savedAt})||
     diaryData.photos.some(function(photo){return Date.parse(photo.created_at)>savedAt});
-  if(changes){diaryNotice("有更新，点保存日志 / Updated since last diary save");return}
+  if(changes&&!diaryLocked()){diaryNotice("有更新，点保存日志 / Updated since last diary save");return}
+  if(saved.saved_by==="本机 / This device"){
+    button.classList.add("diary-pending-save");button.innerHTML="待同步 <small>Pending sync</small>";diaryNotice("已在本机保存，联网后自动同步 / Saved locally; awaiting sync");return;
+  }
+  button.classList.add("diary-saved");button.innerHTML=diaryLocked()?"🔒 已归档 <small>Archived</small>":"✓ 已保存 <small>Saved</small>";
   var formatted=new Date(saved.saved_at).toLocaleString("en-AU",{timeZone:"Australia/Melbourne",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  diaryNotice("已保存 / Saved · "+formatted+" · "+(saved.saved_by||""));
+  diaryNotice("已保存 / Saved · "+formatted+" · "+(saved.saved_by||"")+(diaryLocked()?" · 仅 Frank 可修改 / Frank only":""));
 }
 function renderDiary(){
   var rows=diaryTradeRows(),list=$("#diaryTrades"),photos=diaryPhotos(null);
@@ -1887,7 +1894,7 @@ function openDiaryTrade(row){
   diaryTrade=row;$("#diaryTradeTitle").textContent=row.plan.name;
   $("#diaryTradeTime").textContent=diaryVisitLines(row.plan).join("\n");
   $("#diaryNote").value=row.note;$("#diaryTradeLatest").hidden=true;diaryNotice("",false,true);
-  setDiaryAttendance(row.attendance);
+  setDiaryAttendance(row.attendance);if(diaryLocked())diaryNotice("日志已归档，仅 Frank 可以修改 / Archived · Frank only",false,true);
   var tasks=$("#diaryTasks");tasks.replaceChildren();
   if(!row.plan.tasks.length)tasks.appendChild(el("p","empty","排班未关联任务 / No linked tasks in the schedule"));
   row.plan.tasks.forEach(function(task){
@@ -1897,7 +1904,7 @@ function openDiaryTrade(row){
   drawDiaryTradePhotos();syncDiaryControls();
 }
 async function saveCurrentDiary(){
-  if(!diaryData||diaryBusy||diaryLoading)return;
+  if(!diaryData||diaryBusy||diaryLoading||diaryLocked())return;
   if(diaryUploads.some(function(item){return item.day===diaryDate})){
     diaryNotice("还有照片未上传，请先重试 / Retry pending photos before saving",true);return;
   }
@@ -1909,7 +1916,7 @@ async function saveCurrentDiary(){
   }catch(e){diaryNotice(e.message,true)}finally{diaryBusy=false;syncDiaryControls()}
 }
 async function saveDiaryTrade(){
-  if(!diaryTrade||diaryBusy)return;
+  if(!diaryTrade||diaryBusy||diaryLocked())return;
   var row=diaryTrade,done=Array.from(document.querySelectorAll("#diaryTasks input:checked"),function(cb){return cb.value});
   diaryBusy=true;syncDiaryControls();diaryNotice("正在保存 / Saving…",false,true);
   try{
@@ -1932,7 +1939,7 @@ async function reloadDiaryTrade(){
   finally{diaryBusy=false;syncDiaryControls()}
 }
 async function uploadDiaryPhotos(trade,tradeOnly){
-  if(diaryBusy)return;
+  if(diaryBusy||diaryLocked())return;
   var items=diaryUploads.filter(function(item){return item.day===diaryDate&&(!tradeOnly||item.trade===trade)});
   if(!items.length)return;
   diaryBusy=true;syncDiaryControls();
@@ -1978,7 +1985,7 @@ $("#diaryRetryPhotos").onclick=function(){uploadDiaryPhotos(null,false)};
 $("#diaryTradeRetryPhotos").onclick=function(){if(diaryTrade)uploadDiaryPhotos(diaryTrade.id,true)};
 document.querySelectorAll("[data-diary-attendance]").forEach(function(button){button.onclick=function(){setDiaryAttendance(button.dataset.diaryAttendance)}});
 document.querySelectorAll("[data-diary-photo]").forEach(function(button){button.onclick=function(){
-  if(!diaryData||diaryBusy)return;
+  if(!diaryData||diaryBusy||diaryLocked())return;
   var parts=button.dataset.diaryPhoto.split("-");
   diaryPhotoScope={day:diaryDate,trade:parts[0]==="trade"?diaryTrade.id:null};
   $(parts[1]==="camera"?"#diaryCamera":"#diaryLibrary").click();
