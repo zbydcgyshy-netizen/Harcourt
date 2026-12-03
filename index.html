@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261203-materials-2">
+<head><meta name="harcourt-release" content="20261203-material-order-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -340,13 +340,19 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 #materialList{display:grid;gap:8px;margin-top:10px}
 .material-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%;min-height:58px}
 .material-item{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.material-item{grid-template-columns:34px minmax(0,1fr) auto}
+.material-grip{width:34px;min-height:44px;align-self:stretch;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border:0;background:transparent;color:var(--muted);font:inherit;font-size:24px;border-radius:8px}
+.material-grip:disabled{opacity:.35;cursor:default}
+.material-item.dragging{opacity:.55}
+.material-item.drop-before{box-shadow:0 -3px #397d69}
+.material-item.drop-after{box-shadow:0 3px #397d69}
 .material-open{display:block;background:none;border:0;padding:0;text-align:left;min-width:0;color:inherit;font:inherit;width:100%}
 .material-meta{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
 .material-status{font:inherit;font-size:13px;font-weight:700;min-height:40px;max-width:115px;border:1px solid transparent;border-radius:8px;padding:5px 4px;background:#f8e6b6;color:#795400}
 .material-status.ordered{background:#dbeafe;color:#19478a;border-color:#bdd4f7}
 .material-status.delivered{background:#d8efdf;color:#215b37;border-color:#b8dfc4}
 .material-status.pending{background:#fff1cb;color:#765100;border-color:#ead69d}
-@media(max-width:500px){.material-item{grid-template-columns:1fr}.material-meta{justify-content:flex-end}.material-status{min-height:44px;max-width:none}.material-open{min-height:36px}}
+@media(max-width:500px){.material-item{grid-template-columns:34px minmax(0,1fr)}.material-grip{grid-row:1 / 3}.material-meta{grid-column:2;justify-content:flex-end}.material-status{min-height:44px;max-width:none}.material-open{min-height:36px}}
 .material-item strong,.material-item small{display:block;overflow-wrap:anywhere;white-space:pre-wrap}
 .material-item small{color:var(--muted);margin-top:4px}
 .material-fields{display:grid;gap:10px}
@@ -895,7 +901,7 @@ function flat(s){
     out[row.id]={id:row.id,kind:"contact",parent_id:row.trade_id,data:{date:row.date,method:row.method,task_ids:row.task_ids,created_at:row.created_at,...(row.time!==undefined?{time:row.time,result:row.result,note:row.note,visit_date:row.visit_date}: {})}};
   });
   (s.materials||[]).forEach(function(row){
-    out[row.id]={id:row.id,kind:"material",parent_id:null,data:{location:row.location,item:row.item,assignee:row.assignee,created_at:row.created_at,...(row.status!==undefined?{status:materialStatus(row)}:{})}};
+    out[row.id]={id:row.id,kind:"material",parent_id:null,data:{location:row.location,item:row.item,assignee:row.assignee,created_at:row.created_at,...(row.status!==undefined?{status:materialStatus(row)}:{}),...(Number.isSafeInteger(row.position)?{position:row.position}:{})}};
   });
   s.visits.forEach(function(v){out[v.id]={id:v.id,kind:"visit",parent_id:v.cid,data:{cid:v.cid,date:v.date,start:v.start||"",end:v.end||"",note:v.note||"",jobIds:v.jobIds||[],pending:!!v.pending}}});return out;
 }
@@ -2379,11 +2385,58 @@ var materialId=null,materialDraft=null,materialPhotoBusy=false,materialPhotoRend
 function currentMaterial(){return (S?.materials||[]).find(function(row){return row.id===materialId})}
 function materialStatus(row){return ["pending","ordered","delivered"].includes(row?.status)?row.status:"pending"}
 var materialStatusNames={pending:"Pending",ordered:"Ordered",delivered:"Delivered"};
+var cancelMaterialDrag=null;
+function materialRows(){return (S?.materials||[]).slice().sort(function(a,b){
+ var ap=Number.isSafeInteger(a.position)?a.position:-Infinity,bp=Number.isSafeInteger(b.position)?b.position:-Infinity;
+ return (ap===bp?0:ap<bp?-1:1)||String(b.created_at||"").localeCompare(String(a.created_at||""))||a.id.localeCompare(b.id);
+})}
+function moveMaterial(rowId,beforeId){
+ if(!approved||!S)return;
+ var rows=materialRows(),index=rows.findIndex(r=>r.id===rowId);
+ if(index<0||beforeId===rowId)return;
+ var row=rows.splice(index,1)[0],target=beforeId?rows.findIndex(r=>r.id===beforeId):rows.length;
+ if(target<0||target===index)return;
+ rows.splice(target,0,row);rows.forEach((r,i)=>r.position=i);save();renderMaterials();
+ document.querySelectorAll(".material-item").forEach(c=>{if(c.dataset.materialId===rowId)c.querySelector(".material-grip").focus({preventScroll:true})});
+ toast("材料顺序已保存 / Material order saved");
+}
+function materialGrip(row,card,disabled){
+ var grip=el("button","material-grip","⠿");grip.type="button";grip.disabled=disabled;grip.title="拖动排序 / Drag to reorder";
+ grip.setAttribute("aria-label","上下拖动或方向键调整顺序 / Reorder: "+row.item);
+ grip.onkeydown=function(e){if(!["ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();var sibling=e.key==="ArrowUp"?card.previousElementSibling:card.nextElementSibling;if(sibling)moveMaterial(row.id,e.key==="ArrowUp"?sibling.dataset.materialId:sibling.nextElementSibling?.dataset.materialId)};
+ grip.onpointerdown=function(e){
+  if(!e.isPrimary||e.button!==0||cancelMaterialDrag)return;
+  var pointer=e.pointerId,start=e.clientY,y=start,rows=Array.from(card.parentElement.children).filter(c=>c!==card),target=null,beforeId=null,moved=false,frame=0;
+  grip.setPointerCapture(pointer);
+  function update(scroll){
+   cancelAnimationFrame(frame);
+   if(!card.isConnected||$("#materialsBoard").hidden){finish(false);return}
+   var margin=90,bottom=innerHeight-70,speed=y<margin?-Math.min(18,(margin-y)/3):y>bottom-margin?Math.min(18,(y-bottom+margin)/3):0;
+   if(scroll&&speed)window.scrollBy(0,speed);
+   var i=rows.findIndex(c=>{var rect=c.getBoundingClientRect();return y<rect.top+rect.height/2});if(i<0)i=rows.length;
+   if(target)target.classList.remove("drop-before","drop-after");
+   target=rows[i]||rows.at(-1);beforeId=rows[i]?.dataset.materialId;
+   if(target)target.classList.add(i<rows.length?"drop-before":"drop-after");
+   if(scroll&&speed)frame=requestAnimationFrame(()=>update(true));
+  }
+  function finish(commit){
+   cancelAnimationFrame(frame);grip.onpointermove=grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=null;cancelMaterialDrag=null;
+   if(grip.hasPointerCapture(pointer))grip.releasePointerCapture(pointer);card.classList.remove("dragging");if(target)target.classList.remove("drop-before","drop-after");
+   if(commit&&moved&&card.isConnected)moveMaterial(row.id,beforeId);
+  }
+  cancelMaterialDrag=()=>finish(false);
+  grip.onpointermove=ev=>{if(ev.pointerId!==pointer)return;y=ev.clientY;if(!moved&&Math.abs(y-start)>5){moved=true;card.classList.add("dragging")}if(moved)update(true)};
+  grip.onpointerup=ev=>{if(ev.pointerId!==pointer)return;if(moved){y=ev.clientY;update(false)}finish(true)};
+  grip.onpointercancel=grip.onlostpointercapture=cancelMaterialDrag;
+ };
+ return grip;
+}
 function renderMaterials(){
   setNavCount("materials",(S.materials||[]).filter(function(row){return materialStatus(row)==="pending"}).length);
   if($("#materialsBoard").hidden)return;
   var list=$("#materialList");
-  var rows=(S.materials||[]).slice().sort(function(a,b){return b.created_at.localeCompare(a.created_at)});
+  if(cancelMaterialDrag)cancelMaterialDrag();
+  var rows=materialRows();
   list.replaceChildren();
   if(!rows.length)list.appendChild(el("p","issue-panel empty","暂无订购记录 / No material orders yet"));
   rows.forEach(function(row){
@@ -2396,7 +2449,7 @@ function renderMaterials(){
     select.value=materialStatus(row);
     select.onchange=function(){if(!approved||!S)return;var current=(S.materials||[]).find(function(item){return item.id===row.id});if(!current||!Object.hasOwn(materialStatusNames,select.value))return;current.status=select.value;save();renderMaterials()};
     meta.append(el("span","issue-pill",row.assignee),select);
-    card.append(button,meta);list.appendChild(card);
+    card.dataset.materialId=row.id;card.append(materialGrip(row,card,rows.length<2),button,meta);list.appendChild(card);
   });
   if($("#materialSheet").classList.contains("on")&&!$("#materialDetail").hidden){
     var row=currentMaterial();
@@ -2526,7 +2579,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 });
 
 /* App releases: do not reload over an open form or pending changes. */
-var appRelease="20261203-materials-2",checkingRelease=false;
+var appRelease="20261203-material-order-1",checkingRelease=false;
 async function checkAppVersion(manual){
  if(checkingRelease||!navigator.onLine)return false;
  checkingRelease=true;
