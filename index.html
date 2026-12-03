@@ -339,6 +339,14 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 #materialsBoard{max-width:840px;margin:0 auto;padding-bottom:14px}
 #materialList{display:grid;gap:8px;margin-top:10px}
 .material-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%;min-height:58px}
+.material-item{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.material-open{display:block;background:none;border:0;padding:0;text-align:left;min-width:0;color:inherit;font:inherit;width:100%}
+.material-meta{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
+.material-status{font:inherit;font-size:13px;font-weight:700;min-height:40px;max-width:115px;border:1px solid transparent;border-radius:8px;padding:5px 4px;background:#f8e6b6;color:#795400}
+.material-status.ordered{background:#dbeafe;color:#19478a;border-color:#bdd4f7}
+.material-status.delivered{background:#d8efdf;color:#215b37;border-color:#b8dfc4}
+.material-status.pending{background:#fff1cb;color:#765100;border-color:#ead69d}
+@media(max-width:500px){.material-item{grid-template-columns:1fr}.material-meta{justify-content:flex-end}.material-status{min-height:44px;max-width:none}.material-open{min-height:36px}}
 .material-item strong,.material-item small{display:block;overflow-wrap:anywhere;white-space:pre-wrap}
 .material-item small{color:var(--muted);margin-top:4px}
 .material-fields{display:grid;gap:10px}
@@ -586,7 +594,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
     </div>
   </form>
   <section id="materialDetail" hidden>
-    <dl id="materialInfo"><dt>位置 / Location</dt><dd id="materialPlace"></dd><dt>材料 / Material</dt><dd id="materialDescription"></dd><dt>负责订购 / Ordered by</dt><dd id="materialOwner"></dd></dl>
+    <dl id="materialInfo"><dt>位置 / Location</dt><dd id="materialPlace"></dd><dt>材料 / Material</dt><dd id="materialDescription"></dd><dt>负责订购 / Ordered by</dt><dd id="materialOwner"></dd><dt>状态 / Status</dt><dd id="materialStatusText"></dd></dl>
     <div class="material-actions">
       <button class="diary-action" id="materialEdit" type="button">修改 / Edit</button>
       <button class="diary-action" id="materialCopy" type="button">复制 / Copy details</button>
@@ -887,7 +895,7 @@ function flat(s){
     out[row.id]={id:row.id,kind:"contact",parent_id:row.trade_id,data:{date:row.date,method:row.method,task_ids:row.task_ids,created_at:row.created_at,...(row.time!==undefined?{time:row.time,result:row.result,note:row.note,visit_date:row.visit_date}: {})}};
   });
   (s.materials||[]).forEach(function(row){
-    out[row.id]={id:row.id,kind:"material",parent_id:null,data:{location:row.location,item:row.item,assignee:row.assignee,created_at:row.created_at}};
+    out[row.id]={id:row.id,kind:"material",parent_id:null,data:{location:row.location,item:row.item,assignee:row.assignee,created_at:row.created_at,...(row.status!==undefined?{status:materialStatus(row)}:{})}};
   });
   s.visits.forEach(function(v){out[v.id]={id:v.id,kind:"visit",parent_id:v.cid,data:{cid:v.cid,date:v.date,start:v.start||"",end:v.end||"",note:v.note||"",jobIds:v.jobIds||[],pending:!!v.pending}}});return out;
 }
@@ -2369,20 +2377,26 @@ $("#issueUploadRetry").onclick=uploadIssuePhotos;
 /* material orders */
 var materialId=null,materialDraft=null,materialPhotoBusy=false,materialPhotoRender=0;
 function currentMaterial(){return (S?.materials||[]).find(function(row){return row.id===materialId})}
+function materialStatus(row){return ["pending","ordered","delivered"].includes(row?.status)?row.status:"pending"}
+var materialStatusNames={pending:"Pending",ordered:"Ordered",delivered:"Delivered"};
 function renderMaterials(){
-  setNavCount("materials",(S.materials||[]).length);
+  setNavCount("materials",(S.materials||[]).filter(function(row){return materialStatus(row)==="pending"}).length);
   if($("#materialsBoard").hidden)return;
   var list=$("#materialList");
   var rows=(S.materials||[]).slice().sort(function(a,b){return b.created_at.localeCompare(a.created_at)});
   list.replaceChildren();
   if(!rows.length)list.appendChild(el("p","issue-panel empty","暂无订购记录 / No material orders yet"));
   rows.forEach(function(row){
-    var button=el("button","material-item"),text=el("span");
+    var card=el("div","material-item"),button=el("button","material-open"),meta=el("div","material-meta"),select=el("select","material-status "+materialStatus(row));
     button.type="button";
-    text.append(el("strong",null,row.item),el("small",null,row.location));
-    button.append(text,el("span","issue-pill",row.assignee));
+    button.append(el("strong",null,row.item),el("small",null,row.location));
     button.onclick=function(){materialId=row.id;openMaterial()};
-    list.appendChild(button);
+    select.setAttribute("aria-label",row.item+" · 订货状态 / Order status");
+    ["pending","ordered","delivered"].forEach(function(key){var option=el("option",null,materialStatusNames[key]);option.value=key;select.appendChild(option)});
+    select.value=materialStatus(row);
+    select.onchange=function(){if(!approved||!S)return;var current=(S.materials||[]).find(function(item){return item.id===row.id});if(!current||!Object.hasOwn(materialStatusNames,select.value))return;current.status=select.value;save();renderMaterials()};
+    meta.append(el("span","issue-pill",row.assignee),select);
+    card.append(button,meta);list.appendChild(card);
   });
   if($("#materialSheet").classList.contains("on")&&!$("#materialDetail").hidden){
     var row=currentMaterial();
@@ -2401,13 +2415,13 @@ function openMaterial(){
   openSheet("#materialSheet");renderMaterialPhotos();
 }
 function renderMaterialInfo(row){
-  if($("#materialPlace").textContent!==row.location||$("#materialDescription").textContent!==row.item||$("#materialOwner").textContent!==row.assignee){
+  if($("#materialPlace").textContent!==row.location||$("#materialDescription").textContent!==row.item||$("#materialOwner").textContent!==row.assignee||$("#materialStatusText").textContent!==materialStatusNames[materialStatus(row)]){
     $("#materialCopyText").hidden=true;$("#materialCopyText").value="";
     $("#materialNotice").textContent="";
   }
   $("#materialPlace").textContent=row.location;
   $("#materialDescription").textContent=row.item;
-  $("#materialOwner").textContent=row.assignee;
+  $("#materialOwner").textContent=row.assignee;$("#materialStatusText").textContent=materialStatusNames[materialStatus(row)];
 }
 function openMaterialForm(row){
   materialId=row?.id||null;
@@ -2440,7 +2454,7 @@ $("#materialForm").onsubmit=function(e){
     Object.assign(row,fields);
   }else{
     var id=crypto.randomUUID();
-    (S.materials ||= []).push({id:id,...fields,created_at:new Date().toISOString()});
+    (S.materials ||= []).push({id:id,...fields,status:"pending",created_at:new Date().toISOString()});
     materialId=id;
   }
   save();renderMaterials();openMaterial();
@@ -2448,7 +2462,7 @@ $("#materialForm").onsubmit=function(e){
 $("#materialCopy").onclick=async function(){
   var row=currentMaterial();
   if(!row)return;
-  var message=["Harcourt – Material order","Location: "+row.location,"Material: "+row.item,"Ordered by: "+row.assignee].join("\n");
+  var message=["Harcourt – Material order","Location: "+row.location,"Material: "+row.item,"Ordered by: "+row.assignee,"Status: "+materialStatusNames[materialStatus(row)]].join("\n");
   try{
     await navigator.clipboard.writeText(message);
     toast("已复制订购详情 / Order copied");
