@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head>
+<head><meta name="harcourt-release" content="20261203-materials-2">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -967,7 +967,7 @@ $("#eventsBtn").onclick=async function(){if(!isOwner)return;try{if(navigator.onL
 
 $("#mobileSchedule").onclick=function(){showDiary(false)};
 $("#mobileTrades").onclick=function(){if(!$("#siteBoard").hidden||showHarcourtPage("schedule"))$("#tradesBoard").scrollIntoView({block:"start"})};
-$("#refreshBtn").onclick=async function(){await drain();await refresh(true);refreshIssueBadge(true);if(!$("#issueBoard").hidden){if($("#issueDetail").hidden)await loadIssues(false);else await loadIssueDetail(false)}};
+$("#refreshBtn").onclick=async function(){if(await checkAppVersion(true))return;await drain();await refresh(true);refreshIssueBadge(true);if(!$("#issueBoard").hidden){if($("#issueDetail").hidden)await loadIssues(false);else await loadIssueDetail(false)}};
 function updatePush(){
  var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  $("#pushHelp").textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone?"iPhone：Safari 分享 → 添加到主屏幕，然后从桌面图标打开并开启通知。 / Add to Home Screen in Safari, open the installed app, then enable notifications.":"点下方开启并允许通知。 / Enable below and allow notifications.";
@@ -978,7 +978,7 @@ $("#enablePush").onclick=async function(){
  try{
  if(!("Notification" in window)||!("serviceWorker" in navigator))throw Error("请添加到主屏幕后打开 / Open from Home Screen");
  var permission=await Promise.race([Notification.requestPermission(),new Promise(function(_,reject){setTimeout(function(){reject(Error("请在系统中允许通知后重试 / Allow notifications in your browser, then retry"))},15000)})]);if(permission!=="granted")throw Error("请在手机设置中允许通知 / Allow notifications in Settings");
- var reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});await navigator.serviceWorker.ready;
+ var reg=await navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"});await navigator.serviceWorker.ready;
  var key=Uint8Array.from(atob(vapidPublic.replace(/-/g,"+").replace(/_/g,"/")),function(x){return x.charCodeAt(0)});
  var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
  await api("subscribe",{subscription:sub.toJSON()});updatePush();toast("通知已开启 / Notifications enabled");
@@ -2525,13 +2525,35 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
   };
 });
 
+/* App releases: do not reload over an open form or pending changes. */
+var appRelease="20261203-materials-2",checkingRelease=false;
+async function checkAppVersion(manual){
+ if(checkingRelease||!navigator.onLine)return false;
+ checkingRelease=true;
+ try{
+  var url=new URL("./release.json",location.href);url.searchParams.set("t",Date.now());
+  var response=await fetch(url,{cache:"no-store"});
+  if(!response.ok)return false;
+  var info=await response.json();
+  if(!info.release||info.release===appRelease)return false;
+  if(working||queue.length||outboxBusy||outboxCount||diaryBusy||issueBusy||photoBusy||materialPhotoBusy||document.querySelector(".sheet.on,dialog[open]")){
+   if(manual)toast("有未完成的操作，保存后再更新 / Finish editing before updating");
+   return false;
+  }
+  var next=new URL("./index.html",location.href);next.searchParams.set("v",info.release);location.replace(next.href);return true;
+ }catch(e){return false}finally{checkingRelease=false}
+}
+window.addEventListener("focus",function(){checkAppVersion(false)});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)checkAppVersion(false)});
+setInterval(function(){if(!document.hidden)checkAppVersion(false)},60000);
 /* boot */
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"}).catch(function(){});
 if(auth){
  try{var access=JSON.parse(localStorage.getItem("hc-approved")||"null");approved=!!access&&access.token===auth.token;isOwner=approved&&access.isOwner;var cache=JSON.parse(localStorage.getItem("hc-cache")||"null");if(cache&&approved&&cache.owner===auth.token&&cache.state){S=cache.state;versions=cache.versions||{};events=cache.events||[];photoMeta=cache.photoMeta||{};lastFlat=flat(S);head();render();drawEvents();$("#manageBtn").hidden=!isOwner;enableOfflinePages();restoreTaskPhotos().catch(()=>{})}}catch(e){}
  if(approved)restoreIssueBadge();
  $("#login").hidden=true;status(navigator.onLine?"连接中 / Connecting…":"离线 / Offline");syncDevice();
 }else{$("#login").hidden=false}
+checkAppVersion(false);
 })();
 </script>
 </body></html>

@@ -1,4 +1,4 @@
-const CACHE = "harcourt-shell-v3";
+const CACHE = "harcourt-shell-v4";
 const PATHS = ["./", "./index.html", "./offline.js", "./manifest.webmanifest", "./icon.svg", "./icon.png", "./jspdf.umd.min.js?v=4.1.0"];
 const shell = new Map(PATHS.map(path => {
   const url = new URL(path, self.registration.scope);
@@ -19,7 +19,7 @@ self.addEventListener("fetch", event => {
     const cache = await caches.open(CACHE);
     const key = shell.get(url.pathname);
     try {
-      const response = await fetch(event.request, {signal: AbortSignal.timeout(3500)});
+      const response = await fetch(event.request, {cache:"no-store", signal: AbortSignal.timeout(12000)});
       if (!response.ok) return await cache.match(key) || response;
       await cache.put(key, response.clone()).catch(() => {});
       return response;
