@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261203-diary-daylock-1">
+<head><meta name="harcourt-release" content="20261203-grouped-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -309,6 +309,21 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 .issue-form .issue-photo-section{border-top:0;margin-top:0;padding-top:0}
 </style>
 <style>
+#notifyBtn{display:flex;align-items:center;gap:5px;min-width:84px!important;color:#245748;text-align:left;background:#edf5f0;border:1px solid #c6dbd0}
+#notifyBtn svg{width:22px;height:22px;flex:none}
+#notifyBtn .push-label{font-size:10px;line-height:1.2;font-weight:700;white-space:nowrap}
+#notifyBtn .push-label b{display:block;font-size:12px}
+#notifyBtn.push-on{background:#d6eadc;color:#174f32}
+.group-tabs{display:flex;gap:6px;margin:10px 0}
+.group-tabs button{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:7px 3px}
+.group-tabs button[aria-pressed=true]{background:#194b40;color:white;border-color:#194b40}
+.group-tabs small{display:block;font-size:11px;font-weight:500}
+.contact-task-list{display:grid;gap:4px;margin:10px 0}
+.contact-task-list label{min-height:44px}
+.contact-task-list label.done span{text-decoration:line-through;color:var(--muted)}
+.contact-note{display:grid;gap:6px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.contact-note textarea{width:100%;min-height:65px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.contact-note button{justify-self:end}
 .job button.txt{border:0;background:none;text-align:left;padding:4px 0;min-height:44px;color:var(--ink);cursor:pointer}
 .job button.txt:focus-visible{outline:2px solid var(--app-link);outline-offset:2px}
 #contactBoard{max-width:840px;margin:0 auto;padding-bottom:14px}
@@ -398,7 +413,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <body>
 <header>
   <div class="app-brand"><span class="app-mark" aria-hidden="true">H</span><div><h1 id="ptitle">Harcourt 工地</h1><p id="psub"></p></div></div>
-  <div class="headActions"><button class="icon" id="notifyBtn" aria-label="Notifications 推送">🔔</button><button class="icon" id="refreshBtn" aria-label="Refresh 刷新">↻</button></div>
+  <div class="headActions"><button class="icon" id="notifyBtn" aria-label="自动消息推送 / Auto push"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4M2 5l2-2m18 2-2-2"/></svg><span class="push-label">自动推送 / Push<b id="pushHeaderState">—</b></span></button><button class="icon" id="refreshBtn" aria-label="Refresh 刷新">↻</button></div>
 </header>
 
 <div class="statusbar"><span id="syncStatus">连接中 / Connecting…</span><div class="statusActions"><button id="manageBtn" hidden>审批 / Approvals <b id="adminBadge">0</b></button><button id="logoutBtn">退出 / Sign out</button></div></div>
@@ -557,7 +572,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <main id="contactBoard" aria-labelledby="contactTitle" hidden>
   <nav class="issue-navigation" aria-label="待联系导航 / Contact navigation"><button class="issue-back" id="contactHome" type="button">‹ 返回首页 / Home</button></nav>
   <section class="app-hero"><div><h2 id="contactTitle">待联系进场 / Contact trades</h2><p id="contactSummary" role="status"></p></div></section>
-  <div id="contactList"></div>
+  <div class="group-tabs" id="contactTabs" aria-label="联系分类 / Contact groups"><button type="button" data-contact-group="pending" aria-pressed="true">待联系 <small>To contact · 0</small></button><button type="button" data-contact-group="contacted" aria-pressed="false">已联系 <small>Contacted · 0</small></button></div><div id="contactList"></div>
 </main>
 <dialog id="contactLogDialog" class="issue-dialog" aria-labelledby="contactLogTitle">
   <header class="diary-sheet-head"><h2 id="contactLogTitle">记录联系 / Log contact</h2><button class="diary-close" id="contactLogClose" type="button" aria-label="关闭 / Close">×</button></header>
@@ -576,7 +591,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <main id="materialsBoard" aria-labelledby="materialsTitle" hidden>
   <nav class="issue-navigation" aria-label="订材料导航 / Materials navigation"><button class="issue-back" id="materialsHome" type="button">‹ 返回首页 / Home</button></nav>
   <section class="app-hero"><h2 id="materialsTitle">订材料 / Materials</h2><button class="btn pri schedule-add" id="materialNew" type="button">＋ 添加材料 <small>Add item</small></button></section>
-  <div id="materialList"></div>
+  <div class="group-tabs" id="materialTabs" aria-label="订货分类 / Order groups"><button type="button" data-material-group="pending" aria-pressed="true">Pending <small>待订货 · 0</small></button><button type="button" data-material-group="ordered" aria-pressed="false">Ordered <small>已订货 · 0</small></button><button type="button" data-material-group="delivered" aria-pressed="false">Delivered <small>已送达 · 0</small></button></div><div id="materialList"></div>
 </main>
 <p class="foot"><button class="icon" id="exportData">导出记录 / Export records</button></p>
 <nav class="app-mobile-nav" aria-label="工地导航 / Site navigation">
@@ -896,7 +911,7 @@ async function syncDevice(){
 
 function flat(s){
  var out={};
- s.contractors.forEach(function(c){out[c.id]={id:c.id,kind:"contractor",parent_id:null,data:{name:c.name,who:"",phone:c.phone||"",color:c.color}};c.jobs.forEach(function(j){out[j.id]={id:j.id,kind:"job",parent_id:c.id,data:{text:j.text,done:!!j.done}};if(Number.isSafeInteger(j.position))out[j.id].data.position=j.position;if(!j.done&&j.ready===true)out[j.id].data.ready=true;(j.rooms||[]).forEach(function(r){out[r.id]={id:r.id,kind:"room",parent_id:j.id,data:{name:r.name,note:r.note||"",done:!!r.done}}})})});
+ s.contractors.forEach(function(c){out[c.id]={id:c.id,kind:"contractor",parent_id:null,data:{name:c.name,who:"",phone:c.phone||"",color:c.color,...(c.contact_note!==undefined?{contact_note:c.contact_note}:{}),...(c.contact_task_ids!==undefined?{contact_task_ids:c.contact_task_ids}:{})}};c.jobs.forEach(function(j){out[j.id]={id:j.id,kind:"job",parent_id:c.id,data:{text:j.text,done:!!j.done}};if(Number.isSafeInteger(j.position))out[j.id].data.position=j.position;if(!j.done&&j.ready===true)out[j.id].data.ready=true;(j.rooms||[]).forEach(function(r){out[r.id]={id:r.id,kind:"room",parent_id:j.id,data:{name:r.name,note:r.note||"",done:!!r.done}}})})});
   (s.contacts||[]).forEach(function(row){
     out[row.id]={id:row.id,kind:"contact",parent_id:row.trade_id,data:{date:row.date,method:row.method,task_ids:row.task_ids,created_at:row.created_at,...(row.time!==undefined?{time:row.time,result:row.result,note:row.note,visit_date:row.visit_date}: {})}};
   });
@@ -974,7 +989,14 @@ $("#eventsBtn").onclick=async function(){if(!isOwner)return;try{if(navigator.onL
 $("#mobileSchedule").onclick=function(){showDiary(false)};
 $("#mobileTrades").onclick=function(){if(!$("#siteBoard").hidden||showHarcourtPage("schedule"))$("#tradesBoard").scrollIntoView({block:"start"})};
 $("#refreshBtn").onclick=async function(){if(await checkAppVersion(true))return;await drain();await refresh(true);refreshIssueBadge(true);if(!$("#issueBoard").hidden){if($("#issueDetail").hidden)await loadIssues(false);else await loadIssueDetail(false)}};
+async function updatePushHeader(){
+ var button=$("#notifyBtn"),state=$("#pushHeaderState");
+ try{var reg="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration("./"):null,sub=reg&&await reg.pushManager.getSubscription(),on=!!sub&&"Notification" in window&&Notification.permission==="granted";
+ button.classList.toggle("push-on",on);state.textContent=on?"开启 / ON":"关闭 / OFF";button.setAttribute("aria-label","自动消息推送 / Auto push: "+(on?"ON":"OFF"));
+ }catch(e){state.textContent="未知 / Unknown"}
+}
 function updatePush(){
+ updatePushHeader();
  var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  $("#pushHelp").textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone?"iPhone：Safari 分享 → 添加到主屏幕，然后从桌面图标打开并开启通知。 / Add to Home Screen in Safari, open the installed app, then enable notifications.":"点下方开启并允许通知。 / Enable below and allow notifications.";
  $("#pushStatus").textContent="Notification" in window?"通知权限 / Permission: "+Notification.permission:"此浏览器不支持推送 / Push not supported";
@@ -1302,7 +1324,8 @@ function setNavCount(section,count){
     badge.textContent=count;badge.hidden=!count;
   });
 }
-var contactLogTrade=null;
+var contactLogTrade=null,contactGroup="pending",contactNoteDrafts=new Map();
+document.querySelectorAll("[data-contact-group]").forEach(b=>b.onclick=function(){contactGroup=b.dataset.contactGroup;renderContactQueue()});
 function contactHistory(trade){
   return (S.contacts||[]).filter(function(log){return log.trade_id===trade.id}).sort(function(a,b){return b.date.localeCompare(a.date)||(b.time||"").localeCompare(a.time||"")||b.created_at.localeCompare(a.created_at)});
 }
@@ -1359,13 +1382,17 @@ function renderContactQueue(){
     var latest=history[0],covered=new Set(latest?.task_ids||[]);
     var needsContact=tasks.some(function(task){return !covered.has(task.id)});
     var pending=needsContact||(tasks.length>0&&latest?.result!=="confirmed");
-    return {trade:trade,tasks:tasks,history:history,pending:pending,needsContact:needsContact};
-  }).filter(function(group){return group.tasks.length||group.history.length});
+    var completedIds=new Set((trade.contact_task_ids||[]).concat(history.flatMap(log=>log.task_ids||[])));
+    var checklist=trade.jobs.filter(task=>tasks.includes(task)||(task.done&&completedIds.has(task.id)));
+    return {trade:trade,tasks:tasks,checklist:checklist,history:history,pending:pending,needsContact:needsContact,contacted:!!latest&&!needsContact};
+  }).filter(function(group){return group.checklist.length||group.history.length||group.trade.contact_note});
   groups.sort(function(a,b){return Number(b.pending)-Number(a.pending)});
   var pending=groups.filter(function(group){return group.pending}).length;
   setNavCount("contact",pending);
   if($("#contactBoard").hidden)return;
   $("#contactSummary").textContent=pending+" 个工种待跟进 / "+pending+" trades to follow up";
+  document.querySelectorAll("[data-contact-group]").forEach(b=>{var key=b.dataset.contactGroup;b.setAttribute("aria-pressed",String(key===contactGroup));b.querySelector("small").textContent=(key==="pending"?"To contact":"Contacted")+" · "+groups.filter(g=>g.contacted===(key==="contacted")).length});
+  groups=groups.filter(g=>g.contacted===(contactGroup==="contacted"));
   var list=$("#contactList");
   var expanded=new Set(Array.from(list.querySelectorAll("details[open]")).map(function(d){return d.dataset.trade}));
   list.replaceChildren();
@@ -1398,7 +1425,15 @@ function renderContactQueue(){
       again.type="button";again.onclick=function(){openContactLog(trade)};actions.appendChild(again);
     }
     card.appendChild(actions);
-    var tasks=el("ol");group.tasks.forEach(function(task){tasks.appendChild(el("li",null,task.text))});card.appendChild(tasks);
+    var tasks=el("div","contact-task-list");group.checklist.forEach(function(task){
+      var check=taskCheckbox(task.text,!!task.done,function(checked){var current=C(trade.id),job=current?.jobs.find(j=>j.id===task.id);if(!job||!approved)return;current.contact_task_ids=Array.from(new Set((current.contact_task_ids||[]).concat(job.id)));job.done=checked;job.ready=!checked;save();render()});
+      check.classList.toggle("done",!!task.done);tasks.appendChild(check)
+    });card.appendChild(tasks);
+    var noteBox=el("div","contact-note"),label=el("label",null,"进场重点 / Visit notes"),note=el("textarea"),noteSave=el("button","diary-action","保存备注 / Save note");
+    note.value=contactNoteDrafts.has(trade.id)?contactNoteDrafts.get(trade.id):trade.contact_note||"";note.maxLength=2000;note.rows=2;note.placeholder="当天重要事项 / Important work for the visit";note.setAttribute("aria-label",trade.name+" · Visit notes");
+    note.oninput=()=>contactNoteDrafts.set(trade.id,note.value);
+    noteSave.type="button";noteSave.onclick=function(){var current=C(trade.id);if(!current||!approved)return;current.contact_note=note.value.trim();contactNoteDrafts.delete(trade.id);save();renderContactQueue();toast("备注已保存 / Note saved")};
+    label.appendChild(note);noteBox.append(label,noteSave);card.appendChild(noteBox);
     list.appendChild(card);
   });
 }
@@ -2394,18 +2429,19 @@ var materialId=null,materialDraft=null,materialPhotoBusy=false,materialPhotoRend
 function currentMaterial(){return (S?.materials||[]).find(function(row){return row.id===materialId})}
 function materialStatus(row){return ["pending","ordered","delivered"].includes(row?.status)?row.status:"pending"}
 var materialStatusNames={pending:"Pending",ordered:"Ordered",delivered:"Delivered"};
-var cancelMaterialDrag=null;
+var cancelMaterialDrag=null,materialGroup="pending";
+document.querySelectorAll("[data-material-group]").forEach(b=>b.onclick=function(){materialGroup=b.dataset.materialGroup;renderMaterials()});
 function materialRows(){return (S?.materials||[]).slice().sort(function(a,b){
  var ap=Number.isSafeInteger(a.position)?a.position:-Infinity,bp=Number.isSafeInteger(b.position)?b.position:-Infinity;
  return (ap===bp?0:ap<bp?-1:1)||String(b.created_at||"").localeCompare(String(a.created_at||""))||a.id.localeCompare(b.id);
 })}
 function moveMaterial(rowId,beforeId){
  if(!approved||!S)return;
- var rows=materialRows(),index=rows.findIndex(r=>r.id===rowId);
+ var all=materialRows(),rows=all.filter(r=>materialStatus(r)===materialGroup),index=rows.findIndex(r=>r.id===rowId);
  if(index<0||beforeId===rowId)return;
  var row=rows.splice(index,1)[0],target=beforeId?rows.findIndex(r=>r.id===beforeId):rows.length;
  if(target<0||target===index)return;
- rows.splice(target,0,row);rows.forEach((r,i)=>r.position=i);save();renderMaterials();
+ rows.splice(target,0,row);var next=0;all.map(r=>materialStatus(r)===materialGroup?rows[next++]:r).forEach((r,i)=>r.position=i);save();renderMaterials();
  document.querySelectorAll(".material-item").forEach(c=>{if(c.dataset.materialId===rowId)c.querySelector(".material-grip").focus({preventScroll:true})});
  toast("材料顺序已保存 / Material order saved");
 }
@@ -2445,7 +2481,9 @@ function renderMaterials(){
   if($("#materialsBoard").hidden)return;
   var list=$("#materialList");
   if(cancelMaterialDrag)cancelMaterialDrag();
-  var rows=materialRows();
+  var all=materialRows();
+  document.querySelectorAll("[data-material-group]").forEach(b=>{var key=b.dataset.materialGroup;b.setAttribute("aria-pressed",String(key===materialGroup));b.querySelector("small").textContent=({pending:"待订货",ordered:"已订货",delivered:"已送达"}[key])+" · "+all.filter(r=>materialStatus(r)===key).length});
+  var rows=all.filter(r=>materialStatus(r)===materialGroup);
   list.replaceChildren();
   if(!rows.length)list.appendChild(el("p","issue-panel empty","暂无订购记录 / No material orders yet"));
   rows.forEach(function(row){
@@ -2456,7 +2494,7 @@ function renderMaterials(){
     select.setAttribute("aria-label",row.item+" · 订货状态 / Order status");
     ["pending","ordered","delivered"].forEach(function(key){var option=el("option",null,materialStatusNames[key]);option.value=key;select.appendChild(option)});
     select.value=materialStatus(row);
-    select.onchange=function(){if(!approved||!S)return;var current=(S.materials||[]).find(function(item){return item.id===row.id});if(!current||!Object.hasOwn(materialStatusNames,select.value))return;current.status=select.value;save();renderMaterials()};
+    select.onchange=function(){if(!approved||!S)return;var current=(S.materials||[]).find(function(item){return item.id===row.id});if(!current||!Object.hasOwn(materialStatusNames,select.value))return;current.status=select.value;save();renderMaterials();toast("已移至 / Moved to "+materialStatusNames[current.status])};
     meta.append(el("span","issue-pill",row.assignee),select);
     card.dataset.materialId=row.id;card.append(materialGrip(row,card,rows.length<2),button,meta);
     if(materialStatus(row)==="ordered"){
@@ -2505,7 +2543,7 @@ function openMaterialForm(row){
   $("#materialCopyText").hidden=true;$("#materialNotice").textContent="";
   openSheet("#materialSheet");$("#materialLocation").focus();
 }
-$("#materialNew").onclick=function(){openMaterialForm(null)};
+$("#materialNew").onclick=function(){materialGroup="pending";renderMaterials();openMaterialForm(null)};
 $("#materialEdit").onclick=function(){var row=currentMaterial();if(row)openMaterialForm(row)};
 $("#materialCancel").onclick=function(){if(materialDraft&&currentMaterial())openMaterial();else closeSheet("#materialSheet")};
 $("#materialForm").onsubmit=function(e){
@@ -2596,7 +2634,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 });
 
 /* App releases: do not reload over an open form or pending changes. */
-var appRelease="20261203-diary-daylock-1",checkingRelease=false;
+var appRelease="20261203-grouped-1",checkingRelease=false;
 async function checkAppVersion(manual){
  if(checkingRelease||!navigator.onLine)return false;
  checkingRelease=true;
@@ -2617,6 +2655,9 @@ window.addEventListener("focus",function(){checkAppVersion(false)});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)checkAppVersion(false)});
 setInterval(function(){if(!document.hidden)checkAppVersion(false)},60000);
 /* boot */
+window.addEventListener("focus",updatePushHeader);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)updatePushHeader()});
+updatePushHeader();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"}).catch(function(){});
 if(auth){
  try{var access=JSON.parse(localStorage.getItem("hc-approved")||"null");approved=!!access&&access.token===auth.token;isOwner=approved&&access.isOwner;var cache=JSON.parse(localStorage.getItem("hc-cache")||"null");if(cache&&approved&&cache.owner===auth.token&&cache.state){S=cache.state;versions=cache.versions||{};events=cache.events||[];photoMeta=cache.photoMeta||{};lastFlat=flat(S);head();render();drawEvents();$("#manageBtn").hidden=!isOwner;enableOfflinePages();restoreTaskPhotos().catch(()=>{})}}catch(e){}
