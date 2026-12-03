@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261203-photo-gallery-1">
+<head><meta name="harcourt-release" content="20261203-trade-sort-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1237,7 +1237,7 @@ $("#vSave").onclick=function(){var cid=$("#vC").value,d=$("#vD").value;if(!d){to
 $("#vDel").onclick=function(){if(editV)requestDelete(editV.id).then(function(){closeSheet("#vSheet")})};
 
 /* contractors list */
-function renderContractors(){var g=$("#clist");g.textContent="";S.contractors.forEach(function(c){var b=el("button","ccard");b.style.borderLeftColor=c.color;b.appendChild(el("b",null,c.name));
+function renderContractors(){var g=$("#clist");g.textContent="";S.contractors.slice().sort(function(a,b){return a.name.localeCompare(b.name,"en",{sensitivity:"base",numeric:true})}).forEach(function(c){var b=el("button","ccard");b.style.borderLeftColor=c.color;b.appendChild(el("b",null,c.name));
   var open=c.jobs.filter(function(j){return!j.done}).length,ph=c.jobs.reduce(function(s,j){return s+j.photos.length},0);b.appendChild(el("div","cnt",open+" 未完成 / Open · "+c.jobs.length+" 总计 / Total"+(ph?" · 📷 "+ph:"")));b.onclick=function(){openContractor(c.id)};g.appendChild(b)})}
 
 var curC=null,cancelTaskDrag=null;
@@ -2664,7 +2664,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 });
 
 /* App releases: do not reload over an open form or pending changes. */
-var appRelease="20261203-photo-gallery-1",checkingRelease=false;
+var appRelease="20261203-trade-sort-1",checkingRelease=false;
 async function checkAppVersion(manual){
  if(checkingRelease||!navigator.onLine)return false;
  checkingRelease=true;
