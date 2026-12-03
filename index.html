@@ -314,6 +314,13 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 .nav-count{display:inline-block;min-width:17px;padding:1px 4px;border-radius:99px;background:var(--app-accent);color:#27332b;font-size:10px;font-weight:800;vertical-align:middle}
 .nav-count[hidden]{display:none}
 #contactList{display:grid;gap:8px;margin-top:10px}
+.contact-log-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.contact-log-row label{display:flex;align-items:center;gap:6px;min-height:44px;font-size:14px}
+.contact-log-row input{width:20px;height:20px;accent-color:var(--app-link)}
+.contact-history{margin-top:6px;border-top:1px solid var(--line);padding-top:7px;font-size:13px}
+.contact-history summary{cursor:pointer;color:var(--app-link);min-height:36px;padding:6px 0}
+.contact-history ul{padding-left:20px}
+.contact-history li{padding:4px 0;color:var(--muted)}
 .contact-card{margin:0;padding:12px 14px}
 .contact-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .contact-card-head>div{min-width:0}
@@ -530,6 +537,14 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
   <section class="app-hero"><div><h2 id="contactTitle">待联系进场 / Contact trades</h2><p id="contactSummary" role="status"></p></div></section>
   <div id="contactList"></div>
 </main>
+<dialog id="contactLogDialog" class="issue-dialog" aria-labelledby="contactLogTitle">
+  <header class="diary-sheet-head"><h2 id="contactLogTitle">记录联系 / Log contact</h2><button class="diary-close" id="contactLogClose" type="button" aria-label="关闭 / Close">×</button></header>
+  <form id="contactLogForm" class="material-fields">
+    <label>联系日期 / Contact date<input type="date" id="contactLogDate" required></label>
+    <label>联系方式 / Method<select id="contactLogMethod" required><option value="">请选择 / Select</option><option value="phone">电话 / Phone</option><option value="sms">短信 / SMS</option><option value="email">Email</option><option value="wechat">微信 / WeChat</option><option value="other">其他 / Other</option></select></label>
+    <button class="btn pri" type="submit">保存联系记录 / Save contact</button>
+  </form>
+</dialog>
 <main id="materialsBoard" aria-labelledby="materialsTitle" hidden>
   <nav class="issue-navigation" aria-label="订材料导航 / Materials navigation"><button class="issue-back" id="materialsHome" type="button">‹ 返回首页 / Home</button></nav>
   <section class="app-hero"><h2 id="materialsTitle">订材料 / Materials</h2><button class="btn pri schedule-add" id="materialNew" type="button">＋ 添加材料 <small>Add item</small></button></section>
@@ -854,6 +869,9 @@ async function syncDevice(){
 function flat(s){
  var out={};
  s.contractors.forEach(function(c){out[c.id]={id:c.id,kind:"contractor",parent_id:null,data:{name:c.name,who:"",phone:c.phone||"",color:c.color}};c.jobs.forEach(function(j){out[j.id]={id:j.id,kind:"job",parent_id:c.id,data:{text:j.text,done:!!j.done}};if(Number.isSafeInteger(j.position))out[j.id].data.position=j.position;if(!j.done&&j.ready===true)out[j.id].data.ready=true;(j.rooms||[]).forEach(function(r){out[r.id]={id:r.id,kind:"room",parent_id:j.id,data:{name:r.name,note:r.note||"",done:!!r.done}}})})});
+  (s.contacts||[]).forEach(function(row){
+    out[row.id]={id:row.id,kind:"contact",parent_id:row.trade_id,data:{date:row.date,method:row.method,task_ids:row.task_ids,created_at:row.created_at}};
+  });
   (s.materials||[]).forEach(function(row){
     out[row.id]={id:row.id,kind:"material",parent_id:null,data:{location:row.location,item:row.item,assignee:row.assignee,created_at:row.created_at}};
   });
@@ -867,7 +885,7 @@ function stateFrom(records){
  cs.forEach(function(c){c.jobs.sort(function(a,b){
   return (Number.isSafeInteger(a.position)?a.position:Number.MAX_SAFE_INTEGER)-(Number.isSafeInteger(b.position)?b.position:Number.MAX_SAFE_INTEGER);
  })});
- return{project:"Harcourt · 17–19 Harcourt St",contractors:cs,materials:records.filter(function(r){return r.kind==="material"}).map(function(r){return {...r.data,id:r.id}}),visits:records.filter(function(r){return r.kind==="visit"&&by[r.parent_id]}).map(function(r){return Object.assign({id:r.id},r.data)})};
+ return{project:"Harcourt · 17–19 Harcourt St",contractors:cs,contacts:records.filter(function(r){return r.kind==="contact"}).map(function(r){return {...r.data,id:r.id,trade_id:r.parent_id}}),materials:records.filter(function(r){return r.kind==="material"}).map(function(r){return {...r.data,id:r.id}}),visits:records.filter(function(r){return r.kind==="visit"&&by[r.parent_id]}).map(function(r){return Object.assign({id:r.id},r.data)})};
 }
 function persist(){localStorage.setItem("hc-queue",JSON.stringify(queue));localStorage.setItem("hc-cache",JSON.stringify({owner:auth?.token,state:S,versions:versions,photoMeta:photoMeta,events:events}));}
 function save(){
@@ -876,8 +894,8 @@ function save(){
  Object.keys(lastFlat).forEach(function(id){if(!now[id])ops.push(Object.assign({},lastFlat[id],{deleted:true}))});
  if(!ops.length){persist();return}
  var added=ops.find(function(o){return !lastFlat[o.id]&&!o.deleted}),c=added&&(added.kind==="contractor"?added.data:C(added.parent_id));
- var title=added?({job:"新增工作 / New task",visit:"新增进场安排 / New visit",contractor:"新增工种 / New contractor",material:"新增材料订购 / New material order"}[added.kind]||"工地更新 / Site update"):"工地更新 / Site update";
- var body=added?.kind==="material"?added.data.assignee:added?(added.kind==="job"?((c?c.name+" · ":"")+added.data.text):added.kind==="visit"?((c?c.name+" · ":"")+added.data.date+" "+tlabel(added.data)):added.data.name):ops.length+" item(s) updated";
+ var title=added?({job:"新增工作 / New task",visit:"新增进场安排 / New visit",contractor:"新增工种 / New contractor",material:"新增材料订购 / New material order",contact:"记录联系 / Contact logged"}[added.kind]||"工地更新 / Site update"):"工地更新 / Site update";
+ var body=added?.kind==="contact"?((c?.name||"Trade")+" · "+added.data.date):added?.kind==="material"?added.data.assignee:added?(added.kind==="job"?((c?c.name+" · ":"")+added.data.text):added.kind==="visit"?((c?c.name+" · ":"")+added.data.date+" "+tlabel(added.data)):added.data.name):ops.length+" item(s) updated";
  generation++;queue.push({requestId:crypto.randomUUID(),ops:ops,title:title,body:body});
  lastFlat=now;
  try{persist()}catch(e){halted=true;showProblem("本机空间不足，修改尚未同步 / Local storage full. Export your changes.");return}
@@ -1116,7 +1134,8 @@ document.querySelectorAll(".sheet").forEach(function(sheet){
   ["#diaryTradeDialog","#diaryCloseTrade"],
   ["#diaryPhotoDialog","#diaryPhotoClose"],
   ["#issueEditor","#issueCloseEditor"],
-  ["#issueResolveDialog","#issueCloseResolve"]
+  ["#issueResolveDialog","#issueCloseResolve"],
+  ["#contactLogDialog","#contactLogClose"]
 ].forEach(function(pair){
   var dialog=$(pair[0]), closeButton=$(pair[1]);
   dismissOnBackdrop(dialog,function(e){
@@ -1255,24 +1274,75 @@ function setNavCount(section,count){
     badge.textContent=count;badge.hidden=!count;
   });
 }
+var contactLogTrade=null;
+function contactHistory(trade){
+  return (S.contacts||[]).filter(function(log){return log.trade_id===trade.id}).sort(function(a,b){return b.date.localeCompare(a.date)||b.created_at.localeCompare(a.created_at)});
+}
+function contactMethod(method){
+  return {phone:"电话 / Phone",sms:"短信 / SMS",email:"Email",wechat:"微信 / WeChat",other:"其他 / Other"}[method]||method;
+}
+function openContactLog(trade){
+  contactLogTrade=trade.id;
+  $("#contactLogTitle").textContent=trade.name+" · 联系记录 / Log contact";
+  $("#contactLogDate").value=siteToday();
+  $("#contactLogDate").max=siteToday();
+  $("#contactLogMethod").value="";
+  $("#contactLogDialog").showModal();
+}
+$("#contactLogClose").onclick=function(){$("#contactLogDialog").close()};
+$("#contactLogForm").onsubmit=function(e){
+  e.preventDefault();
+  var trade=C(contactLogTrade);
+  if(!trade||!approved)return;
+  var date=$("#contactLogDate").value,method=$("#contactLogMethod").value;
+  if(!date||date>siteToday()||!["phone","sms","email","wechat","other"].includes(method))return;
+  (S.contacts ||= []).push({id:crypto.randomUUID(),trade_id:trade.id,date:date,method:method,task_ids:readyTasks(trade).map(function(task){return task.id}),created_at:new Date().toISOString()});
+  save();$("#contactLogDialog").close();renderContactQueue();
+};
 function renderContactQueue(){
-  var groups=S.contractors.map(function(trade){return {trade:trade,tasks:readyTasks(trade)}}).filter(function(group){return group.tasks.length});
-  setNavCount("contact",groups.length);
+  var groups=S.contractors.map(function(trade){
+    var tasks=readyTasks(trade),history=contactHistory(trade);
+    var latest=history[0],covered=new Set(latest?.task_ids||[]);
+    return {trade:trade,tasks:tasks,history:history,pending:tasks.some(function(task){return !covered.has(task.id)})};
+  }).filter(function(group){return group.tasks.length||group.history.length});
+  groups.sort(function(a,b){return Number(b.pending)-Number(a.pending)});
+  var pending=groups.filter(function(group){return group.pending}).length;
+  setNavCount("contact",pending);
   if($("#contactBoard").hidden)return;
-  var total=groups.reduce(function(count,group){return count+group.tasks.length},0);
-  $("#contactSummary").textContent=groups.length+" 个工种 · "+total+" 项可开工 / "+groups.length+" trades · "+total+" ready tasks";
-  var list=$("#contactList");list.replaceChildren();
+  $("#contactSummary").textContent=pending+" 个工种待联系 / "+pending+" trades to contact";
+  var list=$("#contactList");
+  var expanded=new Set(Array.from(list.querySelectorAll("details[open]")).map(function(d){return d.dataset.trade}));
+  list.replaceChildren();
   if(!groups.length)list.appendChild(el("p","issue-panel empty","暂无待联系任务。勾选 Ready 后会显示在这里。 / Ready tasks will appear here."));
   groups.forEach(function(group){
     var trade=group.trade,card=el("section","issue-panel contact-card"),head=el("div","contact-card-head"),title=el("div");
-    title.append(el("h3",null,trade.name),el("p","issue-muted","请联系安排进场 / Contact to arrange a visit"));
+    title.append(el("h3",null,trade.name),el("p","issue-muted",group.pending?"请联系安排进场 / Contact to arrange a visit":"已记录联系 / Contact logged"));
     var open=el("button","diary-action","打开工种 / Open trade");
     open.type="button";open.setAttribute("aria-label","打开工种 / Open trade: "+trade.name);
     open.onclick=function(){openContractor(trade.id)};
     head.append(title,open);
     var tasks=el("ol");
     group.tasks.forEach(function(task){tasks.appendChild(el("li",null,task.text))});
-    card.append(head,tasks);list.appendChild(card);
+    var actions=el("div","contact-log-row"),label=el("label"),tick=el("input");
+    tick.type="checkbox";tick.checked=!group.pending;tick.disabled=!group.pending;
+    tick.setAttribute("aria-label","已联系 / Contacted: "+trade.name);
+    tick.onchange=function(){tick.checked=false;openContactLog(trade)};
+    label.append(tick,"已联系 / Contacted");
+    actions.appendChild(label);
+    if(group.history.length){
+      var again=el("button","diary-action","＋ 再次联系 / Follow up");
+      again.type="button";again.onclick=function(){openContactLog(trade)};
+      actions.appendChild(again);
+    }
+    card.append(head,tasks,actions);
+    if(group.history.length){
+      var history=el("details","contact-history"),entries=el("ul");
+      history.dataset.trade=trade.id;history.open=expanded.has(trade.id);
+      history.appendChild(el("summary",null,"最近联系 / Last: "+group.history[0].date+" · "+contactMethod(group.history[0].method)+" ("+group.history.length+")"));
+      group.history.forEach(function(log){entries.appendChild(el("li",null,log.date+" · "+contactMethod(log.method)))});
+      history.appendChild(entries);card.appendChild(history);
+    }
+    list.appendChild(card);
   });
 }
 function refreshReadyControls(){
