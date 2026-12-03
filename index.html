@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261203-grouped-1">
+<head><meta name="harcourt-release" content="20261203-photo-gallery-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -324,6 +324,18 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 .contact-note{display:grid;gap:6px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 .contact-note textarea{width:100%;min-height:65px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
 .contact-note button{justify-self:end}
+</style><style>
+#diaryPhotoDialog{margin:auto!important;width:min(780px,calc(100% - 18px))!important;max-height:calc(100dvh - 32px)!important;border-radius:18px!important;padding:12px!important}
+#diaryPhotoDialog img{width:100%;height:min(57dvh,570px);max-height:none!important;object-fit:contain;display:block;background:#f1f3f4;border-radius:10px;margin:5px auto!important;touch-action:pan-y}
+.gallery-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.gallery-controls button,.gallery-note button{min-width:44px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.gallery-note{display:flex;gap:8px;align-items:center;margin-top:8px}
+.gallery-note textarea{flex:1;min-width:0;min-height:50px;max-height:95px;resize:vertical;border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.gallery-note button{padding:8px}
+#viewer .gallery-note{padding:0 12px 8px}#viewer .gallery-note textarea{background:#222;color:#fff;border-color:#555}#viewer .gallery-note button{background:#315d50;color:#fff;border:0}
+#viewer .viewerInfo{padding-top:calc(12px + env(safe-area-inset-top))}
+#viewer img{touch-action:pan-y}
+</style><style>
 .job button.txt{border:0;background:none;text-align:left;padding:4px 0;min-height:44px;color:var(--ink);cursor:pointer}
 .job button.txt:focus-visible{outline:2px solid var(--app-link);outline-offset:2px}
 #contactBoard{max-width:840px;margin:0 auto;padding-bottom:14px}
@@ -487,7 +499,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
     <button class="btn pri primary" id="diarySaveTrade" type="button">保存工种记录 / Save trade entry</button>
   </div>
 </dialog>
-<dialog id="diaryPhotoDialog" aria-labelledby="diaryPhotoTitle"><header class="diary-sheet-head"><h2 id="diaryPhotoTitle">现场照片 / Site photo</h2><button type="button" class="diary-close" id="diaryPhotoClose" aria-label="关闭 / Close">×</button></header><img id="diaryBigPhoto" alt="现场照片 / Site photo"></dialog>
+<dialog id="diaryPhotoDialog" aria-labelledby="diaryPhotoTitle"><header class="diary-sheet-head"><h2 id="diaryPhotoTitle">现场照片 / Site photo</h2><button type="button" class="diary-close" id="diaryPhotoClose" aria-label="关闭 / Close">×</button></header><img id="diaryBigPhoto" alt="现场照片 / Site photo"><div class="gallery-controls"><button id="galleryPrev" type="button" aria-label="上一张 / Previous">‹</button><span id="galleryCount"></span><button id="galleryNext" type="button" aria-label="下一张 / Next">›</button></div><div class="gallery-note"><textarea id="galleryCaption" rows="2" maxlength="600" placeholder="这张照片拍的是什么？ / Photo description"></textarea><button id="gallerySave" type="button">保存 / Save</button></div><p id="galleryStatus" role="status" class="issue-muted"></p></dialog>
 <input id="diaryCamera" type="file" accept="image/*" capture="environment" hidden><input id="diaryLibrary" type="file" accept="image/*" multiple hidden>
 <main id="issueBoard" hidden>
   <nav class="issue-navigation" aria-label="现场问题导航 / Issue navigation">
@@ -687,7 +699,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <div class="photoFooter"><button class="btn pri" id="exportThisTask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v6h5M9 13h7m-7 4h7"/></svg><span>生成整改包<small>Create PDF / photo pack</small></span></button></div>
 </div></div>
 <div class="sheet" id="exportSheet"><div class="panel"><div class="ph"><h3 id="exportTitle">整改包 / Rectification pack</h3><button class="x" data-close>×</button></div><p class="roomHint">选择要交给工人的任务和房间。生成后可预览、下载或分享。 / Select tasks and rooms, then review, download or share.</p><div class="exportFilters"><label><input type="checkbox" id="exportOpenOnly" checked> 仅未完成 / Open only</label><label><input type="checkbox" id="exportAfter"> 包含修复后照片 / Include after photos</label></div><div class="selectionTools"><button id="selectAllExport">全选 / Select all</button><button id="clearExport">清空 / Clear</button></div><div id="exportChoices"></div><p id="exportCount"></p><div class="btns"><button class="btn pri" id="buildPdf">生成 PDF / Build PDF</button><button class="btn" id="buildZip">照片 ZIP / Photo ZIP</button></div><button class="btn" id="cancelExport" hidden>取消生成 / Cancel</button><p id="exportStatus" role="status"></p><div id="exportResult" hidden><a id="exportPreview" class="btn" target="_blank" rel="noopener">预览 PDF / Preview</a><a id="exportDownload" class="btn pri">下载 / Download</a><button class="btn" id="exportShare">分享 / Share</button></div></div></div>
-<div id="viewer"><div class="viewerInfo"><b id="photoLocation"></b><p id="viewerCaption"></p></div><img id="vImg" alt=""><div class="vb"><button id="vPrev">‹</button><span id="vCount"></span><button id="editPhotoNote">说明 / Note</button><button id="vDelP">删除 / Delete</button><button id="vNext">›</button><button id="vClose">关闭 / Close</button></div></div>
+<div id="viewer"><div class="viewerInfo"><b id="photoLocation"></b><p id="viewerCaption"></p></div><img id="vImg" alt=""><div class="gallery-note"><textarea id="taskViewerCaption" maxlength="600" rows="2" placeholder="照片说明 / Photo description"></textarea><button id="taskViewerSave" type="button">保存 / Save</button></div><div class="vb"><button id="vPrev">‹</button><span id="vCount"></span><button id="editPhotoNote">说明 / Note</button><button id="vDelP">删除 / Delete</button><button id="vNext">›</button><button id="vClose">关闭 / Close</button></div></div>
 <div id="toast"></div>
 
 <div id="approvalGate" hidden><div class="gatePanel"><img src="./icon.svg" width="64" height="64" alt=""><h2>设备审批 / Device approval</h2><p id="approvalStatus">等待 Frank 批准 / Waiting for Frank</p><p>新设备第一次需要 Frank 批准。批准后这台设备会记住登录。<br>Your first visit needs Frank's approval. This device will stay signed in once approved.</p><button class="btn pri" id="checkApproval">检查审批 / Check approval</button><button class="btn" id="cancelDevice">退出申请 / Sign out</button></div></div>
@@ -787,7 +799,7 @@ async function offlineRead(action,args){
   var a=item.args,result=item.result||item.optimistic||localRecord(item.action,a);
   if(action==="diary_read"&&a.day===args.day){
    if(result.trade)data.trades=data.trades.filter(t=>t.trade_id!==a.trade).concat(result.trade);
-   if(result.photo&&!data.photos.some(p=>p.id===a.id))data.photos.push(result.photo);
+   if(result.photo){var photoIndex=data.photos.findIndex(p=>p.id===a.id);if(photoIndex<0)data.photos.push(result.photo);else data.photos[photoIndex]={...data.photos[photoIndex],...result.photo};}
    if(result.saved){data.saved=result.saved;if(item.action==="diary_save_day")for(var plan of a.plans||[]){if(!data.trades.some(t=>t.trade_id===plan.id))data.trades.push({trade_id:plan.id,plan:plan.plan,attendance:"pending",done:[],note:"",version:plan.version,updated_at:result.saved.saved_at});}}
   }
   if(action==="issues_list"&&result.issue&&!args.offset){
@@ -800,7 +812,7 @@ async function offlineRead(action,args){
   if(action==="issues_read"&&(a.issue===args.issue||item.action==="issues_create"&&a.id===args.issue)&&!args.offset){
    if(result.issue)data.issue={...data.issue,...result.issue};
    if(result.comment&&!data.comments.some(c=>c.id===a.id))data.comments.push(result.comment);
-   if(result.photo&&!data.photos.some(p=>p.id===a.id))data.photos.push(result.photo);
+   if(result.photo){var photoIndex=data.photos.findIndex(p=>p.id===a.id);if(photoIndex<0)data.photos.push(result.photo);else data.photos[photoIndex]={...data.photos[photoIndex],...result.photo};}
   }
  }
  if(action==="issues_read"&&!data.issue)throw Error("此问题尚未缓存 / Open this issue online first");
@@ -832,6 +844,7 @@ async function offlinePhoto(group,id,action,args){
 async function sendOperation(item){
  var action=item.action,args=item.args;
  if(!item.blob){
+  if(action==="task_photo_caption")return cloud("photo_details",{requestId:item.requestId,items:[{id:args.id,base_version:versions[args.id]||1,caption:args.caption}],label:"Photo caption"});
   try{return await cloud(action,args)}catch(error){
    if(error.status!==409)throw error;
    // A response may be lost after the server has committed the write.
@@ -868,7 +881,7 @@ async function syncOutbox(){
   try{
    result=await sendOperation(item);
    var group={task_photo:"task",diary_photo:"diary",issues_photo:"issue"}[item.action];
-   if(item.action==="task_photo")Object.assign(versions,result.versions||{});
+   if(item.action==="task_photo"||item.action==="task_photo_caption")Object.assign(versions,result.versions||{});
    await harcourtOffline.finish(owner,item,result,group);
    var remaining=new Set(items.map(op=>op.requestId));
    items=(await pendingLocal()).filter(op=>remaining.has(op.requestId));
@@ -1632,15 +1645,13 @@ async function onFiles(inp){
 $("#pCam").onchange=function(){onFiles(this)};$("#pLib").onchange=function(){onFiles(this)};
 var vi=0;
 function openViewer(i){vi=i;showV();$("#viewer").classList.add("on")}
-function showV(){var id=viewIds[vi];if(!id){$("#viewer").classList.remove("on");return}var d=photoData(id);$("#vCount").textContent=(vi+1)+" / "+viewIds.length;$("#photoLocation").textContent=roomName(curJ,d.room_id||"")+" · "+(d.stage==="after"?"修复后 / After":"待整改 / Before");$("#viewerCaption").textContent=d.caption||"";urlFor(id).then(function(u){$("#vImg").src=u}).catch(function(){$("#vImg").removeAttribute("src");toast("照片尚未缓存 / Photo unavailable offline")})}
+function showV(){var id=viewIds[vi];if(!id){$("#viewer").classList.remove("on");return}var d=photoData(id);$("#vCount").textContent=(vi+1)+" / "+viewIds.length;$("#photoLocation").textContent=roomName(curJ,d.room_id||"")+" · "+(d.stage==="after"?"修复后 / After":"待整改 / Before");$("#viewerCaption").textContent="";$("#taskViewerCaption").value=d.caption||"";$("#vImg").removeAttribute("src");urlFor(id).then(function(u){if(viewIds[vi]===id)$("#vImg").src=u}).catch(function(){if(viewIds[vi]===id)$("#vImg").removeAttribute("src");toast("照片尚未缓存 / Photo unavailable offline")})}
 $("#vPrev").onclick=function(){if(vi>0){vi--;showV()}};$("#vNext").onclick=function(){if(vi<viewIds.length-1){vi++;showV()}};
 $("#vClose").onclick=function(){$("#viewer").classList.remove("on")};
 $("#vDelP").onclick=function(){var id=viewIds[vi];if(id)requestDelete(id).then(function(){$("#viewer").classList.remove("on")})};
-$("#editPhotoNote").onclick=async function(){
- var id=viewIds[vi],d=photoData(id);if(!id)return;var note=prompt("照片说明 / Photo note",d.caption||"");if(note===null)return;
- photoBusy=true;try{generation++;var result=await api("photo_details",{requestId:crypto.randomUUID(),items:[{id:id,base_version:versions[id]||1,caption:note.slice(0,600)}],label:curJ.text});Object.assign(versions,result.versions||{});photoMeta[id].data.caption=note.slice(0,600);persist();showV();drawPhotos()}catch(e){toast(e.message)}finally{photoBusy=false}
-};
-(function(){var sx=0;$("#viewer").addEventListener("touchstart",function(e){sx=e.touches[0].clientX},{passive:true});$("#viewer").addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-sx;if(dx<-50)$("#vNext").click();if(dx>50)$("#vPrev").click()},{passive:true})})();
+$("#editPhotoNote").onclick=function(){$("#taskViewerCaption").focus()};
+$("#taskViewerSave").onclick=async function(){var id=viewIds[vi];if(!id)return;try{await saveGalleryCaption("task",id,$("#taskViewerCaption").value,{jobId:curJ?.id});if(curJ)drawPhotos();toast("照片说明已保存 / Photo note saved")}catch(e){toast(e.message)}};
+bindGallerySwipe($("#vImg"),()=>$("#vPrev").click(),()=>$("#vNext").click());
 function drawRoomSuggestions(){var list=$("#roomNames");list.textContent="";var names=new Set(ROOM_NAMES);S.contractors.forEach(function(c){c.jobs.forEach(function(j){(j.rooms||[]).forEach(function(r){names.add(r.name)})})});names.forEach(function(n){var o=el("option");o.value=n;list.appendChild(o)})}
 function buildExportEntries(contractor,onlyJob){
  var entries=[],onlyOpen=$("#exportOpenOnly").checked,includeAfter=$("#exportAfter").checked;
@@ -1881,7 +1892,7 @@ function drawDiaryPhotos(selector,photos){
     var button=el("button","diary-thumb","照片 / Photo");button.type="button";button.dataset.photoId=photo.id;
     button.setAttribute("aria-label","查看照片 / View photo "+(i+1));
     button.onclick=async function(){
-      try{var url=await diaryPhotoUrl(photo.id);$("#diaryBigPhoto").src=url;$("#diaryPhotoDialog").showModal()}
+      try{openGallery("diary",photos,i,diaryPhotoUrl,{day:diaryDate,locked:diaryLocked()})}
       catch(e){toast(e.message)}
     };
     box.appendChild(button);
@@ -2038,7 +2049,26 @@ $("#diaryTradeDialog").onclose=function(){
   if(diaryUploads.some(function(item){return item.day===diaryDate}))diaryNotice("还有照片未上传，可重试 / Some photos still need uploading",true);
 };
 $("#diaryPhotoClose").onclick=function(){$("#diaryPhotoDialog").close()};
-$("#diaryPhotoDialog").onclose=function(){$("#diaryBigPhoto").removeAttribute("src")};
+$("#diaryPhotoDialog").onclose=function(){$("#diaryBigPhoto").removeAttribute("src");gallery=null;gallerySeq++};
+var gallery=null,gallerySeq=0;
+function bindGallerySwipe(img,prev,next){var start=null;img.addEventListener("touchstart",e=>{if(e.touches.length===1)start=[e.touches[0].clientX,e.touches[0].clientY];else start=null},{passive:true});img.addEventListener("touchend",e=>{if(!start)return;var t=e.changedTouches[0],dx=t.clientX-start[0],dy=t.clientY-start[1];start=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)(dx<0?next:prev)()},{passive:true})}
+async function saveGalleryCaption(kind,id,caption,scope,photo){
+ caption=caption.slice(0,600);
+ if(kind==="diary"&&(!isOwner&&(scope.locked||scope.day<siteToday()||diaryLocked())))throw Error("日志已锁定，仅 Frank 可修改 / Frank only");
+ var action=kind==="task"?"task_photo_caption":kind==="diary"?"diary_photo_caption":"issues_photo_caption";
+ var optimistic=kind==="task"?{}:{photo:{...photo,id,caption}};
+ await stageOperations([{...operation(action,{...scope,id,caption}),optimistic}]);
+ if(kind==="task"){if(photoMeta[id])photoMeta[id].data.caption=caption;persist()}
+ else if(photo)photo.caption=caption;
+ setTimeout(syncDevice,0);
+}
+function openGallery(kind,photos,index,loader,scope){gallery={kind,photos:photos.slice(),index,loader,scope};if(!$("#diaryPhotoDialog").open)$("#diaryPhotoDialog").showModal();drawGallery()}
+function drawGallery(){var g=gallery;if(!g)return;var photo=g.photos[g.index],request=++gallerySeq;$("#galleryCount").textContent=(g.index+1)+" / "+g.photos.length;$("#galleryPrev").disabled=g.index===0;$("#galleryNext").disabled=g.index===g.photos.length-1;
+ var locked=g.kind==="diary"&&!isOwner&&(g.scope.locked||g.scope.day<siteToday()||diaryLocked());$("#galleryCaption").disabled=$("#gallerySave").disabled=locked;$("#galleryCaption").value=g.kind==="task"?photoData(photo.id).caption||"":photo.caption||"";$("#galleryStatus").textContent=locked?"历史日志只读 / Frank only":"";$("#diaryBigPhoto").removeAttribute("src");g.loader(photo.id).then(u=>{if(gallerySeq===request)$("#diaryBigPhoto").src=u}).catch(e=>{if(gallerySeq===request)$("#galleryStatus").textContent=e.message})}
+function galleryMove(delta){if(!gallery)return;var p=gallery.photos[gallery.index],old=gallery.kind==="task"?photoData(p.id).caption||"":p.caption||"";if($("#galleryCaption").value!==old&&!confirm("说明尚未保存，继续浏览？ / Unsaved caption. Continue?"))return;var next=gallery.index+delta;if(next<0||next>=gallery.photos.length)return;gallery.index=next;drawGallery()}
+$("#galleryPrev").onclick=()=>galleryMove(-1);$("#galleryNext").onclick=()=>galleryMove(1);
+$("#gallerySave").onclick=async function(){var g=gallery;if(!g)return;var p=g.photos[g.index];try{await saveGalleryCaption(g.kind,p.id,$("#galleryCaption").value,g.scope,p);if(g===gallery)$("#galleryStatus").textContent="已保存 · 自动同步 / Saved · syncing"}catch(e){$("#galleryStatus").textContent=e.message}};
+bindGallerySwipe($("#diaryBigPhoto"),()=>galleryMove(-1),()=>galleryMove(1));
 $("#diaryRetryPhotos").onclick=function(){uploadDiaryPhotos(null,false)};
 $("#diaryTradeRetryPhotos").onclick=function(){if(diaryTrade)uploadDiaryPhotos(diaryTrade.id,true)};
 document.querySelectorAll("[data-diary-attendance]").forEach(function(button){button.onclick=function(){setDiaryAttendance(button.dataset.diaryAttendance)}});
@@ -2234,7 +2264,7 @@ function renderIssuePhotos(){
     var button=el("button","diary-thumb","照片 / Photo");button.type="button";button.dataset.issue=id;button.dataset.photoId=photo.id;
     button.setAttribute("aria-label","查看照片 / View photo "+(i+1));
     button.onclick=async function(){
-      try{var url=await issuePhotoLink(id,photo.id);$("#diaryBigPhoto").src=url;$("#diaryPhotoDialog").showModal()}
+      try{openGallery("issue",issueCurrent.photos,i,pid=>issuePhotoLink(id,pid),{issue:id})}
       catch(e){toast(issueMessage(e))}
     };
     box.appendChild(button);
@@ -2588,7 +2618,7 @@ async function renderMaterialPhotos(){
   var saved=Object.values(photoMeta).filter(function(photo){return photo.parent_id===row.id}).map(function(photo){return photo.id});
   var pending=(await pendingLocal()).filter(function(op){return op.action==="task_photo"&&op.args.jobId===row.id}).map(function(op){return op.args.id});
   if(request!==materialPhotoRender||materialId!==row.id)return;
-  Array.from(new Set(saved.concat(pending))).forEach(function(id,index){
+  var galleryIds=Array.from(new Set(saved.concat(pending)));galleryIds.forEach(function(id,index){
     var figure=el("figure"),preview=el("button"),img=el("img"),link=el("a",null,"保存照片 / Save photo");
     preview.type="button";preview.disabled=true;preview.appendChild(img);
     img.alt="材料照片 / Material photo "+(index+1);
@@ -2596,7 +2626,7 @@ async function renderMaterialPhotos(){
     figure.append(preview,link);box.appendChild(figure);
     urlFor(id).then(function(url){
       img.src=url;link.href=url;link.hidden=false;preview.disabled=false;
-      preview.onclick=function(){$("#diaryBigPhoto").src=url;$("#diaryPhotoDialog").showModal()};
+      preview.onclick=function(){openGallery("task",galleryIds.map(pid=>({id:pid,caption:photoData(pid).caption||""})),index,urlFor,{jobId:row.id})};
     }).catch(function(){
       figure.replaceChildren(el("small",null,"照片尚未缓存 / Photo unavailable offline"));
     });
@@ -2634,7 +2664,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 });
 
 /* App releases: do not reload over an open form or pending changes. */
-var appRelease="20261203-grouped-1",checkingRelease=false;
+var appRelease="20261203-photo-gallery-1",checkingRelease=false;
 async function checkAppVersion(manual){
  if(checkingRelease||!navigator.onLine)return false;
  checkingRelease=true;
