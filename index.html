@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261203-trade-sort-1">
+<head><meta name="harcourt-release" content="20261205-production-eta-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -377,6 +377,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 .material-meta{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
 .material-status{font:inherit;font-size:13px;font-weight:700;min-height:40px;max-width:115px;border:1px solid transparent;border-radius:8px;padding:5px 4px;background:#f8e6b6;color:#795400}
 .material-eta{grid-column:2 / -1;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px}.material-eta input{min-height:40px;max-width:155px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:5px 7px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}.material-eta.overdue{color:#a33b2e}.material-status.ordered{background:#dbeafe;color:#19478a;border-color:#bdd4f7}
+.material-dates{grid-column:2 / -1;display:grid;gap:8px;width:100%;margin-top:4px}.material-dates .material-eta{grid-column:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,155px);gap:8px;align-items:center;justify-content:stretch}.material-dates .material-eta span small{font-size:11px;margin:0}.material-dates input,.production-date-btn{width:100%;min-height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;padding:7px;color:var(--ink);text-align:center}.production-date-btn{font-weight:600}.production-date-btn.future,.production-date-btn.completed{background:#e4efe9;color:#19594d}.production-date-btn.due,.material-eta.due input{background:#fce7b8;color:#996014;border-color:#e6c17a}.production-date-btn.overdue,.material-eta.overdue input{background:#fce5e1;color:#a33b2e;border-color:#e9b3aa}.production-date-btn.unset{color:var(--muted)}.material-eta.due{color:#996014}#productionDialog{margin:auto}#productionDialog label{display:grid;gap:6px;margin:12px 0}#productionDialog .production-check{display:flex;align-items:center;gap:9px}#productionDialog input[type=date]{font:inherit;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;width:100%}#productionDialog input[type=checkbox]{width:22px;height:22px;accent-color:#19594d}
 .material-status.delivered{background:#d8efdf;color:#215b37;border-color:#b8dfc4}
 .material-status.pending{background:#fff1cb;color:#765100;border-color:#ead69d}
 @media(max-width:500px){.material-item{grid-template-columns:34px minmax(0,1fr)}.material-grip{grid-row:1 / 3}.material-meta{grid-column:2;justify-content:flex-end}.material-status{min-height:44px;max-width:none}.material-open{min-height:36px}}
@@ -627,7 +628,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
     </div>
   </form>
   <section id="materialDetail" hidden>
-    <dl id="materialInfo"><dt>位置 / Location</dt><dd id="materialPlace"></dd><dt>材料 / Material</dt><dd id="materialDescription"></dd><dt>负责订购 / Ordered by</dt><dd id="materialOwner"></dd><dt>状态 / Status</dt><dd id="materialStatusText"></dd><dt id="materialEtaLabel">预计到货 / ETA</dt><dd id="materialEtaText"></dd></dl>
+    <dl id="materialInfo"><dt>位置 / Location</dt><dd id="materialPlace"></dd><dt>材料 / Material</dt><dd id="materialDescription"></dd><dt>负责订购 / Ordered by</dt><dd id="materialOwner"></dd><dt>状态 / Status</dt><dd id="materialStatusText"></dd><dt id="materialProductionLabel">预计生产完成日期 / Production ETA</dt><dd id="materialProductionText"></dd><dt id="materialEtaLabel">预计到货日期 / Delivery ETA</dt><dd id="materialEtaText"></dd></dl>
     <div class="material-actions">
       <button class="diary-action" id="materialEdit" type="button">修改 / Edit</button>
       <button class="diary-action" id="materialCopy" type="button">复制 / Copy details</button>
@@ -642,6 +643,12 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
   </section>
 </div></div>
 
+<dialog id="productionDialog" class="issue-dialog" aria-labelledby="productionTitle">
+<header class="diary-sheet-head"><h2 id="productionTitle">生产进度 / Production</h2><button id="productionClose" class="diary-close" type="button" aria-label="关闭 / Close">×</button></header>
+<form id="productionForm"><label>预计生产完成日期 / Production ETA<input id="productionDate" type="date"></label>
+<label class="production-check"><input id="productionDone" type="checkbox">生产已完成 / Completed</label>
+<p id="productionActual" class="issue-muted"></p><button type="submit" class="btn pri">保存 / Save</button></form>
+</dialog>
 <!-- visit sheet -->
 <div class="sheet" id="vSheet"><div class="panel">
   <div class="ph"><h3 id="vTitle">安排进场 / Schedule visit</h3><button class="x" data-close>×</button></div>
@@ -929,7 +936,7 @@ function flat(s){
     out[row.id]={id:row.id,kind:"contact",parent_id:row.trade_id,data:{date:row.date,method:row.method,task_ids:row.task_ids,created_at:row.created_at,...(row.time!==undefined?{time:row.time,result:row.result,note:row.note,visit_date:row.visit_date}: {})}};
   });
   (s.materials||[]).forEach(function(row){
-    out[row.id]={id:row.id,kind:"material",parent_id:null,data:{location:row.location,item:row.item,assignee:row.assignee,created_at:row.created_at,...(row.status!==undefined?{status:materialStatus(row)}:{}),...(Number.isSafeInteger(row.position)?{position:row.position}:{}),...(row.delivery_date!==undefined?{delivery_date:row.delivery_date}:{})}};
+    out[row.id]={id:row.id,kind:"material",parent_id:null,data:{location:row.location,item:row.item,assignee:row.assignee,created_at:row.created_at,...(row.status!==undefined?{status:materialStatus(row)}:{}),...(Number.isSafeInteger(row.position)?{position:row.position}:{}),...(row.delivery_date!==undefined?{delivery_date:row.delivery_date}:{}),...(row.production_date!==undefined?{production_date:row.production_date}:{}),...(row.production_completed_date!==undefined?{production_completed_date:row.production_completed_date}:{})}};
   });
   s.visits.forEach(function(v){out[v.id]={id:v.id,kind:"visit",parent_id:v.cid,data:{cid:v.cid,date:v.date,start:v.start||"",end:v.end||"",note:v.note||"",jobIds:v.jobIds||[],pending:!!v.pending}}});return out;
 }
@@ -1198,7 +1205,7 @@ document.querySelectorAll(".sheet").forEach(function(sheet){
   ["#diaryPhotoDialog","#diaryPhotoClose"],
   ["#issueEditor","#issueCloseEditor"],
   ["#issueResolveDialog","#issueCloseResolve"],
-  ["#contactLogDialog","#contactLogClose"]
+  ["#contactLogDialog","#contactLogClose"],["#productionDialog","#productionClose"]
 ].forEach(function(pair){
   var dialog=$(pair[0]), closeButton=$(pair[1]);
   dismissOnBackdrop(dialog,function(e){
@@ -2506,6 +2513,29 @@ function materialGrip(row,card,disabled){
  };
  return grip;
 }
+var productionEdit=null;
+function materialDateTone(date){return !date?"unset":date<siteToday()?"overdue":date===siteToday()?"due":"future"}
+function materialDateLabel(date){return date?date.split("-").reverse().join("/"):"待确认 / TBC"}
+function materialProductionText(row){return row.production_completed_date?"✓ 生产已完成 / Completed":materialDateLabel(row.production_date)}
+function openProduction(row){
+ productionEdit={id:row.id,date:row.production_date||"",completed:row.production_completed_date||""};
+ $("#productionDate").value=productionEdit.date;$("#productionDone").checked=!!productionEdit.completed;
+ $("#productionActual").textContent=productionEdit.completed?"完成确认日期 / Confirmed: "+materialDateLabel(productionEdit.completed):"";
+ $("#productionDialog").showModal();
+}
+$("#productionClose").onclick=function(){$("#productionDialog").close()};
+$("#productionForm").onsubmit=function(e){
+ e.preventDefault();if(!approved||!S||!productionEdit)return;
+ var row=(S.materials||[]).find(r=>r.id===productionEdit.id);
+ if(!row||materialStatus(row)!=="ordered"||(row.production_date||"")!==productionEdit.date||(row.production_completed_date||"")!==productionEdit.completed){$("#productionDialog").close();toast("记录已更新，请重新打开 / Record changed, reopen");return}
+ row.production_date=$("#productionDate").value;
+ row.production_completed_date=$("#productionDone").checked?(productionEdit.completed||siteToday()):"";
+ save();$("#productionDialog").close();renderMaterials();
+};
+var lastMaterialDay=siteToday();
+function updateMaterialDay(){var today=siteToday();if(today!==lastMaterialDay){lastMaterialDay=today;if(S&&!$("#materialsBoard").hidden)renderMaterials()}}
+setInterval(updateMaterialDay,15000);window.addEventListener("focus",updateMaterialDay);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)updateMaterialDay()});
 function renderMaterials(){
   setNavCount("materials",(S.materials||[]).filter(function(row){return materialStatus(row)==="pending"}).length);
   if($("#materialsBoard").hidden)return;
@@ -2528,11 +2558,13 @@ function renderMaterials(){
     meta.append(el("span","issue-pill",row.assignee),select);
     card.dataset.materialId=row.id;card.append(materialGrip(row,card,rows.length<2),button,meta);
     if(materialStatus(row)==="ordered"){
-      var eta=el("label","material-eta"+(row.delivery_date&&row.delivery_date<siteToday()?" overdue":"")),date=el("input");
-      eta.append(el("span",null,"预计到货 / ETA"),date);date.type="date";date.value=row.delivery_date||"";date.setAttribute("aria-label",row.item+" · 预计到货日期 / Estimated delivery date");
+      var dates=el("div","material-dates"),prod=el("div","material-eta"),prodLabel=el("span",null,"预计生产完成日期"),prodButton=el("button","production-date-btn "+(row.production_completed_date?"completed":materialDateTone(row.production_date)),materialProductionText(row));
+      prodLabel.appendChild(el("small",null,"Production ETA"));prodButton.type="button";prodButton.setAttribute("aria-label",row.item+" · 预计生产完成日期 / Production ETA");prodButton.onclick=function(){if(approved)openProduction(row)};
+      prod.append(prodLabel,prodButton);
+      var eta=el("label","material-eta "+materialDateTone(row.delivery_date)),date=el("input"),etaLabel=el("span",null,"预计到货日期");
+      etaLabel.appendChild(el("small",null,"Delivery ETA"));eta.append(etaLabel,date);date.type="date";date.value=row.delivery_date||"";date.setAttribute("aria-label",row.item+" · 预计到货日期 / Estimated delivery date");
       date.onchange=function(){if(!approved||!S)return;var current=(S.materials||[]).find(item=>item.id===row.id);if(!current||materialStatus(current)!=="ordered")return;current.delivery_date=date.value;save();renderMaterials()};
-      if(!row.delivery_date)eta.append(el("span",null,"待确认 / TBC"));
-      card.appendChild(eta);
+      dates.append(prod,eta);card.appendChild(dates);
     }
     list.appendChild(card);
   });
@@ -2557,7 +2589,7 @@ function renderMaterialInfo(row){
     $("#materialCopyText").hidden=true;$("#materialCopyText").value="";
     $("#materialNotice").textContent="";
   }
-  $("#materialPlace").textContent=row.location;
+  $("#materialProductionLabel").hidden=$("#materialProductionText").hidden=materialStatus(row)==="pending";$("#materialProductionText").textContent=materialProductionText(row);$("#materialPlace").textContent=row.location;
   $("#materialDescription").textContent=row.item;
   $("#materialOwner").textContent=row.assignee;$("#materialStatusText").textContent=materialStatusNames[materialStatus(row)];$("#materialEtaLabel").hidden=$("#materialEtaText").hidden=materialStatus(row)==="pending";$("#materialEtaText").textContent=row.delivery_date||"待确认 / TBC";
 }
@@ -2600,7 +2632,7 @@ $("#materialForm").onsubmit=function(e){
 $("#materialCopy").onclick=async function(){
   var row=currentMaterial();
   if(!row)return;
-  var message=["Harcourt – Material order","Location: "+row.location,"Material: "+row.item,"Ordered by: "+row.assignee,"Status: "+materialStatusNames[materialStatus(row)],...(materialStatus(row)==="ordered"?["Estimated delivery: "+(row.delivery_date||"TBC")]:[])].join("\n");
+  var message=["Harcourt – Material order","Location: "+row.location,"Material: "+row.item,"Ordered by: "+row.assignee,"Status: "+materialStatusNames[materialStatus(row)],...(materialStatus(row)==="ordered"?["Production ETA: "+(row.production_date||"TBC"),...(row.production_completed_date?["Production completed: "+row.production_completed_date]:[]),"Estimated delivery: "+(row.delivery_date||"TBC")]:[])].join("\n");
   try{
     await navigator.clipboard.writeText(message);
     toast("已复制订购详情 / Order copied");
@@ -2664,7 +2696,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 });
 
 /* App releases: do not reload over an open form or pending changes. */
-var appRelease="20261203-trade-sort-1",checkingRelease=false;
+var appRelease="20261205-production-eta-1",checkingRelease=false;
 async function checkAppVersion(manual){
  if(checkingRelease||!navigator.onLine)return false;
  checkingRelease=true;
