@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261209-trade-approval-1">
+<head><meta name="harcourt-release" content="20261209-issue-count-sync-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -790,10 +790,10 @@ async function localCreateIssue(args){
 }
 async function offlineRead(action,args){
  var owner=auth.token,key=JSON.stringify([action,args]),data,cached=await harcourtOffline.get(owner,"read",key).catch(()=>null);
- var waiting=await pendingLocal(),history=[];
+ var waiting=await pendingLocal(),history=[],fromServer=false;
  try{
   if(!navigator.onLine||!deviceApproved)throw Error("Offline");
-  data=await cloud(action,args);
+  data=await cloud(action,args);fromServer=true;
   await harcourtOffline.put(owner,"read",key,{data,at:Date.now()}).catch(()=>{});
  }catch(error){
   if(error.status&&error.status<500&&error.status!==404)throw error;
@@ -802,6 +802,8 @@ async function offlineRead(action,args){
   history=(await harcourtOffline.recent(owner).catch(()=>[])).filter(item=>item.at>=(cached?.at||0));
   if(!data)data=action==="diary_read"?diaryEmpty():action==="issues_list"?issuesEmpty():detailEmpty();
  }
+ // Online issue lists and all three totals are authoritative; pending local writes must not inflate them.
+ if(action==="issues_list"&&fromServer)return {...data,cached:false,pending:waiting.filter(item=>["issues_create","issues_update"].includes(item.action)).length};
  for(var item of history.concat(waiting)){
   var a=item.args,result=item.result||item.optimistic||localRecord(item.action,a);
   if(action==="diary_read"&&a.day===args.day){
@@ -824,6 +826,7 @@ async function offlineRead(action,args){
  }
  if(action==="issues_read"&&!data.issue)throw Error("此问题尚未缓存 / Open this issue online first");
  if(!cached&&!navigator.onLine&&args.offset)throw Error("这一页尚未缓存 / This page is not cached");
+ if(action==="issues_list")return {...data,cached:true,pending:waiting.filter(item=>["issues_create","issues_update"].includes(item.action)).length};
  return data;
 }
 async function api(action,args={}){
@@ -918,6 +921,7 @@ async function syncDevice(){
    else await run();
    await refresh(hadPending&&!outboxCount);
    if(!outboxCount)refreshIssueBadge(hadPending);
+   if(!outboxCount&&!hadPending)refreshVisibleIssueList();
    if(hadPending&&!outboxCount){
     if(diaryVisible()&&!diaryBusy&&!$("#diaryTradeDialog").open)loadDiaryDay(diaryDate);
     if(!$("#issueBoard").hidden&&!issueBusy&&!$("#issueEditor").open&&!$("#issueResolveDialog").open){
@@ -2129,6 +2133,12 @@ function adjustIssueBadge(delta){
 }
 
 var issueFilter="open",issueRows=[],issuePeople=[],issueTotals={},issueCurrent=null,issueId=null;
+var issueListLoading=false,issueListLastCheck=0,issueListExpanded=false;
+function refreshVisibleIssueList(){
+ if(document.hidden||!navigator.onLine||!deviceApproved||issueBusy||issueListLoading||$("#issueBoard").hidden||!$("#issueDetail").hidden||$("#issueEditor").open||$("#issueResolveDialog").open||Date.now()-issueListLastCheck<15000)return;
+ if(issueListExpanded)return;
+ loadIssues(false,true);
+}
 var issueListRequest=0,issueDetailRequest=0,issueBusy=false,issueCreateId=null,issueReplyPending=null;
 var issuePage=0,issueCommentPage=0,issueUploads=[],issuePhotoLinks=new Map(),issueThumbObserver=null,issuePhotoTarget=null;
 var issueNewPhotoDraft=[];
@@ -2199,22 +2209,24 @@ function renderIssues(){
     b.onclick=function(){openIssueDetail(issue.id)};box.appendChild(b);
   });
 }
-async function loadIssues(more){
+async function loadIssues(more,quiet){
   if(issueBusy)return;
   var request=++issueListRequest,from=more?issuePage:0,status=issueFilter;
-  if(!more)$("#issueList").replaceChildren();
+  issueListLoading=true;issueListLastCheck=Date.now();if(!quiet)issueListExpanded=!!more;
+  if(!quiet){if(!more)$("#issueList").replaceChildren();
   $("#issueMore").hidden=true;$("#issueListRetry").hidden=true;$("#issueNew").disabled=true;
-  issueNotice("#issueListNotice","正在加载问题 / Loading issues…");
+  issueNotice("#issueListNotice","正在加载问题 / Loading issues…");}
   try{
     var r=await api("issues_list",{status:status,offset:from});
     if(request!==issueListRequest)return;
     issueRows=more?Array.from(new Map(issueRows.concat(r.issues).map(function(i){return [i.id,i]})).values()):r.issues;
     issueTotals=r.totals;issuePeople=r.people;issuePage=from+r.issues.length;
-    $("#issueMore").hidden=!r.more;renderIssues();issueNotice("#issueListNotice","");
+    $("#issueMore").hidden=!r.more;renderIssues();issueNotice("#issueListNotice",r.cached?"离线缓存 · 数量可能不是最新 / Cached, counts may be out of date":r.pending?"本机修改待同步 · 显示服务器数量 / Local changes pending; server counts shown":"");
+    if(!r.cached&&!r.pending)saveIssueBadge(Number(r.totals.open||0)+Number(r.totals.working||0));
   }catch(e){
     if(request!==issueListRequest)return;
     issueNotice("#issueListNotice",issueMessage(e),true);$("#issueListRetry").hidden=false;
-  }finally{if(request===issueListRequest)$("#issueNew").disabled=false}
+  }finally{if(request===issueListRequest){issueListLoading=false;$("#issueNew").disabled=false}}
 }
 function showIssueView(detail){
   $("#issueOverview").hidden=detail;
@@ -2698,7 +2710,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 });
 
 /* App releases: do not reload over an open form or pending changes. */
-var appRelease="20261209-trade-approval-1",checkingRelease=false;
+var appRelease="20261209-issue-count-sync-1",checkingRelease=false;
 async function checkAppVersion(manual){
  if(checkingRelease||!navigator.onLine)return false;
  checkingRelease=true;
