@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261209-issue-count-sync-1">
+<head><meta name="harcourt-release" content="20261209-resolve-sync-2">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -860,7 +860,12 @@ async function sendOperation(item){
    // A response may be lost after the server has committed the write.
    if(action==="issues_update"){
     var {issue}=await cloud("issues_read",{issue:args.issue,offset:0});
-    if(issue.version===args.version+1&&["status","assigned_to","resolution"].every(key=>issue[key]===args[key]))return {issue};
+    if(issue.version>args.version&&["status","assigned_to","resolution"].every(key=>issue[key]===args[key]))return {issue};
+    // A deliberately submitted completion may follow a concurrent assignment change.
+    // Preserve the latest assignee and never overwrite a different saved resolution.
+    if(issue.version>args.version&&args.status==="resolved"&&String(args.resolution||"").trim()&&["open","working"].includes(issue.status)&&!String(issue.resolution||"").trim()){
+      return await cloud(action,{...args,version:issue.version,assigned_to:issue.assigned_to||""});
+    }
    }
    if(action==="diary_save_trade"){
     var {trades}=await cloud("diary_read",{day:args.day});
@@ -921,7 +926,7 @@ async function syncDevice(){
    else await run();
    await refresh(hadPending&&!outboxCount);
    if(!outboxCount)refreshIssueBadge(hadPending);
-   if(!outboxCount&&!hadPending)refreshVisibleIssueList();
+   if(!hadPending||outboxCount)refreshVisibleIssueList();
    if(hadPending&&!outboxCount){
     if(diaryVisible()&&!diaryBusy&&!$("#diaryTradeDialog").open)loadDiaryDay(diaryDate);
     if(!$("#issueBoard").hidden&&!issueBusy&&!$("#issueEditor").open&&!$("#issueResolveDialog").open){
@@ -2346,7 +2351,7 @@ async function updateIssue(status,assigned,resolution,resolveDialog){
     adjustIssueBadge(Number(r.issue.status!=="resolved")-Number(issue.status!=="resolved"));
     issueCurrent.issue=r.issue;
     if(resolveDialog)$("#issueResolveDialog").close();
-    renderIssueDetail();issueNotice("#issueDetailNotice","已更新 / Updated");
+    renderIssueDetail();issueNotice("#issueDetailNotice","本机已保存，等待同步 / Saved locally, awaiting sync");
   }catch(e){
     renderIssueDetail();
     if(e.status===409){if(resolveDialog)$("#issueResolveDialog").close();$("#issueDetailRetry").hidden=false;notice="#issueDetailNotice"}
@@ -2710,7 +2715,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 });
 
 /* App releases: do not reload over an open form or pending changes. */
-var appRelease="20261209-issue-count-sync-1",checkingRelease=false;
+var appRelease="20261209-resolve-sync-2",checkingRelease=false;
 async function checkAppVersion(manual){
  if(checkingRelease||!navigator.onLine)return false;
  checkingRelease=true;
@@ -2720,7 +2725,7 @@ async function checkAppVersion(manual){
   if(!response.ok)return false;
   var info=await response.json();
   if(!info.release||info.release===appRelease)return false;
-  if(working||queue.length||outboxBusy||outboxCount||diaryBusy||issueBusy||photoBusy||materialPhotoBusy||document.querySelector(".sheet.on,dialog[open]")){
+  if(working||outboxBusy||diaryBusy||issueBusy||photoBusy||materialPhotoBusy||document.querySelector(".sheet.on,dialog[open]")){
    if(manual)toast("有未完成的操作，保存后再更新 / Finish editing before updating");
    return false;
   }
