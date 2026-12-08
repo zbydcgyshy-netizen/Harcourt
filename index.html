@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261205-production-eta-1">
+<head><meta name="harcourt-release" content="20261209-trade-approval-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1043,6 +1043,8 @@ window.addEventListener("focus",syncDevice);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)syncDevice()});
 setInterval(function(){if(!document.hidden)syncDevice()},5000);
 
+function compareTradeNames(a,b){return a.localeCompare(b,"en",{sensitivity:"base",numeric:true})}
+function sortedTrades(){return S.contractors.slice().sort((a,b)=>compareTradeNames(a.name,b.name))}
 function C(id){for(var i=0;i<S.contractors.length;i++)if(S.contractors[i].id===id)return S.contractors[i];return null}
 function visitsOn(date){return S.visits.filter(function(v){return v.date===date&&C(v.cid)}).sort(function(a,b){return(a.start||"99").localeCompare(b.start||"99")})}
 function tlabel(v){return v.start||v.end?(v.start||"?")+"–"+(v.end||"?"):"全天 / All day"}
@@ -1226,9 +1228,9 @@ function drawVisitJobs(selected){
   });
 }
 $("#vC").onchange=function(){drawVisitJobs(editV&&editV.cid===$("#vC").value?editV.jobIds||[]:[])};
-function openVisit(v,date){editV=v;var sel=$("#vC");sel.textContent="";S.contractors.forEach(function(c){var o=el("option",null,c.name);o.value=c.id;sel.appendChild(o)});
+function openVisit(v,date){editV=v;var sel=$("#vC");sel.textContent="";sortedTrades().forEach(function(c){var o=el("option",null,c.name);o.value=c.id;sel.appendChild(o)});
   if(!S.contractors.length){toast("请先新增工种");return}
-  $("#vTitle").textContent=v?"修改进场 / Edit visit":"安排进场 / Schedule visit";sel.value=v?v.cid:(C(openVisit.last)?openVisit.last:S.contractors[0].id);$("#vD").value=v?v.date:date;$("#vD2").value="";$("#vD2").parentElement.style.display=v?"none":"";
+  $("#vTitle").textContent=v?"修改进场 / Edit visit":"安排进场 / Schedule visit";sel.value=v?v.cid:(C(openVisit.last)?openVisit.last:sortedTrades()[0].id);$("#vD").value=v?v.date:date;$("#vD2").value="";$("#vD2").parentElement.style.display=v?"none":"";
   $("#vS").value=v?v.start:"07:30";$("#vE").value=v?v.end:"15:30";$("#vN").value=v?v.note:"";$("#vPending").checked=!!(v&&v.pending);drawVisitJobs(v&&v.jobIds||[]);$("#vDel").style.display=v?"":"none";openSheet("#vSheet")}
 $("#vSave").onclick=function(){var cid=$("#vC").value,d=$("#vD").value;if(!d){toast("请选日期 / Select a date");return}if(!C(cid)){toast("请选择工种 / Select a trade");return}openVisit.last=cid;
   if(editV&&!S.visits.includes(editV)){
@@ -1244,7 +1246,7 @@ $("#vSave").onclick=function(){var cid=$("#vC").value,d=$("#vD").value;if(!d){to
 $("#vDel").onclick=function(){if(editV)requestDelete(editV.id).then(function(){closeSheet("#vSheet")})};
 
 /* contractors list */
-function renderContractors(){var g=$("#clist");g.textContent="";S.contractors.slice().sort(function(a,b){return a.name.localeCompare(b.name,"en",{sensitivity:"base",numeric:true})}).forEach(function(c){var b=el("button","ccard");b.style.borderLeftColor=c.color;b.appendChild(el("b",null,c.name));
+function renderContractors(){var g=$("#clist");g.textContent="";sortedTrades().forEach(function(c){var b=el("button","ccard");b.style.borderLeftColor=c.color;b.appendChild(el("b",null,c.name));
   var open=c.jobs.filter(function(j){return!j.done}).length,ph=c.jobs.reduce(function(s,j){return s+j.photos.length},0);b.appendChild(el("div","cnt",open+" 未完成 / Open · "+c.jobs.length+" 总计 / Total"+(ph?" · 📷 "+ph:"")));b.onclick=function(){openContractor(c.id)};g.appendChild(b)})}
 
 var curC=null,cancelTaskDrag=null;
@@ -1763,16 +1765,16 @@ async function loadAdmin(){
  function row(host,title,meta,approveAction,rejectAction,id,deletion){
  var card=el("div","event"),h=el("b",null,title),m=el("p",null,meta),buttons=el("div","btns"),yes=el("button","btn pri","批准 / Approve"),no=el("button","btn del","拒绝 / Reject");card.appendChild(h);card.appendChild(m);
  var unavailable=deletion?.target_found===false;
- yes.disabled=unavailable;
+ if(unavailable)yes.textContent="批准并结案 / Approve & close";
  async function decide(action,ownerDevice){
    yes.disabled=no.disabled=true;$("#adminStatus").textContent="处理中 / Saving…";
    try{
      var args={id:id,ownerDevice:!!ownerDevice};
-     if(action==="approve_delete"&&Number.isSafeInteger(deletion?.target_version))args.targetVersion=deletion.target_version;
+     if(action==="approve_delete"){if(unavailable)args.targetMissing=true;else if(Number.isSafeInteger(deletion?.target_version))args.targetVersion=deletion.target_version;}
      await api(action,args);adminSnapshot="";await loadAdmin();await refresh(true);$("#adminStatus").textContent="已处理 / Updated";
    }catch(e){
      if(e.status===409&&deletion){adminSnapshot="";await loadAdmin()}
-     $("#adminStatus").textContent=e.message;yes.disabled=unavailable;no.disabled=false;
+     $("#adminStatus").textContent=e.message;yes.disabled=false;no.disabled=false;
    }
  }
  yes.onclick=function(){decide(approveAction)};no.onclick=function(){decide(rejectAction)};buttons.appendChild(yes);
@@ -1787,7 +1789,7 @@ async function loadAdmin(){
    var details=[];
    if(d.trade_name)details.push("所属工种 / Trade: "+d.trade_name);
    if(d.target_title&&d.target_title!==d.summary)details.push("申请时名称 / Name at request: "+d.summary);
-   if(d.target_found===false)details.push("该记录已不存在 / This item is no longer available");
+   if(d.target_found===false)details.push("该记录已不存在，批准仅结案 / Item already removed; approval closes request only");
    details.push("申请人 / Requested by: "+d.requester+" · "+new Date(d.created_at).toLocaleString());
    row(del,(labels[d.kind]||d.kind)+": "+(d.target_title||d.summary),details.join("\n"),"approve_delete","reject_delete",d.id,d);
  });
@@ -2421,7 +2423,7 @@ document.querySelectorAll("[data-issue-filter]").forEach(function(b){b.onclick=f
 $("#issueNew").onclick=function(){
   $("#issueCreate").reset();resetIssueNewPhotos();issueCreateId=crypto.randomUUID();issueSelectOptions("#issueNewAssigned","");
   var trade=$("#issueNewTrade");trade.replaceChildren();roomOption(trade,"","请选择工种 / Select a trade");
-  Array.from(new Set(S.contractors.map(function(c){return c.name}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b)}).forEach(function(name){roomOption(trade,name,name)});
+  Array.from(new Set(S.contractors.map(function(c){return c.name}).filter(Boolean))).sort(compareTradeNames).forEach(function(name){roomOption(trade,name,name)});
   issueNotice("#issueEditorNotice","");$("#issueEditor").showModal();
 };
 $("#issueBackEditor").onclick=$("#issueCloseEditor").onclick=function(){resetIssueNewPhotos();$("#issueEditor").close()};
@@ -2696,7 +2698,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 });
 
 /* App releases: do not reload over an open form or pending changes. */
-var appRelease="20261205-production-eta-1",checkingRelease=false;
+var appRelease="20261209-trade-approval-1",checkingRelease=false;
 async function checkAppVersion(manual){
  if(checkingRelease||!navigator.onLine)return false;
  checkingRelease=true;
