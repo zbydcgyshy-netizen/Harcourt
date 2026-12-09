@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261209-resolve-sync-2">
+<head><meta name="harcourt-release" content="20261209-diary-time-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -486,7 +486,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
       <button class="diary-action absent" type="button" data-diary-attendance="absent" aria-pressed="false">未到场 <small>No show</small></button>
       <button class="diary-action pending" type="button" data-diary-attendance="pending" aria-pressed="false">待确认 <small>Pending</small></button>
     </div></section>
-    <section><h3>计划工作 / Planned tasks</h3><div id="diaryTasks"></div></section>
+    <section><h3>实际出入场 / Actual attendance times</h3><div id="diaryActualStatus" class="diary-pill pending"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0"><label>进场 / Arrival<input id="diaryActualStart" type="time" style="width:100%"></label><label>离场 / Departure<input id="diaryActualEnd" type="time" style="width:100%"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="diaryTimeSave" class="diary-action" type="button">保存时间 / Save times</button><button id="diaryTimeApprove" class="btn pri primary" type="button" hidden>✓ 批准 / Approve</button></div><p id="diaryTimeMeta" class="empty"></p></section><section><h3>计划工作 / Planned tasks</h3><div id="diaryTasks"></div></section>
     <section><label for="diaryNote">实际做了什么 / Work done</label><textarea id="diaryNote" maxlength="4000" rows="2" placeholder="记录完成的工作、未完成的原因 / Work done or reasons work is outstanding"></textarea></section>
     <section>
       <div class="diary-photo-heading"><div><h3>工种照片 / Trade photos</h3><p class="empty" id="diaryTradePhotoCount"></p></div>
@@ -753,7 +753,7 @@ async function cloud(action,extra){
 function enableOfflinePages(){
  $("#mobileMaterials").disabled=$("#materialsOpen").disabled=$("#mobileContact").disabled=$("#contactOpen").disabled=$("#mobileIssues").disabled=$("#issuesOpen").disabled=$("#mobileDiary").disabled=$("#diaryOpen").disabled=false;
 }
-const diaryEmpty=()=>({trades:[],photos:[],saved:null});
+const diaryEmpty=()=>({trades:[],photos:[],times:[],saved:null});
 const issuesEmpty=()=>({issues:[],totals:{open:0,working:0,resolved:0},people:[],more:false});
 const detailEmpty=()=>({issue:null,comments:[],photos:[],more:false});
 function localRecord(action,args){
@@ -761,6 +761,7 @@ function localRecord(action,args){
  if(action==="issues_create")return {issue:{...args,status:"open",resolution:"",version:0,created_at:now}};
  if(action==="issues_update")return {issue:{id:args.issue,status:args.status,assigned_to:args.assigned_to,resolution:args.resolution,version:args.version}};
  if(action==="issues_comment")return {comment:{id:args.id,body:args.body,author:"本机 / This device",created_at:now}};
+ if(action==="diary_time_save")return {time:{trade_id:args.trade,actual_start:args.start,actual_end:args.end,version:args.version+1,updated_at:now,updated_by:"本机 / This device",approved_at:null,pending_sync:true}};
  if(action==="diary_save_trade")return {trade:{...args,trade_id:args.trade,updated_at:now}};
  if(action==="diary_save_day")return {saved:{saved_at:now,saved_by:"本机 / This device"}};
  if(action.endsWith("_photo"))return {photo:{id:args.id,trade_id:args.trade,created_at:now}};
@@ -807,6 +808,7 @@ async function offlineRead(action,args){
  for(var item of history.concat(waiting)){
   var a=item.args,result=item.result||item.optimistic||localRecord(item.action,a);
   if(action==="diary_read"&&a.day===args.day){
+   if(result.time)data.times=(data.times||[]).filter(t=>t.trade_id!==a.trade).concat(result.time);
    if(result.trade)data.trades=data.trades.filter(t=>t.trade_id!==a.trade).concat(result.trade);
    if(result.photo){var photoIndex=data.photos.findIndex(p=>p.id===a.id);if(photoIndex<0)data.photos.push(result.photo);else data.photos[photoIndex]={...data.photos[photoIndex],...result.photo};}
    if(result.saved){data.saved=result.saved;if(item.action==="diary_save_day")for(var plan of a.plans||[]){if(!data.trades.some(t=>t.trade_id===plan.id))data.trades.push({trade_id:plan.id,plan:plan.plan,attendance:"pending",done:[],note:"",version:plan.version,updated_at:result.saved.saved_at});}}
@@ -831,7 +833,7 @@ async function offlineRead(action,args){
 }
 async function api(action,args={}){
  if(["diary_read","issues_list","issues_read"].includes(action))return offlineRead(action,args);
- if(!["issues_update","issues_comment","diary_save_day","diary_save_trade"].includes(action))return cloud(action,args);
+ if(!["issues_update","issues_comment","diary_save_day","diary_save_trade","diary_time_save"].includes(action))return cloud(action,args);
  var result=localRecord(action,args);
  if(result.issue)result.issue={...issueCurrent.issue,...result.issue};
  await stageOperations([{...operation(action,args),optimistic:result}]);
@@ -867,6 +869,7 @@ async function sendOperation(item){
       return await cloud(action,{...args,version:issue.version,assigned_to:issue.assigned_to||""});
     }
    }
+   if(action==="diary_time_save"){var latest=await cloud("diary_read",{day:args.day});var time=(latest.times||[]).find(t=>t.trade_id===args.trade);if(time&&time.version===args.version+1&&time.actual_start===args.start&&time.actual_end===args.end&&!time.approved_at)return {time};}
    if(action==="diary_save_trade"){
     var {trades}=await cloud("diary_read",{day:args.day});
     var row=trades.find(trade=>trade.trade_id===args.trade);
@@ -1832,6 +1835,8 @@ function syncDiaryControls(){
   $("#diaryReload").disabled=disabled;
   $("#diarySaveTrade").disabled=diaryBusy||diaryLocked();$("#diaryCloseTrade").disabled=diaryBusy;
   $("#diaryTradeLatest").disabled=diaryBusy;
+  ["#diaryActualStart","#diaryActualEnd","#diaryTimeSave"].forEach(id=>$(id).disabled=diaryBusy||diaryLocked());
+  $("#diaryTimeApprove").hidden=!isOwner;$("#diaryTimeApprove").disabled=diaryBusy||!navigator.onLine;
   $("#diaryNote").disabled=diaryBusy||diaryLocked();
   document.querySelectorAll("[data-diary-attendance],#diaryTasks input").forEach(function(control){control.disabled=diaryBusy||diaryLocked()});
   document.querySelectorAll("[data-diary-photo]").forEach(function(b){b.disabled=disabled||!diaryData||diaryLocked()});
@@ -1950,6 +1955,7 @@ function renderDiary(){
     var b=el("button","diary-trade"),info=el("span"),title=el("b"),dot=el("i"),line=diaryVisitLines(row.plan);
     b.type="button";dot.style.backgroundColor=row.plan.color;title.append(dot,document.createTextNode(row.plan.name));info.appendChild(title);
     if(line.length)info.appendChild(el("small",null,line[0]+(line.length>1?" · +"+(line.length-1):"")));
+    var actual=diaryActual(row.id);if(actual){info.appendChild(el("small",null,"实际 / Actual: "+(actual.actual_start||"—")+"–"+(actual.actual_end||"—")));info.appendChild(el("span","diary-pill "+(actual.approved_at?"present":"pending"),actual.approved_at?"✓ 已批准 / Approved":actual.pending_sync?"待同步 / Pending sync":"待审批 / Awaiting approval"));}
     if(row.note)info.appendChild(el("em",null,row.note));
     var photoCount=diaryPhotos(row.id).length;
     if(photoCount)info.appendChild(el("small",null,photoCount+" 张照片 / Photos"));
@@ -1971,7 +1977,7 @@ function setDiaryAttendance(value){
 function openDiaryTrade(row){
   diaryTrade=row;$("#diaryTradeTitle").textContent=row.plan.name;
   $("#diaryTradeTime").textContent=diaryVisitLines(row.plan).join("\n");
-  $("#diaryNote").value=row.note;$("#diaryTradeLatest").hidden=true;diaryNotice("",false,true);
+  showDiaryActual(row);$("#diaryNote").value=row.note;$("#diaryTradeLatest").hidden=true;diaryNotice("",false,true);
   setDiaryAttendance(row.attendance);if(diaryLocked())diaryNotice("日志已归档，仅 Frank 可以修改 / Archived · Frank only",false,true);
   var tasks=$("#diaryTasks");tasks.replaceChildren();
   if(!row.plan.tasks.length)tasks.appendChild(el("p","empty","排班未关联任务 / No linked tasks in the schedule"));
@@ -1981,6 +1987,29 @@ function openDiaryTrade(row){
   if(!$("#diaryTradeDialog").open)$("#diaryTradeDialog").showModal();
   drawDiaryTradePhotos();syncDiaryControls();
 }
+function diaryActual(id){return (diaryData?.times||[]).find(t=>t.trade_id===id)}
+function showDiaryActual(row){
+ var t=diaryActual(row.id),status=$("#diaryActualStatus");
+ $("#diaryActualStart").value=t?t.actual_start:"";$("#diaryActualEnd").value=t?t.actual_end:"";
+ status.className="diary-pill "+(t?.approved_at?"present":"pending");
+ status.textContent=t?.approved_at?"✓ 已批准 / Approved":t?.pending_sync?"待同步 / Pending sync":t?"待审批 / Awaiting approval":"未填写 / Not recorded";
+ $("#diaryTimeMeta").textContent=t?(t.approved_at?"批准 / Approved by "+t.approved_by+" · "+new Date(t.approved_at).toLocaleString("en-AU",{timeZone:"Australia/Melbourne"}):"更新 / Updated by "+(t.updated_by||"")):"";
+}
+async function saveDiaryActual(approve){
+ if(!diaryTrade||diaryBusy||diaryLocked()||(approve&&!isOwner))return;
+ var row=diaryTrade,t=diaryActual(row.id),start=$("#diaryActualStart").value,end=$("#diaryActualEnd").value;
+ if(!start&&!end||start&&end&&end<start||approve&&(!start||!end)){diaryNotice("请检查出入场时间 / Check arrival and departure times",true,true);return}
+ if(approve&&(!navigator.onLine||t?.pending_sync)){diaryNotice("请联网同步后再批准 / Sync online before approval",true,true);return}
+ diaryBusy=true;syncDiaryControls();
+ try{
+ var args={day:diaryDate,trade:row.id,start,end,version:t?.version||0};
+ var result=approve?await cloud("diary_time_approve",args):navigator.onLine?await cloud("diary_time_save",args):await api("diary_time_save",args);
+ diaryData.times=(diaryData.times||[]).filter(x=>x.trade_id!==row.id).concat(result.time);showDiaryActual(row);renderDiary();
+ diaryNotice(approve?"已批准 / Approved":result.time.pending_sync?"已本机保存 / Pending sync":"时间已保存 / Times saved",false,true);
+ }catch(e){diaryNotice(e.message,true,true);$("#diaryTradeLatest").hidden=e.status!==409}finally{diaryBusy=false;syncDiaryControls()}
+}
+$("#diaryTimeSave").onclick=()=>saveDiaryActual(false);
+$("#diaryTimeApprove").onclick=()=>saveDiaryActual(true);
 async function saveCurrentDiary(){
   if(!diaryData||diaryBusy||diaryLoading||diaryLocked())return;
   if(diaryUploads.some(function(item){return item.day===diaryDate})){
@@ -2715,7 +2744,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 });
 
 /* App releases: do not reload over an open form or pending changes. */
-var appRelease="20261209-resolve-sync-2",checkingRelease=false;
+var appRelease="20261209-diary-time-1",checkingRelease=false;
 async function checkAppVersion(manual){
  if(checkingRelease||!navigator.onLine)return false;
  checkingRelease=true;
