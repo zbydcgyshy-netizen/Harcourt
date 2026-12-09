@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261209-diary-time-1">
+<head><meta name="harcourt-release" content="20261210-approval-details-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -282,7 +282,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 #issueClosePage{margin-inline-start:auto;border:1px solid var(--line);background:var(--card)}
 .issue-editor-head{align-items:center;flex-wrap:wrap}
 .issue-editor-head h2{flex:1;min-width:0;font-size:16px}
-#deleteRequests .event{overflow-wrap:anywhere;white-space:pre-wrap}
+#deleteRequests .event,#timeRequests .event{overflow-wrap:anywhere;white-space:pre-wrap;background:var(--card);border:1px solid #d7e2dc;border-radius:14px;padding:14px;margin:10px 0} .approval-type{display:inline-block;background:#f9eae6;color:#963a2e;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:700;margin-bottom:8px}.approval-type.time{background:#e4eee7;color:#155849}.approval-detail{display:grid;gap:5px;margin:10px 0;padding:10px;border-radius:8px;background:var(--app-selected);font-size:14px}.approval-detail strong{display:block;color:var(--app-link);font-size:13px}.approval-meta{font-size:12px;opacity:.8}.approval-content{font-size:17px;line-height:1.4;display:block;white-space:pre-wrap}
 #deleteRequests .event b{font-size:16px}.issue-panel{padding:11px;margin-bottom:9px}.issue-panel h2{color:var(--ink);display:block;font-size:20px;margin:5px 0;overflow-wrap:anywhere}.issue-panel h3{font-size:15px;margin:0 0 5px}.issue-panel p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 .issue-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
 .issue-controls label,.issue-form label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
@@ -710,7 +710,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <div id="toast"></div>
 
 <div id="approvalGate" hidden><div class="gatePanel"><img src="./icon.svg" width="64" height="64" alt=""><h2>设备审批 / Device approval</h2><p id="approvalStatus">等待 Frank 批准 / Waiting for Frank</p><p>新设备第一次需要 Frank 批准。批准后这台设备会记住登录。<br>Your first visit needs Frank's approval. This device will stay signed in once approved.</p><button class="btn pri" id="checkApproval">检查审批 / Check approval</button><button class="btn" id="cancelDevice">退出申请 / Sign out</button></div></div>
-<div class="sheet" id="adminSheet"><div class="panel"><div class="ph"><h3>Frank 审批 / Approvals</h3><button class="x" data-close>×</button></div><p class="empty">新设备和删除申请由你批准。 / Only you can approve devices and deletions.</p><h2>设备申请 / Devices</h2><div id="deviceRequests"></div><h2>删除申请 / Deletions</h2><div id="deleteRequests"></div><button id="eventsBtn">查看更新记录 / View activity</button><p id="adminStatus"></p></div></div>
+<div class="sheet" id="adminSheet"><div class="panel"><div class="ph"><h3>Frank 审批 / Approvals</h3><button class="x" data-close>×</button></div><p class="empty">新设备、删除及出入场时间由你批准。 / Only you can approve devices, deletions and attendance times.</p><h2>设备申请 / Devices</h2><div id="deviceRequests"></div><h2>删除申请 / Deletions</h2><div id="deleteRequests"></div><h2>出入场时间审批 / Time approvals</h2><div id="timeRequests"></div><button id="eventsBtn">查看更新记录 / View activity</button><p id="adminStatus"></p></div></div>
 <div id="login"><form id="loginForm"><img src="./icon.svg" alt="" width="64" height="64"><h1>Harcourt</h1><p>工地管理 · Site Manager</p><label>设备名称 / Device name<input id="deviceName" required maxlength="80" autocomplete="name" placeholder="例如：Dave iPhone / Site iPad"></label><label>登录密码 / Login password<input id="accessCode" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false"></label><button id="loginSubmit" type="submit">进入工地 / Open site board</button><p id="loginError" role="alert"></p></form></div>
 <div class="sheet" id="notifySheet"><div class="panel"><div class="ph"><h3>通知 / Notifications</h3><button class="x" data-close>×</button></div><p id="pushHelp" style="line-height:1.7;margin-bottom:16px"></p><p id="pushStatus" style="margin-bottom:16px"></p><div class="form"><button class="btn pri" id="enablePush">开启手机推送 / Enable push</button><button class="btn" id="testPush">发送测试通知 / Send test</button><button class="btn" id="disablePush">关闭推送 / Disable push</button></div></div></div>
 <div class="sheet" id="eventsSheet"><div class="panel"><div class="ph"><h3>更新记录 / Activity</h3><button class="x" data-close>×</button></div><div id="eventList"></div></div></div>
@@ -994,7 +994,7 @@ async function refresh(force){
  var active=document.activeElement,editing=active&&(active.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(active.tagName)&&(active.value||"").length);
  if(!auth||!approved||!deviceApproved||!navigator.onLine||working||queue.length||halted||refreshing||photoBusy||exportBusy||!force&&(editing||document.querySelector("#vSheet.on,#eSheet.on")))return;
  refreshing=true;var readGeneration=generation;
- try{var r=await api("read",{since:force?"":lastRevision});if(generation!==readGeneration||working||queue.length)return;isOwner=!!r.isOwner;$("#manageBtn").hidden=!isOwner;$("#adminBadge").textContent=String((r.pendingDevices||0)+(r.pendingDeletes||0));if($("#adminSheet").classList.contains("on"))loadAdmin();if(r.notModified){status("已同步 / Synced");return}lastRevision=r.revision;var oldC=curC&&curC.id,oldJ=curJ&&curJ.id;events=r.events;vapidPublic=r.vapidPublic;versions={};r.records.forEach(function(x){versions[x.id]=Number(x.version)});S=stateFrom(r.records);lastFlat=flat(S);persist();head();render();enableOfflinePages();
+ try{var r=await api("read",{since:force?"":lastRevision});if(generation!==readGeneration||working||queue.length)return;isOwner=!!r.isOwner;$("#manageBtn").hidden=!isOwner;$("#adminBadge").textContent=String((r.pendingDevices||0)+(r.pendingDeletes||0)+(r.pendingTimes||0));if($("#adminSheet").classList.contains("on"))loadAdmin();if(r.notModified){status("已同步 / Synced");return}lastRevision=r.revision;var oldC=curC&&curC.id,oldJ=curJ&&curJ.id;events=r.events;vapidPublic=r.vapidPublic;versions={};r.records.forEach(function(x){versions[x.id]=Number(x.version)});S=stateFrom(r.records);lastFlat=flat(S);persist();head();render();enableOfflinePages();
  if(oldC){curC=C(oldC);if(curC&&$("#cSheet").classList.contains("on"))drawContractor();else if(!curC)closeSheet("#cSheet")}
  if(oldJ){curJ=null;S.contractors.forEach(function(c){c.jobs.forEach(function(j){if(j.id===oldJ)curJ=j})});if(curJ&&$("#pSheet").classList.contains("on"))drawPhotos();else if(!curJ){closeSheet("#pSheet");$("#viewer").classList.remove("on")}}status("已同步 / Synced");$("#login").hidden=true;drawEvents()}
  catch(e){status("离线 / Offline");}finally{refreshing=false}
@@ -1773,9 +1773,9 @@ async function loadAdmin(){
  if(!isOwner)return;
  try{
  var r=await api("admin"),snap=JSON.stringify(r);if(snap===adminSnapshot)return;adminSnapshot=snap;
- var dev=$("#deviceRequests"),del=$("#deleteRequests");dev.textContent="";del.textContent="";
+ var dev=$("#deviceRequests"),del=$("#deleteRequests"),times=$("#timeRequests");dev.textContent="";del.textContent="";times.textContent="";
  function row(host,title,meta,approveAction,rejectAction,id,deletion){
- var card=el("div","event"),h=el("b",null,title),m=el("p",null,meta),buttons=el("div","btns"),yes=el("button","btn pri","批准 / Approve"),no=el("button","btn del","拒绝 / Reject");card.appendChild(h);card.appendChild(m);
+ var card=el("div","event"),h=el("b",null,title),m=el("p",null,meta),buttons=el("div","btns"),yes=el("button","btn pri","批准 / Approve"),no=el("button","btn del","拒绝 / Reject");if(deletion){card.appendChild(el("span","approval-type","删除申请 / DELETE"));h.className="approval-content";}card.appendChild(h);card.appendChild(m);if(deletion)m.className="approval-detail";
  var unavailable=deletion?.target_found===false;
  if(unavailable)yes.textContent="批准并结案 / Approve & close";
  async function decide(action,ownerDevice){
@@ -1799,11 +1799,29 @@ async function loadAdmin(){
  r.deletions.forEach(function(d){
    var labels={job:"任务 / Task",contractor:"工种 / Trade",visit:"进场安排 / Visit",room:"房间 / Room",photo:"照片 / Photo",material:"材料 / Material"};
    var details=[];
-   if(d.trade_name)details.push("所属工种 / Trade: "+d.trade_name);
+   var info=d.details||{};
+   if(d.trade_name)details.push("工种 / Trade: "+d.trade_name);
+   if(info.task_name)details.push("任务 / Task: "+info.task_name);
+   if(info.room_name)details.push("房间 / Room: "+info.room_name);
+   if(info.location)details.push("位置 / Location: "+info.location);
+   if(info.note)details.push("备注 / Note: "+info.note);
+   if(info.assignee)details.push("负责人 / Assigned to: "+info.assignee);
+   if(d.display_snapshot?.title&&d.target_title!==d.display_snapshot.title)details.push("申请时内容 / At request: "+d.display_snapshot.title);
    if(d.target_title&&d.target_title!==d.summary)details.push("申请时名称 / Name at request: "+d.summary);
    if(d.target_found===false)details.push("该记录已不存在，批准仅结案 / Item already removed; approval closes request only");
-   details.push("申请人 / Requested by: "+d.requester+" · "+new Date(d.created_at).toLocaleString());
-   row(del,(labels[d.kind]||d.kind)+": "+(d.target_title||d.summary),details.join("\n"),"approve_delete","reject_delete",d.id,d);
+   details.push("申请人 / Requested by: "+d.requester+" · "+new Date(d.created_at).toLocaleString("en-AU",{timeZone:"Australia/Melbourne"}));
+   row(del,(labels[d.kind]||d.kind)+": "+(d.target_title||d.summary||"原内容不可用 / Original unavailable"),details.join("\n"),"approve_delete","reject_delete",d.id,d);
+ });
+ if(!(r.times||[]).length)times.appendChild(el("p","empty","没有待审批时间 / No pending time approvals"));
+ (r.times||[]).forEach(function(t){
+ var card=el("div","event"),tag=el("span","approval-type time","时间修改 / ATTENDANCE TIME"),heading=el("b","approval-content",t.trade_name+" · "+t.day),detail=el("div","approval-detail");
+ var planned=(t.planned||[]).map(v=>(v.start||"—")+"–"+(v.end||"—")).join(", ");
+ if(planned)detail.appendChild(el("div",null,"原排班 / Scheduled: "+planned));
+ detail.appendChild(el("strong",null,"申请实际时间 / Submitted actual times"));detail.appendChild(el("b",null,(t.actual_start||"—")+"–"+(t.actual_end||"—")));
+ card.append(tag,heading,detail,el("p","approval-meta","提交人 / Submitted by: "+t.updated_by+" · "+new Date(t.updated_at).toLocaleString("en-AU",{timeZone:"Australia/Melbourne"})));
+ var yes=el("button","btn pri","批准时间 / Approve time");yes.disabled=!t.actual_start||!t.actual_end;
+ yes.onclick=async function(){yes.disabled=true;try{await cloud("diary_time_approve",{day:t.day,trade:t.trade_id,start:t.actual_start,end:t.actual_end,version:t.version});adminSnapshot="";await loadAdmin();await refresh(true);$("#adminStatus").textContent="已批准 / Approved"}catch(e){$("#adminStatus").textContent=e.message;adminSnapshot="";await loadAdmin();}};
+ if(yes.disabled)card.appendChild(el("p","empty","等待完整出入场时间 / Awaiting both times"));card.appendChild(yes);times.appendChild(card);
  });
  }catch(e){$("#adminStatus").textContent=e.message}
 }
@@ -2744,7 +2762,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 });
 
 /* App releases: do not reload over an open form or pending changes. */
-var appRelease="20261209-diary-time-1",checkingRelease=false;
+var appRelease="20261210-approval-details-1",checkingRelease=false;
 async function checkAppVersion(manual){
  if(checkingRelease||!navigator.onLine)return false;
  checkingRelease=true;
