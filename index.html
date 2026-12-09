@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261210-approval-details-1">
+<head><meta name="harcourt-release" content="20261210-activity-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -122,7 +122,7 @@ h2 button{font-size:13px;color:var(--blue);background:none;border:1px solid var(
 #toast.on{opacity:1}
 .foot{font-size:12px;color:var(--muted);text-align:center;margin-top:24px;line-height:1.7}
 #diarySave.diary-saved{background:#c6ead5!important;color:#174e32!important;border-color:#a7d6bc!important;opacity:1}#diarySave.diary-pending-save{background:#dbeafe!important;color:#1e40af!important;opacity:1}#diarySave.diary-saved:disabled,#diarySave.diary-pending-save:disabled{opacity:1}
-</style>
+#activityBtn{background:#155849;color:white;border-radius:9px;padding:5px 8px;min-height:38px;font-weight:700}#activityBadge{background:#f6d68d;color:#20352f;border-radius:12px;padding:1px 5px}.activity-filter{display:flex;gap:6px;overflow-x:auto;padding:5px 0 10px}.activity-filter button{white-space:nowrap;border:1px solid #d7e2dc;border-radius:8px;padding:9px;background:white;color:#155849}.activity-filter button.on{background:#155849;color:white}.activity-card{background:white;border:1px solid #d9e2dc;border-radius:12px;padding:12px;margin:8px 0;color:#19332e}.activity-card summary{cursor:pointer;list-style:none}.activity-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.activity-title{font-size:16px;overflow-wrap:anywhere;white-space:pre-wrap}.activity-meta{font-size:12px;color:#536763;margin:5px 0}.activity-tag{font-size:12px;background:#deeee4;color:#155849;padding:4px 7px;border-radius:6px;white-space:nowrap}.activity-tag.delete,.activity-tag.request{background:#f9e8e4;color:#9a382c}.activity-tag.edit{background:#e1eafa;color:#284b81}.activity-detail{border-top:1px solid #deE5e0;margin-top:10px;padding-top:9px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.activity-photos{min-height:44px;padding:8px 14px;background:#e0eee8;color:#155849;border:1px solid #c5d9cf;border-radius:9px;font-weight:700;font-size:14px;margin-top:10px}#activityPhotoDialog{width:min(94vw,720px);max-height:88vh;border:0;border-radius:15px;padding:12px}#activityPhotoContent img{width:100%;max-height:65vh;object-fit:contain}#activityPhotoDialog::backdrop{background:#162e2ab0}</style>
 <meta name="theme-color" content="#14213D"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.png">
 <style>
 body{max-width:1280px;font-size:16px;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
@@ -429,7 +429,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
   <div class="headActions"><button class="icon" id="notifyBtn" aria-label="自动消息推送 / Auto push"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4M2 5l2-2m18 2-2-2"/></svg><span class="push-label">自动推送 / Push<b id="pushHeaderState">—</b></span></button><button class="icon" id="refreshBtn" aria-label="Refresh 刷新">↻</button></div>
 </header>
 
-<div class="statusbar"><span id="syncStatus">连接中 / Connecting…</span><div class="statusActions"><button id="manageBtn" hidden>审批 / Approvals <b id="adminBadge">0</b></button><button id="logoutBtn">退出 / Sign out</button></div></div>
+<div class="statusbar"><span id="syncStatus">连接中 / Connecting…</span><div class="statusActions"><button id="activityBtn" type="button" aria-label="工地动态 / Activity">动态 / Activity <b id="activityBadge" hidden></b></button><button id="manageBtn" hidden>审批 / Approvals <b id="adminBadge">0</b></button><button id="logoutBtn">退出 / Sign out</button></div></div>
 <div id="problem" hidden><p id="problemText"></p><button id="exportRecovery">导出本机修改 / Export</button><button id="retrySync">重试 / Retry</button><button id="loadLatest">载入最新 / Load latest</button></div>
 <main id="siteBoard">
   <section class="app-hero" aria-labelledby="appScheduleTitle">
@@ -710,10 +710,10 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <div id="toast"></div>
 
 <div id="approvalGate" hidden><div class="gatePanel"><img src="./icon.svg" width="64" height="64" alt=""><h2>设备审批 / Device approval</h2><p id="approvalStatus">等待 Frank 批准 / Waiting for Frank</p><p>新设备第一次需要 Frank 批准。批准后这台设备会记住登录。<br>Your first visit needs Frank's approval. This device will stay signed in once approved.</p><button class="btn pri" id="checkApproval">检查审批 / Check approval</button><button class="btn" id="cancelDevice">退出申请 / Sign out</button></div></div>
-<div class="sheet" id="adminSheet"><div class="panel"><div class="ph"><h3>Frank 审批 / Approvals</h3><button class="x" data-close>×</button></div><p class="empty">新设备、删除及出入场时间由你批准。 / Only you can approve devices, deletions and attendance times.</p><h2>设备申请 / Devices</h2><div id="deviceRequests"></div><h2>删除申请 / Deletions</h2><div id="deleteRequests"></div><h2>出入场时间审批 / Time approvals</h2><div id="timeRequests"></div><button id="eventsBtn">查看更新记录 / View activity</button><p id="adminStatus"></p></div></div>
+<div class="sheet" id="adminSheet"><div class="panel"><div class="ph"><h3>Frank 审批 / Approvals</h3><button class="x" data-close>×</button></div><p class="empty">新设备、删除及出入场时间由你批准。 / Only you can approve devices, deletions and attendance times.</p><h2>设备申请 / Devices</h2><div id="deviceRequests"></div><h2>删除申请 / Deletions</h2><div id="deleteRequests"></div><h2>出入场时间审批 / Time approvals</h2><div id="timeRequests"></div><button id="eventsBtn">管理员记录 / Admin activity</button><p id="adminStatus"></p></div></div>
 <div id="login"><form id="loginForm"><img src="./icon.svg" alt="" width="64" height="64"><h1>Harcourt</h1><p>工地管理 · Site Manager</p><label>设备名称 / Device name<input id="deviceName" required maxlength="80" autocomplete="name" placeholder="例如：Dave iPhone / Site iPad"></label><label>登录密码 / Login password<input id="accessCode" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false"></label><button id="loginSubmit" type="submit">进入工地 / Open site board</button><p id="loginError" role="alert"></p></form></div>
 <div class="sheet" id="notifySheet"><div class="panel"><div class="ph"><h3>通知 / Notifications</h3><button class="x" data-close>×</button></div><p id="pushHelp" style="line-height:1.7;margin-bottom:16px"></p><p id="pushStatus" style="margin-bottom:16px"></p><div class="form"><button class="btn pri" id="enablePush">开启手机推送 / Enable push</button><button class="btn" id="testPush">发送测试通知 / Send test</button><button class="btn" id="disablePush">关闭推送 / Disable push</button></div></div></div>
-<div class="sheet" id="eventsSheet"><div class="panel"><div class="ph"><h3>更新记录 / Activity</h3><button class="x" data-close>×</button></div><div id="eventList"></div></div></div>
+<div class="sheet" id="eventsSheet"><div class="panel"><div class="ph"><h3>更新记录 / Activity</h3><button class="x" data-close>×</button></div><div id="eventList"></div></div></div><div class="sheet" id="activitySheet"><div class="panel"><div class="ph"><h3>工地动态 / Activity</h3><button class="x" data-close>×</button></div><div class="activity-filter" id="activityFilters"></div><p class="empty" id="activityStatus">最新优先 / Latest first</p><div id="activityList"></div><button class="btn" id="activityMore" hidden>更早动态 / Load older</button></div></div><dialog id="activityPhotoDialog"><header class="diary-sheet-head"><h3>现场照片 / Site photos</h3><button class="diary-close" id="activityPhotoClose">×</button></header><div id="activityPhotoContent"></div><div class="gallery-controls"><button id="activityPhotoPrev">‹</button><span id="activityPhotoCount"></span><button id="activityPhotoNext">›</button></div></dialog>
 
 
 <script src="./offline.js"></script>
@@ -1004,6 +1004,34 @@ function pDel(id){
  var op={id:id,kind:"photo",data:{},deleted:true,base_version:versions[id]||1};
  queue.push({requestId:crypto.randomUUID(),ops:[op],title:"移除照片 / Photo removed",body:"Site photo removed"});persist();drain();return Promise.resolve();
 }
+var activityRows=[],activityFilter="all",activityBusy=false,activityMore=false,activityPhotos=[],activityPhotoIndex=0,activityLatest=0;
+var activityLabels={add:"新增 / Added",edit:"变更 / Changed",done:"完成 / Completed",delete:"删除 / Deleted",request:"申请删除 / Requested deletion",photo:"照片 / Photo"};
+var activityCats={job:"任务 / Task",contractor:"工种 / Trade",visit:"排班 / Schedule",room:"房间 / Room",photo:"照片 / Photo",material:"订材料 / Materials",contact:"联系 / Contact",issue:"现场问题 / Issues",diary:"工地日志 / Diary"};
+var activityFields={text:"任务 / Task",name:"名称 / Name",item:"材料 / Item",location:"位置 / Location",assignee:"负责人 / Assignee",status:"状态 / Status",date:"日期 / Date",start:"进场 / Arrival",end:"离场 / Departure",actual_start:"实际进场 / Actual arrival",actual_end:"实际离场 / Actual departure",delivery_date:"预计到货 / ETA",production_date:"生产完成 / Production ETA",production_completed_date:"实际生产完成 / Production completed",description:"描述 / Description",resolution:"解决方法 / Resolution",title:"标题 / Title",area:"位置 / Area",trade:"工种 / Trade",note:"备注 / Note",caption:"照片说明 / Caption",body:"讨论 / Comment",attendance:"到场 / Attendance",done:"完成 / Completed",ready:"Ready",method:"联系方式 / Method",result:"联系结果 / Result",visit_date:"进场日期 / Visit",priority:"优先 / Priority",saved_at:"保存 / Saved",approved_at:"批准 / Approved",assigned_to:"负责人 / Assigned to",stage:"阶段 / Stage"};
+function activityValue(v){if(v===true)return "是 / Yes";if(v===false)return "否 / No";if(v==null||v==="")return "—";if(Array.isArray(v))return v.length+" 项 / Items";if(typeof v==="object")return JSON.stringify(v);return String(v)}
+function activityDraw(){
+ var host=$("#activityList");host.replaceChildren();var prev="";
+ activityRows.forEach(function(r){var day=new Date(r.created_at).toLocaleDateString("en-AU",{timeZone:"Australia/Melbourne"});if(day!==prev){host.appendChild(el("h3",null,day));prev=day;}
+ var card=el("details","activity-card"),sum=el("summary"),head=el("div","activity-head");
+ head.append(el("b",null,r.trade_name||activityCats[r.category]||r.category),el("span","activity-tag "+r.operation,activityLabels[r.operation]||r.operation));sum.append(head,el("p","activity-title",r.title),el("p","activity-meta",r.actor+" · "+new Date(r.created_at).toLocaleTimeString("en-AU",{timeZone:"Australia/Melbourne",hour:"2-digit",minute:"2-digit"})+" · "+(activityCats[r.category]||r.category)+"  ›"));
+ var detail=el("div","activity-detail"),a=r.after_data||{},b=r.before_data||{},changes=0;
+ Object.keys(activityFields).forEach(function(k){if(!(k in a)&&!(k in b))return;if(r.operation==="edit"||r.operation==="done"){if(JSON.stringify(a[k])===JSON.stringify(b[k]))return;detail.appendChild(el("p",null,activityFields[k]+": "+activityValue(b[k])+" → "+activityValue(a[k])))}else{detail.appendChild(el("p",null,activityFields[k]+": "+activityValue(a[k]??b[k])))}changes++;});
+ if(!changes)detail.appendChild(el("p",null,r.operation==="request"?"等待审批 / Awaiting approval":r.title));
+ if(["job","room","photo","material","issue","diary"].includes(r.category)){var photo=el("button","activity-photos","▣ 查看照片 / Photos");photo.onclick=function(){showActivityPhotos(r.id)};detail.appendChild(photo)}
+ card.append(sum,detail);host.appendChild(card);
+ });if(!activityRows.length)host.appendChild(el("p","empty","暂无动态 / No activity yet"));
+ $("#activityMore").hidden=!activityMore;
+}
+async function loadActivity(more){if(activityBusy)return;activityBusy=true;var filter=activityFilter;$("#activityStatus").textContent="加载中 / Loading…";try{var r=await cloud("activity_list",{filter,offset:more?activityRows.length:0});if(filter!==activityFilter)return;activityRows=more?activityRows.concat(r.rows):r.rows;activityMore=r.more;activityLatest=r.latest;localStorage.setItem("hc-activity-seen-"+(auth?.token||""),String(activityLatest));$("#activityBadge").hidden=true;activityDraw();$("#activityStatus").textContent="最新优先 / Latest first"}catch(e){$("#activityStatus").textContent=e.message}finally{activityBusy=false;if(filter!==activityFilter)loadActivity(false)}}
+function openActivity(){closeSheet("#adminSheet");openSheet("#activitySheet");loadActivity(false)}
+async function checkActivityBadge(){if(!approved||!auth||!navigator.onLine)return;try{var r=await cloud("activity_list",{offset:0});var seen=Number(localStorage.getItem("hc-activity-seen-"+auth.token)||0),count=r.rows.filter(x=>x.id>seen).length;$("#activityBadge").textContent=count===40?"40+":String(count);$("#activityBadge").hidden=!count;if($("#activitySheet").classList.contains("on")&&r.latest!==activityLatest&&!activityBusy)loadActivity(false)}catch(e){}}
+function drawActivityPhoto(){var p=activityPhotos[activityPhotoIndex],host=$("#activityPhotoContent");host.replaceChildren();if(p){var img=el("img");img.src=p.url;img.alt=p.caption||"Site photo";host.append(img,el("p",null,p.caption||""));}else host.appendChild(el("p","empty","没有关联照片 / No linked photos"));$("#activityPhotoCount").textContent=p?(activityPhotoIndex+1)+" / "+activityPhotos.length:"0";$("#activityPhotoPrev").disabled=activityPhotoIndex<=0;$("#activityPhotoNext").disabled=activityPhotoIndex>=activityPhotos.length-1}
+async function showActivityPhotos(id){try{var r=await cloud("activity_photos",{id});activityPhotos=r.photos;activityPhotoIndex=0;drawActivityPhoto();$("#activityPhotoDialog").showModal()}catch(e){toast(e.message)}}
+$("#activityPhotoClose").onclick=()=>$("#activityPhotoDialog").close();$("#activityPhotoDialog").onclick=e=>{if(e.target===$("#activityPhotoDialog"))$("#activityPhotoDialog").close()};$("#activityPhotoPrev").onclick=()=>{if(activityPhotoIndex>0){activityPhotoIndex--;drawActivityPhoto()}};$("#activityPhotoNext").onclick=()=>{if(activityPhotoIndex<activityPhotos.length-1){activityPhotoIndex++;drawActivityPhoto()}};
+$("#activityBtn").onclick=openActivity;$("#activityMore").onclick=()=>loadActivity(true);
+[["all","全部 / All"],["add","新增"],["edit","变更"],["done","完成"],["delete","删除"],["request","申请删除"],["photo","照片"]].forEach(function(x){var b=el("button",x[0]==="all"?"on":"",x[1]);b.onclick=function(){activityFilter=x[0];document.querySelectorAll("#activityFilters button").forEach(v=>v.classList.toggle("on",v===b));loadActivity(false)};$("#activityFilters").appendChild(b)});
+setInterval(checkActivityBadge,30000);window.addEventListener("focus",checkActivityBadge);
+
 function drawEvents(){
  var box=$("#eventList");box.textContent="";
  if(!events.length)box.appendChild(el("p","empty","暂无更新 / No updates yet"));
@@ -2762,7 +2790,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 });
 
 /* App releases: do not reload over an open form or pending changes. */
-var appRelease="20261210-approval-details-1",checkingRelease=false;
+var appRelease="20261210-activity-1",checkingRelease=false;
 async function checkAppVersion(manual){
  if(checkingRelease||!navigator.onLine)return false;
  checkingRelease=true;
