@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261210-activity-1">
+<head><meta name="harcourt-release" content="20261210-diary-draft-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -459,7 +459,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <main id="diaryBoard" hidden>
   <section class="app-hero" aria-labelledby="diaryTitle">
     <div><button class="diary-entry" id="diaryBack" type="button">‹ 返回首页 / Home</button><h2 id="diaryTitle">工地日志 / Site Diary</h2><p id="diaryImport"></p></div>
-    <button class="btn pri schedule-add" id="diarySave" type="button" disabled>保存日志 <small>Save diary</small></button>
+    <div style="display:grid;gap:6px"><button class="btn pri schedule-add" id="diarySave" type="button" disabled>保存草稿 <small>Save draft</small></button><button class="btn pri schedule-add" id="diaryApproveDay" type="button" hidden>✓ 批准日志 <small>Approve diary</small></button></div>
   </section>
   <div class="diary-toolbar">
     <button id="diaryPrev" type="button" aria-label="前一天 / Previous day">‹</button><input type="date" id="diaryDay" required aria-label="日志日期 / Diary date"><button id="diaryNext" type="button" aria-label="后一天 / Next day">›</button>
@@ -468,7 +468,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
     <div><b id="diaryPresent">0</b><small>已到场 / On site</small></div><div class="absent"><b id="diaryAbsent">0</b><small>未到场 / No show</small></div><div class="pending"><b id="diaryPending">0</b><small>待确认 / Pending</small></div>
   </div>
   <h2 class="diary-subhead">工种记录 / Trades</h2>
-  <div id="diaryTrades" class="diary-list"></div>
+  <div style="display:flex;gap:6px;margin:8px 0"><select id="diaryAddTrade" aria-label="添加工种 / Add trade" style="flex:1;min-width:0"></select><button class="diary-action" id="diaryAddTradeBtn">＋ 工种 / Trade</button></div><div id="diaryTrades" class="diary-list"></div>
   <section class="diary-section" aria-labelledby="diarySitePhotoTitle">
     <div class="diary-photo-heading"><div><h2 id="diarySitePhotoTitle">整体现场照片 / Site photos</h2><p class="empty" id="diarySitePhotoCount"></p></div>
     <div class="diary-photo-actions"><button class="diary-action" data-diary-photo="site-camera" type="button">拍照 <small>Camera</small></button><button class="diary-action" data-diary-photo="site-library" type="button">相册 <small>Library</small></button></div></div>
@@ -486,7 +486,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
       <button class="diary-action absent" type="button" data-diary-attendance="absent" aria-pressed="false">未到场 <small>No show</small></button>
       <button class="diary-action pending" type="button" data-diary-attendance="pending" aria-pressed="false">待确认 <small>Pending</small></button>
     </div></section>
-    <section><h3>实际出入场 / Actual attendance times</h3><div id="diaryActualStatus" class="diary-pill pending"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0"><label>进场 / Arrival<input id="diaryActualStart" type="time" style="width:100%"></label><label>离场 / Departure<input id="diaryActualEnd" type="time" style="width:100%"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="diaryTimeSave" class="diary-action" type="button">保存时间 / Save times</button><button id="diaryTimeApprove" class="btn pri primary" type="button" hidden>✓ 批准 / Approve</button></div><p id="diaryTimeMeta" class="empty"></p></section><section><h3>计划工作 / Planned tasks</h3><div id="diaryTasks"></div></section>
+    <section><h3>实际出入场 / Actual attendance times</h3><div id="diaryActualStatus" class="diary-pill pending"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0"><label>进场 / Arrival<input id="diaryActualStart" type="time" style="width:100%"></label><label>离场 / Departure<input id="diaryActualEnd" type="time" style="width:100%"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="diaryTimeSave" class="diary-action" type="button">保存时间 / Save times</button><button id="diaryTimeApprove" class="btn pri primary" type="button" hidden>✓ 批准 / Approve</button></div><p id="diaryTimeMeta" class="empty"></p></section><section><h3>计划工作 / Planned tasks</h3><div id="diaryTasks"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="diaryAddTaskText" placeholder="新增日志任务 / Add diary task" style="flex:1;min-width:0"><button class="diary-action" id="diaryAddTaskBtn">＋</button></div></section>
     <section><label for="diaryNote">实际做了什么 / Work done</label><textarea id="diaryNote" maxlength="4000" rows="2" placeholder="记录完成的工作、未完成的原因 / Work done or reasons work is outstanding"></textarea></section>
     <section>
       <div class="diary-photo-heading"><div><h3>工种照片 / Trade photos</h3><p class="empty" id="diaryTradePhotoCount"></p></div>
@@ -497,10 +497,10 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
     <p id="diaryTradeStatus" class="diary-state" role="status" aria-live="polite"></p>
     <button id="diaryTradeLatest" class="diary-action" type="button" hidden>用云端版本替换草稿 / Load latest and discard draft</button>
     <button id="diaryTradeRetryPhotos" class="diary-action" type="button" hidden>重试上传 / Retry photos</button>
-    <button class="btn pri primary" id="diarySaveTrade" type="button">保存工种记录 / Save trade entry</button>
+    <button class="btn del" id="diaryRemoveTrade" type="button">从当天日志移除工种 / Remove from diary</button><button class="btn pri primary" id="diarySaveTrade" type="button">保存工种记录 / Save trade entry</button>
   </div>
 </dialog>
-<dialog id="diaryPhotoDialog" aria-labelledby="diaryPhotoTitle"><header class="diary-sheet-head"><h2 id="diaryPhotoTitle">现场照片 / Site photo</h2><button type="button" class="diary-close" id="diaryPhotoClose" aria-label="关闭 / Close">×</button></header><img id="diaryBigPhoto" alt="现场照片 / Site photo"><div class="gallery-controls"><button id="galleryPrev" type="button" aria-label="上一张 / Previous">‹</button><span id="galleryCount"></span><button id="galleryNext" type="button" aria-label="下一张 / Next">›</button></div><div class="gallery-note"><textarea id="galleryCaption" rows="2" maxlength="600" placeholder="这张照片拍的是什么？ / Photo description"></textarea><button id="gallerySave" type="button">保存 / Save</button></div><p id="galleryStatus" role="status" class="issue-muted"></p></dialog>
+<dialog id="diaryPhotoDialog" aria-labelledby="diaryPhotoTitle"><header class="diary-sheet-head"><h2 id="diaryPhotoTitle">现场照片 / Site photo</h2><button type="button" class="diary-close" id="diaryPhotoClose" aria-label="关闭 / Close">×</button></header><img id="diaryBigPhoto" alt="现场照片 / Site photo"><div class="gallery-controls"><button id="galleryPrev" type="button" aria-label="上一张 / Previous">‹</button><span id="galleryCount"></span><button id="galleryNext" type="button" aria-label="下一张 / Next">›</button></div><div class="gallery-note"><textarea id="galleryCaption" rows="2" maxlength="600" placeholder="这张照片拍的是什么？ / Photo description"></textarea><button id="gallerySave" type="button">保存 / Save</button><button id="galleryRemoveDiary" class="btn del" type="button" hidden>移除照片 / Remove photo</button></div><p id="galleryStatus" role="status" class="issue-muted"></p></dialog>
 <input id="diaryCamera" type="file" accept="image/*" capture="environment" hidden><input id="diaryLibrary" type="file" accept="image/*" multiple hidden>
 <main id="issueBoard" hidden>
   <nav class="issue-navigation" aria-label="现场问题导航 / Issue navigation">
@@ -710,7 +710,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
 <div id="toast"></div>
 
 <div id="approvalGate" hidden><div class="gatePanel"><img src="./icon.svg" width="64" height="64" alt=""><h2>设备审批 / Device approval</h2><p id="approvalStatus">等待 Frank 批准 / Waiting for Frank</p><p>新设备第一次需要 Frank 批准。批准后这台设备会记住登录。<br>Your first visit needs Frank's approval. This device will stay signed in once approved.</p><button class="btn pri" id="checkApproval">检查审批 / Check approval</button><button class="btn" id="cancelDevice">退出申请 / Sign out</button></div></div>
-<div class="sheet" id="adminSheet"><div class="panel"><div class="ph"><h3>Frank 审批 / Approvals</h3><button class="x" data-close>×</button></div><p class="empty">新设备、删除及出入场时间由你批准。 / Only you can approve devices, deletions and attendance times.</p><h2>设备申请 / Devices</h2><div id="deviceRequests"></div><h2>删除申请 / Deletions</h2><div id="deleteRequests"></div><h2>出入场时间审批 / Time approvals</h2><div id="timeRequests"></div><button id="eventsBtn">管理员记录 / Admin activity</button><p id="adminStatus"></p></div></div>
+<div class="sheet" id="adminSheet"><div class="panel"><div class="ph"><h3>Frank 审批 / Approvals</h3><button class="x" data-close>×</button></div><p class="empty">新设备、删除及整天日志由你批准。 / Only you can approve devices, deletions and daily diaries.</p><h2>设备申请 / Devices</h2><div id="deviceRequests"></div><h2>删除申请 / Deletions</h2><div id="deleteRequests"></div><h2>工地日志审批 / Diary approvals</h2><div id="timeRequests"></div><button id="eventsBtn">管理员记录 / Admin activity</button><p id="adminStatus"></p></div></div>
 <div id="login"><form id="loginForm"><img src="./icon.svg" alt="" width="64" height="64"><h1>Harcourt</h1><p>工地管理 · Site Manager</p><label>设备名称 / Device name<input id="deviceName" required maxlength="80" autocomplete="name" placeholder="例如：Dave iPhone / Site iPad"></label><label>登录密码 / Login password<input id="accessCode" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false"></label><button id="loginSubmit" type="submit">进入工地 / Open site board</button><p id="loginError" role="alert"></p></form></div>
 <div class="sheet" id="notifySheet"><div class="panel"><div class="ph"><h3>通知 / Notifications</h3><button class="x" data-close>×</button></div><p id="pushHelp" style="line-height:1.7;margin-bottom:16px"></p><p id="pushStatus" style="margin-bottom:16px"></p><div class="form"><button class="btn pri" id="enablePush">开启手机推送 / Enable push</button><button class="btn" id="testPush">发送测试通知 / Send test</button><button class="btn" id="disablePush">关闭推送 / Disable push</button></div></div></div>
 <div class="sheet" id="eventsSheet"><div class="panel"><div class="ph"><h3>更新记录 / Activity</h3><button class="x" data-close>×</button></div><div id="eventList"></div></div></div><div class="sheet" id="activitySheet"><div class="panel"><div class="ph"><h3>工地动态 / Activity</h3><button class="x" data-close>×</button></div><div class="activity-filter" id="activityFilters"></div><p class="empty" id="activityStatus">最新优先 / Latest first</p><div id="activityList"></div><button class="btn" id="activityMore" hidden>更早动态 / Load older</button></div></div><dialog id="activityPhotoDialog"><header class="diary-sheet-head"><h3>现场照片 / Site photos</h3><button class="diary-close" id="activityPhotoClose">×</button></header><div id="activityPhotoContent"></div><div class="gallery-controls"><button id="activityPhotoPrev">‹</button><span id="activityPhotoCount"></span><button id="activityPhotoNext">›</button></div></dialog>
@@ -1840,17 +1840,8 @@ async function loadAdmin(){
    details.push("申请人 / Requested by: "+d.requester+" · "+new Date(d.created_at).toLocaleString("en-AU",{timeZone:"Australia/Melbourne"}));
    row(del,(labels[d.kind]||d.kind)+": "+(d.target_title||d.summary||"原内容不可用 / Original unavailable"),details.join("\n"),"approve_delete","reject_delete",d.id,d);
  });
- if(!(r.times||[]).length)times.appendChild(el("p","empty","没有待审批时间 / No pending time approvals"));
- (r.times||[]).forEach(function(t){
- var card=el("div","event"),tag=el("span","approval-type time","时间修改 / ATTENDANCE TIME"),heading=el("b","approval-content",t.trade_name+" · "+t.day),detail=el("div","approval-detail");
- var planned=(t.planned||[]).map(v=>(v.start||"—")+"–"+(v.end||"—")).join(", ");
- if(planned)detail.appendChild(el("div",null,"原排班 / Scheduled: "+planned));
- detail.appendChild(el("strong",null,"申请实际时间 / Submitted actual times"));detail.appendChild(el("b",null,(t.actual_start||"—")+"–"+(t.actual_end||"—")));
- card.append(tag,heading,detail,el("p","approval-meta","提交人 / Submitted by: "+t.updated_by+" · "+new Date(t.updated_at).toLocaleString("en-AU",{timeZone:"Australia/Melbourne"})));
- var yes=el("button","btn pri","批准时间 / Approve time");yes.disabled=!t.actual_start||!t.actual_end;
- yes.onclick=async function(){yes.disabled=true;try{await cloud("diary_time_approve",{day:t.day,trade:t.trade_id,start:t.actual_start,end:t.actual_end,version:t.version});adminSnapshot="";await loadAdmin();await refresh(true);$("#adminStatus").textContent="已批准 / Approved"}catch(e){$("#adminStatus").textContent=e.message;adminSnapshot="";await loadAdmin();}};
- if(yes.disabled)card.appendChild(el("p","empty","等待完整出入场时间 / Awaiting both times"));card.appendChild(yes);times.appendChild(card);
- });
+ if(!(r.diaries||[]).length)times.appendChild(el("p","empty","没有待审批日志 / No pending diaries"));
+ (r.diaries||[]).forEach(function(d){var card=el("div","event"),b=el("button","btn pri","查看并批准 / Review & approve");card.append(el("b",null,d.day),el("p",null,"提交人 / Submitted by: "+(d.saved_by||"")),b);b.onclick=function(){closeSheet("#adminSheet");showDiary(true);loadDiaryDay(d.day)};times.appendChild(card)});
  }catch(e){$("#adminStatus").textContent=e.message}
 }
 $("#manageBtn").onclick=function(){openSheet("#adminSheet");adminSnapshot="";loadAdmin()};
@@ -1873,16 +1864,18 @@ function openDiary(){
   if(diaryVisible())return;
   if(showDiary(true))loadDiaryDay(zoom==="day"?iso(cur):siteToday());
 }
-function diaryLocked(){return !!(!isOwner&&(diaryData?.saved?.saved_at||(diaryDate&&diaryDate<siteToday())))}
+function diaryLocked(){return !!(!isOwner&&(diaryData?.saved?.approved_at||(diaryDate&&diaryDate<siteToday())))}
 function syncDiaryControls(){
   var disabled=diaryBusy||diaryLoading;
   $("#diarySave").disabled=disabled||!diaryData||diaryLocked();
+  $("#diaryApproveDay").hidden=!isOwner;$("#diaryApproveDay").disabled=disabled||!diaryData?.saved?.saved_at||!!diaryData?.saved?.approved_at||!navigator.onLine;
+  ["#diaryAddTrade","#diaryAddTradeBtn","#diaryAddTaskText","#diaryAddTaskBtn","#diaryRemoveTrade"].forEach(id=>$(id).disabled=disabled||!diaryData||diaryLocked());document.querySelectorAll("[data-diary-remove-task]").forEach(b=>b.disabled=disabled||diaryLocked());
   $("#diaryPrev").disabled=$("#diaryNext").disabled=$("#diaryDay").disabled=diaryBusy;
   $("#diaryReload").disabled=disabled;
   $("#diarySaveTrade").disabled=diaryBusy||diaryLocked();$("#diaryCloseTrade").disabled=diaryBusy;
   $("#diaryTradeLatest").disabled=diaryBusy;
   ["#diaryActualStart","#diaryActualEnd","#diaryTimeSave"].forEach(id=>$(id).disabled=diaryBusy||diaryLocked());
-  $("#diaryTimeApprove").hidden=!isOwner;$("#diaryTimeApprove").disabled=diaryBusy||!navigator.onLine;
+  $("#diaryTimeApprove").hidden=true;$("#diaryTimeApprove").disabled=diaryBusy||!navigator.onLine;
   $("#diaryNote").disabled=diaryBusy||diaryLocked();
   document.querySelectorAll("[data-diary-attendance],#diaryTasks input").forEach(function(control){control.disabled=diaryBusy||diaryLocked()});
   document.querySelectorAll("[data-diary-photo]").forEach(function(b){b.disabled=disabled||!diaryData||diaryLocked()});
@@ -1909,12 +1902,12 @@ async function loadDiaryDay(day){
 }
 function diaryTradeRows(){
   if(!diaryData)return [];
-  var rows=new Map();
+  var rows=new Map(),excluded=new Set();
   diaryData.trades.forEach(function(stored){
-    rows.set(stored.trade_id,{id:stored.trade_id,plan:stored.plan,attendance:stored.attendance,done:stored.done,note:stored.note,version:stored.version});
+    if(stored.excluded){excluded.add(stored.trade_id);return;}rows.set(stored.trade_id,{id:stored.trade_id,plan:stored.plan,attendance:stored.attendance,done:stored.done,note:stored.note,version:stored.version});
   });
   // A saved past day uses its recorded snapshot, including trades deleted from the planner later.
-  if(!(diaryData.saved&&diaryData.saved.saved_at)){
+  if(!(diaryData.saved&&diaryData.saved.approved_at)&&!(diaryDate<siteToday()&&diaryData.saved?.saved_at)){
     var current=new Map();
     visitsOn(diaryDate).forEach(function(v){
       var c=C(v.cid),row=current.get(c.id);
@@ -1924,11 +1917,11 @@ function diaryTradeRows(){
       c.jobs.forEach(function(job){if(linked.includes(job.id))row.tasks.set(job.id,job.text)});
     });
     current.forEach(function(plan,id){
-      var older=rows.get(id);
+      if(excluded.has(id))return;var older=rows.get(id);
       var snapshot={name:plan.name,color:plan.color,visits:plan.visits,tasks:Array.from(plan.tasks,function(pair){return {id:pair[0],text:pair[1]}})};
       if(older){
         var taskMap=new Map(older.plan.tasks.map(function(task){return [task.id,task]}));
-        snapshot.tasks.forEach(function(task){taskMap.set(task.id,task)});
+        // Preserve edited diary tasks.
         older.plan={name:snapshot.name,color:snapshot.color,visits:snapshot.visits,tasks:Array.from(taskMap.values())};
       }else rows.set(id,{id:id,plan:snapshot,attendance:"pending",done:[],note:"",version:0});
     });
@@ -1972,24 +1965,23 @@ if("IntersectionObserver" in window)diaryPhotoObserver=new IntersectionObserver(
   entries.forEach(function(entry){if(entry.isIntersecting){diaryPhotoObserver.unobserve(entry.target);loadDiaryThumbnail(entry.target)}});
 });
 function drawDiarySaveState(){
-  var button=$("#diarySave");button.classList.remove("diary-saved","diary-pending-save");button.innerHTML="保存日志 <small>Save diary</small>";
-  if(!diaryData)return;
-  var saved=diaryData.saved;
-  if(!saved||!saved.saved_at){if(diaryLocked()){button.classList.add("diary-saved");button.innerHTML="🔒 已锁定 <small>Locked</small>";diaryNotice("已过当天，尚未归档 · 仅 Frank 可修改 / Past day locked · Frank only")}else diaryNotice("尚未保存当天日志 / Diary not yet saved");return}
-  var savedAt=Date.parse(saved.saved_at);
-  var changes=diaryData.trades.some(function(row){return Date.parse(row.updated_at)>savedAt})||
-    diaryData.photos.some(function(photo){return Date.parse(photo.created_at)>savedAt});
-  if(changes&&!diaryLocked()){diaryNotice("有更新，点保存日志 / Updated since last diary save");return}
-  if(saved.saved_by==="本机 / This device"){
-    button.classList.add("diary-pending-save");button.innerHTML="待同步 <small>Pending sync</small>";diaryNotice("已在本机保存，联网后自动同步 / Saved locally; awaiting sync");return;
-  }
-  button.classList.add("diary-saved");button.innerHTML=diaryLocked()?"🔒 已归档 <small>Archived</small>":"✓ 已保存 <small>Saved</small>";
-  var formatted=new Date(saved.saved_at).toLocaleString("en-AU",{timeZone:"Australia/Melbourne",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  diaryNotice("已保存 / Saved · "+formatted+" · "+(saved.saved_by||"")+(diaryLocked()?" · 仅 Frank 可修改 / Frank only":""));
+ var b=$("#diarySave"),d=diaryData?.saved;b.classList.remove("diary-saved","diary-pending-save");b.innerHTML="保存草稿 <small>Save draft</small>";
+ if(!diaryData)return;
+ if(d?.approved_at){b.classList.add("diary-saved");b.innerHTML="✓ 已批准 <small>Approved</small>";diaryNotice("已批准 / Approved · "+d.approved_by+" · "+new Date(d.approved_at).toLocaleString("en-AU",{timeZone:"Australia/Melbourne"}));}
+ else if(d?.saved_at){b.classList.add("diary-pending-save");b.innerHTML="待审批 <small>Pending</small>";diaryNotice("草稿已保存，等待 Frank 批准 / Draft saved; awaiting Frank"+(diaryLocked()?" · 过去日期仅 Frank 可编辑":""));}
+ else diaryNotice("草稿 / Draft"+(diaryLocked()?" · 过去日期仅 Frank 可编辑":""));
 }
+async function approveDiaryDay(){
+ if(!isOwner||diaryBusy||!diaryData?.saved?.saved_at||diaryData.saved.approved_at)return;
+ if(!navigator.onLine){diaryNotice("请联网批准 / Connect to approve",true);return;}
+ if((await pendingLocal()).some(x=>x.args?.day===diaryDate)){diaryNotice("请等待同步后批准 / Wait for sync",true);return;}
+ if(!confirm("批准并锁定整天日志？ / Approve and lock the whole diary?"))return;
+ diaryBusy=true;syncDiaryControls();try{await cloud("diary_approve_day",{day:diaryDate,revision:diaryData.saved.edit_revision});diaryData=await api("diary_read",{day:diaryDate});renderDiary();toast("日志已批准 / Diary approved");await refresh(true)}catch(e){diaryNotice(e.message,true);$("#diaryReload").hidden=false}finally{diaryBusy=false;syncDiaryControls()}
+}
+$("#diaryApproveDay").onclick=approveDiaryDay;
 function renderDiary(){
   var rows=diaryTradeRows(),list=$("#diaryTrades"),photos=diaryPhotos(null);
-  list.replaceChildren();
+  list.replaceChildren();var choose=$("#diaryAddTrade");choose.replaceChildren();var existing=new Set(rows.map(r=>r.id));(S?.contractors||[]).filter(c=>!existing.has(c.id)).sort((a,b)=>a.name.localeCompare(b.name)).forEach(c=>{var o=el("option",null,c.name);o.value=c.id;choose.appendChild(o)});
   $("#diaryImport").textContent=diaryData?rows.length+" 个工种 / Trades · "+rows.reduce(function(n,row){return n+row.plan.tasks.length},0)+" 项计划 / Tasks":"";
   [["Present","present"],["Absent","absent"],["Pending","pending"]].forEach(function(pair){
     $("#diary"+pair[0]).textContent=rows.filter(function(row){return row.attendance===pair[1]}).length;
@@ -2021,18 +2013,21 @@ function setDiaryAttendance(value){
   document.querySelectorAll("[data-diary-attendance]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.diaryAttendance===value))});
 }
 function openDiaryTrade(row){
-  diaryTrade=row;$("#diaryTradeTitle").textContent=row.plan.name;
+  diaryTrade=row;$("#diaryTradeTitle").textContent=row.plan.name;$("#diaryAddTaskText").value="";
   $("#diaryTradeTime").textContent=diaryVisitLines(row.plan).join("\n");
   showDiaryActual(row);$("#diaryNote").value=row.note;$("#diaryTradeLatest").hidden=true;diaryNotice("",false,true);
-  setDiaryAttendance(row.attendance);if(diaryLocked())diaryNotice("日志已归档，仅 Frank 可以修改 / Archived · Frank only",false,true);
-  var tasks=$("#diaryTasks");tasks.replaceChildren();
-  if(!row.plan.tasks.length)tasks.appendChild(el("p","empty","排班未关联任务 / No linked tasks in the schedule"));
-  row.plan.tasks.forEach(function(task){
-    var label=taskCheckbox(task.text,row.done.includes(task.id));label.firstElementChild.value=task.id;tasks.appendChild(label);
-  });
+  setDiaryAttendance(row.attendance);if(diaryLocked())diaryNotice("日志已锁定，仅 Frank 可以修改 / Locked · Frank only",false,true);
+  drawEditableDiaryTasks(row);
   if(!$("#diaryTradeDialog").open)$("#diaryTradeDialog").showModal();
   drawDiaryTradePhotos();syncDiaryControls();
 }
+function drawEditableDiaryTasks(row){
+ var tasks=$("#diaryTasks");tasks.replaceChildren();if(!row.plan.tasks.length)tasks.appendChild(el("p","empty","无任务 / No tasks"));
+ row.plan.tasks.forEach(function(task){var line=el("div"),label=taskCheckbox(task.text,row.done.includes(task.id)),remove=el("button","diary-action","×");line.style.display="flex";line.style.alignItems="center";line.style.gap="8px";label.style.flex="1";label.firstElementChild.value=task.id;remove.dataset.diaryRemoveTask="1";remove.disabled=diaryLocked();remove.onclick=function(){if(diaryLocked())return;row.done=Array.from(document.querySelectorAll("#diaryTasks input:checked"),c=>c.value).filter(id=>id!==task.id);row.plan.tasks=row.plan.tasks.filter(t=>t.id!==task.id);drawEditableDiaryTasks(row)};line.append(label,remove);tasks.appendChild(line)});
+}
+$("#diaryAddTaskBtn").onclick=function(){if(!diaryTrade||diaryLocked())return;var input=$("#diaryAddTaskText"),v=input.value.trim();if(!v)return;diaryTrade.done=Array.from(document.querySelectorAll("#diaryTasks input:checked"),c=>c.value);diaryTrade.plan.tasks.push({id:crypto.randomUUID(),text:v.slice(0,3000)});input.value="";drawEditableDiaryTasks(diaryTrade)};
+$("#diaryAddTradeBtn").onclick=function(){if(diaryLocked()||!diaryData)return;var c=(S?.contractors||[]).find(c=>c.id===$("#diaryAddTrade").value);if(!c)return;var old=diaryData.trades.find(t=>t.trade_id===c.id);openDiaryTrade({id:c.id,plan:{name:c.name,color:c.color,visits:[],tasks:[]},attendance:"pending",done:[],note:"",version:old?.version||0})};
+$("#diaryRemoveTrade").onclick=async function(){if(!diaryTrade||diaryLocked()||diaryBusy)return;if(!confirm("仅从当天日志移除，不影响排班。 / Remove from this diary only?"))return;var row=diaryTrade;try{await cloud("diary_exclude_trade",{day:diaryDate,trade:row.id,plan:row.plan,version:row.version});$("#diaryTradeDialog").close();await loadDiaryDay(diaryDate)}catch(e){diaryNotice(e.message,true,true)}};
 function diaryActual(id){return (diaryData?.times||[]).find(t=>t.trade_id===id)}
 function showDiaryActual(row){
  var t=diaryActual(row.id),status=$("#diaryActualStatus");
@@ -2065,7 +2060,7 @@ async function saveCurrentDiary(){
   try{
     var plans=diaryTradeRows().map(function(row){return {id:row.id,plan:row.plan,version:row.version}});
     await api("diary_save_day",{day:diaryDate,plans:plans});
-    diaryData=await api("diary_read",{day:diaryDate});renderDiary();toast("日志已保存 / Diary saved");
+    diaryData=await api("diary_read",{day:diaryDate});renderDiary();toast("草稿已保存 / Draft saved");
   }catch(e){diaryNotice(e.message,true)}finally{diaryBusy=false;syncDiaryControls()}
 }
 async function saveDiaryTrade(){
@@ -2157,9 +2152,9 @@ async function saveGalleryCaption(kind,id,caption,scope,photo){
 }
 function openGallery(kind,photos,index,loader,scope){gallery={kind,photos:photos.slice(),index,loader,scope};if(!$("#diaryPhotoDialog").open)$("#diaryPhotoDialog").showModal();drawGallery()}
 function drawGallery(){var g=gallery;if(!g)return;var photo=g.photos[g.index],request=++gallerySeq;$("#galleryCount").textContent=(g.index+1)+" / "+g.photos.length;$("#galleryPrev").disabled=g.index===0;$("#galleryNext").disabled=g.index===g.photos.length-1;
- var locked=g.kind==="diary"&&!isOwner&&(g.scope.locked||g.scope.day<siteToday()||diaryLocked());$("#galleryCaption").disabled=$("#gallerySave").disabled=locked;$("#galleryCaption").value=g.kind==="task"?photoData(photo.id).caption||"":photo.caption||"";$("#galleryStatus").textContent=locked?"历史日志只读 / Frank only":"";$("#diaryBigPhoto").removeAttribute("src");g.loader(photo.id).then(u=>{if(gallerySeq===request)$("#diaryBigPhoto").src=u}).catch(e=>{if(gallerySeq===request)$("#galleryStatus").textContent=e.message})}
+ var locked=g.kind==="diary"&&!isOwner&&(g.scope.locked||g.scope.day<siteToday()||diaryLocked());$("#galleryCaption").disabled=$("#gallerySave").disabled=locked;$("#galleryRemoveDiary").hidden=g.kind!=="diary"||locked;$("#galleryCaption").value=g.kind==="task"?photoData(photo.id).caption||"":photo.caption||"";$("#galleryStatus").textContent=locked?"历史日志只读 / Frank only":"";$("#diaryBigPhoto").removeAttribute("src");g.loader(photo.id).then(u=>{if(gallerySeq===request)$("#diaryBigPhoto").src=u}).catch(e=>{if(gallerySeq===request)$("#galleryStatus").textContent=e.message})}
 function galleryMove(delta){if(!gallery)return;var p=gallery.photos[gallery.index],old=gallery.kind==="task"?photoData(p.id).caption||"":p.caption||"";if($("#galleryCaption").value!==old&&!confirm("说明尚未保存，继续浏览？ / Unsaved caption. Continue?"))return;var next=gallery.index+delta;if(next<0||next>=gallery.photos.length)return;gallery.index=next;drawGallery()}
-$("#galleryPrev").onclick=()=>galleryMove(-1);$("#galleryNext").onclick=()=>galleryMove(1);
+$("#galleryRemoveDiary").onclick=async function(){var g=gallery;if(!g||g.kind!=="diary"||diaryLocked()||!confirm("从日志移除这张照片？ / Remove this photo from diary?"))return;try{await cloud("diary_remove_photo",{day:g.scope.day,id:g.photos[g.index].id});$("#diaryPhotoDialog").close();diaryData=await api("diary_read",{day:diaryDate});renderDiary();drawDiaryTradePhotos()}catch(e){$("#galleryStatus").textContent=e.message}};$("#galleryPrev").onclick=()=>galleryMove(-1);$("#galleryNext").onclick=()=>galleryMove(1);
 $("#gallerySave").onclick=async function(){var g=gallery;if(!g)return;var p=g.photos[g.index];try{await saveGalleryCaption(g.kind,p.id,$("#galleryCaption").value,g.scope,p);if(g===gallery)$("#galleryStatus").textContent="已保存 · 自动同步 / Saved · syncing"}catch(e){$("#galleryStatus").textContent=e.message}};
 bindGallerySwipe($("#diaryBigPhoto"),()=>galleryMove(-1),()=>galleryMove(1));
 $("#diaryRetryPhotos").onclick=function(){uploadDiaryPhotos(null,false)};
@@ -2790,7 +2785,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 });
 
 /* App releases: do not reload over an open form or pending changes. */
-var appRelease="20261210-activity-1",checkingRelease=false;
+var appRelease="20261210-diary-draft-1",checkingRelease=false;
 async function checkAppVersion(manual){
  if(checkingRelease||!navigator.onLine)return false;
  checkingRelease=true;
