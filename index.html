@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261211-recontact-1">
+<head><meta name="harcourt-release" content="20261211-input-safe-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -930,7 +930,7 @@ async function syncDevice(){
    await refresh(hadPending&&!outboxCount);
    if(!outboxCount)refreshIssueBadge(hadPending);
    if(!hadPending||outboxCount)refreshVisibleIssueList();
-   if(hadPending&&!outboxCount){
+   if(hadPending&&!outboxCount&&!inputProtected()){
     if(diaryVisible()&&!diaryBusy&&!$("#diaryTradeDialog").open)loadDiaryDay(diaryDate);
     if(!$("#issueBoard").hidden&&!issueBusy&&!$("#issueEditor").open&&!$("#issueResolveDialog").open){
      if($("#issueDetail").hidden)loadIssues(false);else loadIssueDetail(false);
@@ -990,11 +990,20 @@ async function drain(){
  finally{working=false}
 }
 function showProblem(t){$("#problemText").textContent=t;$("#problem").hidden=false}
+// Never replace the active editing UI, including while the keyboard or native picker is closing.
+function inputProtected(){
+ var a=document.activeElement;
+ if(document.querySelector(".sheet.on,dialog[open],#viewer.on"))return true;
+ if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return true;
+ if(!$("#issueBoard").hidden&&!$("#issueDetail").hidden&&$("#issueReplyText").value.trim())return true;
+ if(!$("#contactBoard").hidden&&typeof contactNoteDrafts!=="undefined"&&contactNoteDrafts.size)return true;
+ return false;
+}
 async function refresh(force){
- var active=document.activeElement,editing=active&&(active.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(active.tagName)&&(active.value||"").length);
- if(!auth||!approved||!deviceApproved||!navigator.onLine||working||queue.length||halted||refreshing||photoBusy||exportBusy||!force&&(editing||document.querySelector("#vSheet.on,#eSheet.on")))return;
+ 
+ if(!auth||!approved||!deviceApproved||!navigator.onLine||working||queue.length||halted||refreshing||photoBusy||exportBusy||inputProtected())return;
  refreshing=true;var readGeneration=generation;
- try{var r=await api("read",{since:force?"":lastRevision});if(generation!==readGeneration||working||queue.length)return;isOwner=!!r.isOwner;$("#manageBtn").hidden=!isOwner;$("#adminBadge").textContent=String((r.pendingDevices||0)+(r.pendingDeletes||0)+(r.pendingTimes||0));if($("#adminSheet").classList.contains("on"))loadAdmin();if(r.notModified){status("已同步 / Synced");return}lastRevision=r.revision;var oldC=curC&&curC.id,oldJ=curJ&&curJ.id;events=r.events;vapidPublic=r.vapidPublic;versions={};r.records.forEach(function(x){versions[x.id]=Number(x.version)});S=stateFrom(r.records);lastFlat=flat(S);persist();head();render();enableOfflinePages();
+ try{var r=await api("read",{since:force?"":lastRevision});if(generation!==readGeneration||working||queue.length||inputProtected())return;isOwner=!!r.isOwner;$("#manageBtn").hidden=!isOwner;$("#adminBadge").textContent=String((r.pendingDevices||0)+(r.pendingDeletes||0)+(r.pendingTimes||0));if($("#adminSheet").classList.contains("on"))loadAdmin();if(r.notModified){status("已同步 / Synced");return}lastRevision=r.revision;var oldC=curC&&curC.id,oldJ=curJ&&curJ.id;events=r.events;vapidPublic=r.vapidPublic;versions={};r.records.forEach(function(x){versions[x.id]=Number(x.version)});S=stateFrom(r.records);lastFlat=flat(S);persist();head();render();enableOfflinePages();
  if(oldC){curC=C(oldC);if(curC&&$("#cSheet").classList.contains("on"))drawContractor();else if(!curC)closeSheet("#cSheet")}
  if(oldJ){curJ=null;S.contractors.forEach(function(c){c.jobs.forEach(function(j){if(j.id===oldJ)curJ=j})});if(curJ&&$("#pSheet").classList.contains("on"))drawPhotos();else if(!curJ){closeSheet("#pSheet");$("#viewer").classList.remove("on")}}status("已同步 / Synced");$("#login").hidden=true;drawEvents()}
  catch(e){status("离线 / Offline");}finally{refreshing=false}
@@ -1049,7 +1058,7 @@ $("#eventsBtn").onclick=async function(){if(!isOwner)return;try{if(navigator.onL
 
 $("#mobileSchedule").onclick=function(){showDiary(false)};
 $("#mobileTrades").onclick=function(){if(!$("#siteBoard").hidden||showHarcourtPage("schedule"))$("#tradesBoard").scrollIntoView({block:"start"})};
-$("#refreshBtn").onclick=async function(){if(await checkAppVersion(true))return;await drain();await refresh(true);refreshIssueBadge(true);if(!$("#issueBoard").hidden){if($("#issueDetail").hidden)await loadIssues(false);else await loadIssueDetail(false)}};
+$("#refreshBtn").onclick=async function(){if(inputProtected()){toast("请先保存或关闭编辑 / Finish editing first");return}if(await checkAppVersion(true))return;await drain();await refresh(true);refreshIssueBadge(true);if(!$("#issueBoard").hidden){if($("#issueDetail").hidden)await loadIssues(false);else await loadIssueDetail(false)}};
 async function updatePushHeader(){
  var button=$("#notifyBtn"),state=$("#pushHeaderState");
  try{var reg="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration("./"):null,sub=reg&&await reg.pushManager.getSubscription(),on=!!sub&&"Notification" in window&&Notification.permission==="granted";
@@ -1226,11 +1235,11 @@ $("#scheduleVisit").onclick=function(){openVisit(null,zoom==="day"?iso(cur):site
 function openSheet(id){$(id).classList.add("on")}
 function closeSheet(id){$(id).classList.remove("on")}
 function dismissOnBackdrop(overlay,isBackdrop,dismiss){
-  var startedOutside=false;
-  overlay.addEventListener("pointerdown",function(e){startedOutside=e.isPrimary&&e.button===0&&isBackdrop(e)});
+  var startedOutside=false,downX=0,downY=0;
+  overlay.addEventListener("pointerdown",function(e){startedOutside=e.isPrimary&&e.button===0&&isBackdrop(e);downX=e.clientX;downY=e.clientY});
   overlay.addEventListener("pointercancel",function(){startedOutside=false});
   overlay.addEventListener("click",function(e){
-    var shouldDismiss=startedOutside&&isBackdrop(e);
+    var shouldDismiss=startedOutside&&isBackdrop(e)&&Math.hypot(e.clientX-downX,e.clientY-downY)<12;
     startedOutside=false;
     if(shouldDismiss)dismiss();
   });
@@ -2351,7 +2360,7 @@ async function loadIssueDetail(older){
   issueNotice("#issueDetailNotice","正在加载讨论 / Loading discussion…");
   try{
     var r=await api("issues_read",{issue:id,offset:from});
-    if(request!==issueDetailRequest||id!==issueId)return;
+    if(request!==issueDetailRequest||id!==issueId||($("#issueReplyText").value.trim()&&inputProtected()))return;
     issueCommentPage=from+r.comments.length;
     if(older&&issueCurrent)r.comments=Array.from(new Map(r.comments.concat(issueCurrent.comments).map(function(c){return [c.id,c]})).values());
     issueCurrent=r;renderIssueDetail();issueNotice("#issueDetailNotice","");
@@ -2812,7 +2821,7 @@ $("#materialLibraryButton").onclick=function(){$("#materialLibrary").click()};
 });
 
 /* App releases: do not reload over an open form or pending changes. */
-var appRelease="20261211-simple-1",checkingRelease=false;
+var appRelease=document.querySelector('meta[name="harcourt-release"]').content,checkingRelease=false;
 async function checkAppVersion(manual){
  if(checkingRelease||!navigator.onLine)return false;
  checkingRelease=true;
@@ -2822,7 +2831,8 @@ async function checkAppVersion(manual){
   if(!response.ok)return false;
   var info=await response.json();
   if(!info.release||info.release===appRelease)return false;
-  if(working||outboxBusy||diaryBusy||issueBusy||photoBusy||materialPhotoBusy||document.querySelector(".sheet.on,dialog[open]")){
+  if(new URL(location.href).searchParams.get("v")===info.release)return false;
+  if(working||outboxBusy||diaryBusy||issueBusy||photoBusy||materialPhotoBusy||queue.length||outboxCount||inputProtected()){
    if(manual)toast("有未完成的操作，保存后再更新 / Finish editing before updating");
    return false;
   }
