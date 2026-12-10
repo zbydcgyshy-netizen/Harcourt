@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261211-simple-1">
+<head><meta name="harcourt-release" content="20261211-recontact-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1422,7 +1422,7 @@ $("#contactLogForm").onsubmit=function(e){
   var trade=C(contactLogTrade);
   if(!trade||!approved)return;
   var date=$("#contactLogDate").value,time=$("#contactLogTime").value,method=$("#contactLogMethod").value,result=$("#contactLogResult").value,note=$("#contactLogNote").value.trim();
-  var visitDate=result==="confirmed"?$("#contactVisitDate").value:"",tasks=readyTasks(trade).map(function(task){return task.id});
+  var visitDate=result==="confirmed"?$("#contactVisitDate").value:"",ready=readyTasks(trade),outstanding=ready.filter(task=>!contactVisitCovers(trade,task,siteToday(),contactTime())),tasks=(outstanding.length?outstanding:ready).map(function(task){return task.id});
   if(!date||date>siteToday()||!time||!method||!result)return;
   if(result==="confirmed"){
     var start=$("#contactVisitStart").value,end=$("#contactVisitEnd").value;
@@ -1439,15 +1439,25 @@ $("#contactLogForm").onsubmit=function(e){
   (S.contacts ||= []).push({id:crypto.randomUUID(),trade_id:trade.id,date:date,time:time,method:method,result:result,note:note,visit_date:visitDate,task_ids:tasks,created_at:new Date().toISOString()});
   save();$("#contactLogDialog").close();render();toast(result==="confirmed"?"已安排进场 / Visit scheduled":"联系已记录 / Contact logged");
 };
+function contactVisitCovers(trade,task,today,now){
+  return S.visits.some(function(v){
+    if(v.cid!==trade.id||v.pending||v.date<today)return false;
+    if(v.date===today&&v.end&&v.end<=now)return false;
+    return !(v.jobIds||[]).length||v.jobIds.includes(task.id);
+  });
+}
 function contactGroups(){
+  var today=siteToday(),now=contactTime();
   return S.contractors.map(function(trade){
-    var tasks=readyTasks(trade),history=contactHistory(trade);
-    var latest=history[0],covered=new Set(latest?.task_ids||[]);
-    var needsContact=tasks.some(function(task){return !covered.has(task.id)});
-    var pending=needsContact||(tasks.length>0&&latest?.result!=="confirmed");
+    var tasks=readyTasks(trade),history=contactHistory(trade),latest=history[0];
+    var covered=new Set(latest?.task_ids||[]);
+    var outstanding=tasks.filter(task=>!contactVisitCovers(trade,task,today,now));
+    var needsContact=outstanding.some(task=>!covered.has(task.id));
+    var recontact=outstanding.length>0&&latest?.result==="confirmed";
+    var pending=outstanding.length>0;
     var completedIds=new Set((trade.contact_task_ids||[]).concat(history.flatMap(log=>log.task_ids||[])));
-    var checklist=trade.jobs.filter(task=>tasks.includes(task)||(task.done&&completedIds.has(task.id)));
-    return {trade:trade,tasks:tasks,checklist:checklist,history:history,pending:pending,needsContact:needsContact,contacted:!pending&&!!latest};
+    var checklist=pending?outstanding:trade.jobs.filter(task=>tasks.includes(task)||(task.done&&completedIds.has(task.id)));
+    return {trade:trade,tasks:tasks,checklist:checklist,history:history,pending:pending,needsContact:needsContact,recontact:recontact,contacted:!pending&&(!!latest||tasks.length>0)};
   }).filter(function(group){return group.checklist.length||group.history.length||group.trade.contact_note});
 }
 function renderContactQueue(){
@@ -1466,10 +1476,11 @@ function renderContactQueue(){
   groups.forEach(function(group){
     var trade=group.trade,latest=group.history[0],card=el("section","issue-panel contact-card"),head=el("div","contact-card-head"),title=el("div");
     title.append(el("h3",null,trade.name));
-    var label=group.needsContact||!latest?"未联系 / To contact":group.pending?(latest.result==="problem"?"有问题 / Issue":latest.result==="replied"?"待确认日期 / Date pending":"等待回复 / Awaiting reply"):latest.result==="confirmed"?"✓ 已确认 / Confirmed":"历史联系 / History";
-    var state=el("button","contact-state"+(!group.pending&&latest?.result==="confirmed"?" contacted":group.needsContact?" uncontacted":" awaiting"),label);
+    var label=!group.pending?(group.tasks.length?"✓ 已安排 / Scheduled":"历史联系 / History"):group.recontact?"待再次联系 / Recontact":group.needsContact||!latest?"未联系 / To contact":(latest.result==="problem"?"有问题 / Issue":latest.result==="replied"?"待确认日期 / Date pending":"等待回复 / Awaiting reply");
+    var state=el("button","contact-state"+(!group.pending&&group.tasks.length?" contacted":(group.needsContact||group.recontact)?" uncontacted":" awaiting"),label);
     state.type="button";state.onclick=function(){openContactLog(trade)};
     head.append(title,state);card.appendChild(head);
+    if(group.recontact)card.appendChild(el("p","issue-muted contact-awaiting",group.checklist.length+" 项未完成 · 请再次安排进场 / Outstanding tasks to reschedule"));
     if(latest){
       var history=el("details","contact-history"),entries=el("ul");
       history.dataset.trade=trade.id;history.open=expanded.has(trade.id);
@@ -1481,7 +1492,7 @@ function renderContactQueue(){
         entries.appendChild(entry);
       });
       history.appendChild(entries);card.appendChild(history);
-      card.appendChild(el("p",group.pending?"issue-muted contact-awaiting":"issue-muted",contactResponse(latest.result)+(latest.visit_date?" · 进场 / Visit "+latest.visit_date:"")+(latest.note?" · "+latest.note:"")));
+      card.appendChild(el("p",group.pending?"issue-muted contact-awaiting":"issue-muted",(group.recontact?"上次联系 / Previous: ":"")+contactResponse(latest.result)+(latest.visit_date?" · 进场 / Visit "+latest.visit_date:"")+(latest.note?" · "+latest.note:"")));
     }
     var actions=el("div","contact-log-row"),open=el("button","diary-action","打开工种 / Open trade");
     open.type="button";open.setAttribute("aria-label","打开工种 / Open trade: "+trade.name);
