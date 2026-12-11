@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="harcourt-release" content="20261211-simple-drawings-1">
+<head><meta name="harcourt-release" content="20261211-centered-drawings-1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -133,6 +133,11 @@ h2 button{font-size:13px;color:var(--blue);background:none;border:1px solid var(
 #drawingUpload,#drawingView{width:min(94vw,760px);max-height:92dvh;border:0;border-radius:16px;padding:16px;background:white;color:#173c36}#drawingUpload::backdrop,#drawingView::backdrop{background:#152e2b88}
 #drawingUploadForm{display:grid;gap:12px}#drawingUploadForm label{display:grid;gap:5px}#drawingUploadForm input,#drawingUploadForm select{font-size:16px;padding:10px;border:1px solid #d5e1da;border-radius:9px;width:100%;box-sizing:border-box}
 #drawingSearchToolbar,#drawHome,#drawingPreview{display:none!important}#drawingBack{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;font-weight:750;background:#18574B;color:white;border:0;border-radius:12px;margin:12px 0 4px}#drawingView .drawing-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}#drawingView .drawing-toolbar button{min-height:54px;font-weight:700;border-radius:12px}#drawingOpenFile{background:#18574B;color:white;border-color:#18574B}#drawingView{max-width:480px}#drawingPreview{overflow:auto;text-align:center;max-height:67dvh}#drawingPreview img{max-width:100%;height:auto}#drawingPreview iframe{width:100%;height:60dvh;border:0}
+#drawingView{position:fixed!important;inset:0!important;margin:auto!important;box-sizing:border-box;width:min(480px,calc(100% - 32px));max-height:calc(100dvh - 40px);height:fit-content;padding:20px;border-radius:22px;overflow:auto;box-shadow:0 16px 50px #102e2930}
+#drawingView .diary-sheet-head{align-items:flex-start;gap:14px}#drawingViewTitle{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35;outline:none}
+#drawingViewClose{flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;display:grid;place-items:center;background:#18574B;color:#fff;border:2px solid #dce9e2;padding:0;box-shadow:0 2px 5px #173c3620}
+#drawingViewClose:active{background:#103d35;transform:scale(.95)}#drawingViewClose:focus-visible{outline:2px solid #c9a65d;outline-offset:3px}
+#drawingView .drawing-toolbar{align-items:stretch}#drawingView .drawing-toolbar button{height:auto;min-height:58px}#drawingViewNotice:empty{display:none}
 </style>
 <meta name="theme-color" content="#14213D"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.png">
 <style>
@@ -479,7 +484,7 @@ body>header{padding:calc(13px + env(safe-area-inset-top)) 0 11px;gap:8px;min-hei
  <label>分类 / Category<select required id="drawingCategorySelect"></select></label><label>图纸名称 / Title<input id="drawingTitle" required maxlength="200"></label><label>图纸编号 / Drawing no.<input id="drawingNumber" maxlength="80"></label><label>版本 / Revision<input id="drawingRevision" maxlength="40" placeholder="Rev C"></label><label>PDF / Image (max 50 MB)<input id="drawingFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required></label>
  <button class="btn pri" type="submit" id="drawingUploadSave">上传 / Upload</button><p id="drawingUploadNotice" role="status"></p>
 </form></dialog>
-<dialog id="drawingView"><header class="diary-sheet-head"><h2 id="drawingViewTitle">图纸 / Drawing</h2><button class="diary-close" id="drawingViewClose" type="button">×</button></header><div id="drawingPreview" hidden></div><div class="drawing-toolbar"><button class="btn" id="drawingOpenFile">打开原文件 / Open PDF</button><button class="btn" id="drawingOffline">保存离线 / Offline</button></div><p id="drawingViewNotice" role="status"></p></dialog>
+<dialog id="drawingView"><header class="diary-sheet-head"><h2 id="drawingViewTitle" tabindex="-1" autofocus>图纸 / Drawing</h2><button class="diary-close" id="drawingViewClose" type="button" aria-label="关闭 / Close"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="drawingPreview" hidden></div><div class="drawing-toolbar"><button class="btn" id="drawingOpenFile">打开原文件 / Open PDF</button><button class="btn" id="drawingOffline">保存离线 / Offline</button></div><p id="drawingViewNotice" role="status"></p></dialog>
 <main id="diaryBoard" hidden>
   <section class="app-hero" aria-labelledby="diaryTitle">
     <div><button class="diary-entry" id="diaryBack" type="button">‹ 返回首页 / Home</button><h2 id="diaryTitle">工地日志 / Site Diary</h2><p id="diaryImport"></p></div>
